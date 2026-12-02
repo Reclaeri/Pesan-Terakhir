@@ -24,16 +24,16 @@ signal action_done(action_id: String)
 
 const APPS := ["chat", "gallery", "browser", "contacts", "settings", "report", "notes", "footprint", "docs", "book"]
 const APP_INFO := {
-	"chat": {"name": "Chat", "icon_path": "res://assets/smartphone/ikon/app_chat.png", "scene": "res://scenes/smartphone/chat_app.tscn"},
-	"gallery": {"name": "Gallery", "icon_path": "res://assets/smartphone/ikon/app_gallery.png", "scene": "res://scenes/smartphone/gallery_app.tscn"},
-	"browser": {"name": "Browser", "icon_path": "res://assets/smartphone/ikon/app_browser.png", "scene": "res://scenes/smartphone/browser_app.tscn"},
-	"contacts": {"name": "Contacts", "icon_path": "res://assets/smartphone/ikon/app_contacts.png", "scene": "res://scenes/smartphone/contacts_app.tscn"},
-	"settings": {"name": "Settings", "icon_path": "res://assets/smartphone/ikon/app_settings.png", "scene": "res://scenes/smartphone/settings_app.tscn"},
-	"report": {"name": "REPORT", "icon_path": "res://assets/smartphone/ikon/app_report.png", "scene": "res://scenes/smartphone/report_app.tscn"},
-	"notes": {"name": "Notes", "icon_path": "res://assets/ui/kit/app_notes.png", "scene": "res://scenes/smartphone/notes_app.tscn"},
-	"footprint": {"name": "Jejak", "icon_path": "res://assets/ui/kit/app_jejak.png", "scene": "res://scenes/smartphone/footprint_app.tscn"},
-	"docs": {"name": "Dokumen", "icon_path": "res://assets/smartphone/ikon/app_docs.png", "scene": "res://scenes/smartphone/docs_app.tscn"},
-	"book": {"name": "Buku", "icon_path": "res://assets/smartphone/ikon/app_book.png", "scene": "res://scenes/smartphone/book_app.tscn"},
+	"chat": {"name": "Chat", "icon_path": "res://assets/smartphone/ikon/app_chat.png", "scene": "res://scenes/apps/chat/chat_app.tscn"},
+	"gallery": {"name": "Gallery", "icon_path": "res://assets/smartphone/ikon/app_gallery.png", "scene": "res://scenes/apps/gallery/gallery_app.tscn"},
+	"browser": {"name": "Browser", "icon_path": "res://assets/smartphone/ikon/app_browser.png", "scene": "res://scenes/apps/browser/browser_app.tscn"},
+	"contacts": {"name": "Contacts", "icon_path": "res://assets/smartphone/ikon/app_contacts.png", "scene": "res://scenes/apps/contacts/contacts_app.tscn"},
+	"settings": {"name": "Settings", "icon_path": "res://assets/smartphone/ikon/app_settings.png", "scene": "res://scenes/apps/settings/settings_app.tscn"},
+	"report": {"name": "REPORT", "icon_path": "res://assets/smartphone/ikon/app_report.png", "scene": "res://scenes/apps/reports/report_app.tscn"},
+	"notes": {"name": "Notes", "icon_path": "res://assets/ui/kit/app_notes.png", "scene": "res://scenes/apps/notes/notes_app.tscn"},
+	"footprint": {"name": "Jejak", "icon_path": "res://assets/ui/kit/app_jejak.png", "scene": "res://scenes/apps/digital_footprint/footprint_app.tscn"},
+	"docs": {"name": "Dokumen", "icon_path": "res://assets/smartphone/ikon/app_docs.png", "scene": "res://scenes/apps/documents/docs_app.tscn"},
+	"book": {"name": "Buku", "icon_path": "res://assets/smartphone/ikon/app_book.png", "scene": "res://scenes/apps/digital_book/book_app.tscn"},
 }
 const ROLES := {
 	"raka": "Kamu",

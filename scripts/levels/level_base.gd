@@ -55,7 +55,7 @@ func _build_scene() -> void:
 	add_child(stage)
 	spot = Spotlight.new()
 	add_child(spot)
-	phone = load("res://scenes/smartphone/smartphone_home.tscn").instantiate()
+	phone = load("res://scenes/smartphone/smartphone.tscn").instantiate()
 	phone.visible = false
 	add_child(phone)
 	spot.target = phone
@@ -147,7 +147,7 @@ func open_pause() -> void:
 	if _pause != null or _finished:
 		return
 	AudioManager.play_sfx("click")
-	var p: PauseMenu = load("res://scenes/ui/pause_menu.tscn").instantiate()
+	var p: PauseMenu = load("res://scenes/ui/popups/pause_menu.tscn").instantiate()
 	p.level_id = level_id
 	_pause = p
 	p.tree_exited.connect(func(): _pause = null)
@@ -197,7 +197,7 @@ func event_notify(title: String, body: String, app_id: String = "chat") -> void:
 func offer_side_quest(id: String) -> void:
 	if GameManager.side_done.has(id):
 		return
-	var all: Variant = UIKit.read_json("res://data/side_quests.json")
+	var all: Variant = UIKit.read_json("res://data/side_missions/side_missions.json")
 	if typeof(all) != TYPE_DICTIONARY or not (all as Dictionary).has(id):
 		return
 	var cfg: Dictionary = (all as Dictionary)[id]
@@ -219,7 +219,7 @@ func offer_side_quest(id: String) -> void:
 
 
 func side_config(id: String) -> Dictionary:
-	var all: Variant = UIKit.read_json("res://data/side_quests.json")
+	var all: Variant = UIKit.read_json("res://data/side_missions/side_missions.json")
 	if typeof(all) != TYPE_DICTIONARY:
 		return {}
 	var cfg: Variant = (all as Dictionary).get(id, {})

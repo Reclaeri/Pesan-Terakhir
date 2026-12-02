@@ -8,7 +8,7 @@ Pemain menjadi **Raka**, siswa baru di grup chat **KELAS 5 CERIA**, dan memecahk
 ## Cara membuka dan menjalankan
 1. Buka Godot 4.x (project dibuat untuk 4.7, renderer GL Compatibility).
 2. Import folder ini (`project.godot`) lalu tunggu proses import aset selesai.
-3. Tekan F5. Scene utama: `res://scenes/main/main_menu.tscn`.
+3. Tekan F5. Scene utama: `res://scenes/menu/main_menu.tscn`.
 
 ## Kontrol
 - Mouse: klik tombol, kartu, ikon aplikasi, dan bubble pilihan balasan.

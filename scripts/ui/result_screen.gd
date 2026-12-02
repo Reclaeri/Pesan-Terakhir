@@ -151,7 +151,7 @@ func _ready() -> void:
 
 ## Refleksi edukasi 5 bagian: masalah, tindakan pemain, dampak, pelajaran, pertanyaan.
 func _show_reflection(n: int, r: Dictionary) -> void:
-	var all: Variant = UIKit.read_json("res://data/reflections.json")
+	var all: Variant = UIKit.read_json("res://data/levels/reflections.json")
 	var refl: Dictionary = {}
 	if typeof(all) == TYPE_DICTIONARY:
 		refl = (all as Dictionary).get(str(n), {})

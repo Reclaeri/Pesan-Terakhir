@@ -61,7 +61,7 @@ func _resume() -> void:
 
 func _open_settings() -> void:
 	_busy = true
-	var s: SettingsMenu = load("res://scenes/ui/settings_menu.tscn").instantiate()
+	var s: SettingsMenu = load("res://scenes/menu/settings_menu.tscn").instantiate()
 	s.in_game = true
 	add_child(s)
 	await s.closed

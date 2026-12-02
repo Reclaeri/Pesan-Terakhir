@@ -13,12 +13,12 @@ const LEVEL_EXTRA := {
 	4: ["sent_angry_sticker"],
 	5: ["refused_bima", "half_hearted_invite"],
 }
-const SCENE_MENU := "res://scenes/main/main_menu.tscn"
-const SCENE_SELECT := "res://scenes/main/level_selection.tscn"
-const SCENE_PROLOGUE := "res://scenes/story/prologue.tscn"
-const SCENE_RESULT := "res://scenes/results/result_screen.tscn"
-const SCENE_ENDING := "res://scenes/results/ending_screen.tscn"
-const SCENE_EVALUATION := "res://scenes/results/final_evaluation.tscn"
+const SCENE_MENU := "res://scenes/menu/main_menu.tscn"
+const SCENE_SELECT := "res://scenes/menu/level_select.tscn"
+const SCENE_PROLOGUE := "res://scenes/levels/prologue/prologue.tscn"
+const SCENE_RESULT := "res://scenes/levels/level_result.tscn"
+const SCENE_ENDING := "res://scenes/endings/ending_screen.tscn"
+const SCENE_EVALUATION := "res://scenes/endings/final_evaluation.tscn"
 
 var flags: Dictionary = {}
 var history: Array = []
@@ -94,7 +94,7 @@ func award_points(n: int) -> void:
 func _side_reward(id: String, score: int) -> int:
 	var base := 10
 	var divisor := 10
-	var file := FileAccess.open("res://data/side_quests.json", FileAccess.READ)
+	var file := FileAccess.open("res://data/side_missions/side_missions.json", FileAccess.READ)
 	if file:
 		var parsed: Variant = JSON.parse_string(file.get_as_text())
 		file.close()

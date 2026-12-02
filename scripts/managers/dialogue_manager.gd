@@ -43,7 +43,7 @@ func avatar_texture(key: String) -> Texture2D:
 
 ## Memutar dialog di dalam `host` (Control). lines: [[who, text], ...] atau [{"who":..,"text":..}]
 func play(host: Control, lines: Array, stage: Node = null) -> void:
-	var scene: PackedScene = load("res://scenes/story/dialogue_box.tscn")
+	var scene: PackedScene = load("res://scenes/ui/dialogue/dialogue_box.tscn")
 	var box: DialogueBox = scene.instantiate()
 	host.add_child(box)
 	if stage and stage.has_method("focus"):

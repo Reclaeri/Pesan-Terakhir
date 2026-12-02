@@ -48,7 +48,7 @@ func _ready() -> void:
 	col.add_child(b_cont)
 	var b_set: Button = UIKit.icon_text_button("PENGATURAN", "ic_gear", "soft", 44, Vector2(0, 108))
 	b_set.pressed.connect(func():
-		var s: SettingsMenu = load("res://scenes/ui/settings_menu.tscn").instantiate()
+		var s: SettingsMenu = load("res://scenes/menu/settings_menu.tscn").instantiate()
 		add_child(s)
 		await s.closed
 		b_cont.disabled = not SaveManager.has_save()

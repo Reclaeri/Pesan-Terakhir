@@ -11,7 +11,7 @@ var no_text: String = "Batal"
 
 ## Contoh: var ok = await ConfirmPopup.ask(self, "Yakin?")
 static func ask(host: Node, msg: String, yes: String = "Ya", no: String = "Batal") -> bool:
-	var p: ConfirmPopup = load("res://scenes/ui/confirmation_popup.tscn").instantiate()
+	var p: ConfirmPopup = load("res://scenes/ui/popups/confirmation_popup.tscn").instantiate()
 	p.message = msg
 	p.yes_text = yes
 	p.no_text = no

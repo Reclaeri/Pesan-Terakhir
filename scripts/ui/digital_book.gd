@@ -16,10 +16,10 @@ var _glossary: Array = []
 func _ready() -> void:
 	UIKit.full_rect(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var all: Variant = UIKit.read_json("res://data/reflections.json")
+	var all: Variant = UIKit.read_json("res://data/levels/reflections.json")
 	if typeof(all) == TYPE_DICTIONARY:
 		_refl = all as Dictionary
-	var glossary_data: Variant = UIKit.read_json("res://data/glossary.json")
+	var glossary_data: Variant = UIKit.read_json("res://data/levels/glossary.json")
 	if typeof(glossary_data) == TYPE_DICTIONARY:
 		_glossary = (glossary_data as Dictionary).get("terms", [])
 
