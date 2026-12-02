@@ -1,0 +1,11 @@
+{
+ "title": "Komentar yang Mengucilkan",
+ "instruction": "Ketuk kalimat yang membuat Bima merasa tidak diterima. Temukan 2 kalimat yang mengucilkan.",
+ "required": 2,
+ "items": [
+  {"id": "c1", "text": "\"Bima mah nggak usah ikut, nanti malah ngerepotin.\"", "good": true, "why": "Kalimat seperti ini membuat orang merasa tidak diterima."},
+  {"id": "c2", "text": "\"Kelompok kami sudah ramai, ayo cari yang lain.\"", "good": true, "why": "Menolak dengan cara seperti ini bisa membuat teman merasa dikucilkan."},
+  {"id": "c3", "text": "\"Bagi tugas dulu ya, nanti kita kabari.\"", "good": false, "why": "Kalimat netral yang tidak mengucilkan siapa pun."},
+  {"id": "c4", "text": "\"Nanti kita pakai tugas dia yang paling gampang aja.\"", "good": true, "why": "Memberi tugas asal-asalan membuat orang merasa tidak dihargai."}
+ ]
+}

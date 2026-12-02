@@ -1,0 +1,8 @@
+{
+ "title": "Level 6 - Pesan yang Menyebar",
+ "background": "res://assets/backgrounds/bg_ruang_kelas.png",
+ "illustration": "res://assets/illustrations/ilustrasi_konflik_chat.png",
+ "music": "tense",
+ "intro": "Tangkapan layar percakapan pribadi Bima tersebar ke banyak anggota grup. Selidiki asalnya seperti detektif digital, hentikan penyebarannya, dan bantu Bima.",
+ "goal": "Menjaga percakapan pribadi, menghentikan penyebaran informasi, dan menggabungkan semua kemampuan dari level sebelumnya."
+}

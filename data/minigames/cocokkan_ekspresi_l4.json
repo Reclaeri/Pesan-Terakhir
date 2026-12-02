@@ -1,0 +1,19 @@
+{
+ "title": "Cocokkan Ekspresi dan Pesan",
+ "instruction": "Pilih pesan di kiri, lalu pilih dampak yang paling mungkin dirasakan Dito di kanan.",
+ "left": [
+  {"id": "l1", "text": "\"Kamu memang selalu salah!\"", "hint": "Pesan yang menyalahkan membuat lawan bicara merasa diserang."},
+  {"id": "l2", "text": "\"Maaf, aku salah baca pesanmu. Yuk cari solusinya bareng.\"", "hint": "Mengakui kesalahan dan mengajak bekerja sama biasanya menurunkan emosi."},
+  {"id": "l3", "text": "\"Aku kesal, tapi aku tarik napas dulu ya.\"", "hint": "Mengatakan perasaan dengan tenang membuat orang lain tahu kondisimu tanpa menyerang."}
+ ],
+ "right": [
+  {"id": "r1", "text": "Dito merasa diserang dan makin marah"},
+  {"id": "r2", "text": "Dito merasa dihargai dan mau berdamai"},
+  {"id": "r3", "text": "Suasana grup jadi lebih tenang dan terbuka"}
+ ],
+ "pairs": [
+  {"a": "l1", "b": "r1", "why": "Kata yang menyalahkan memicu pertengkaran. Pilih kata yang tidak menyerang."},
+  {"a": "l2", "b": "r2", "why": "Mengakui kesalahan dan mengajak bekerja sama membuat orang merasa dihargai."},
+  {"a": "l3", "b": "r3", "why": "Mengungkapkan perasaan dengan tenang membantu semua orang tetap nyaman."}
+ ]
+}

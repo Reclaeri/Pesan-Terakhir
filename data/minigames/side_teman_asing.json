@@ -1,0 +1,12 @@
+{
+ "title": "Teman yang Tidak Dikenal",
+ "instruction": "Ada akun baru yang mengirim pesan ke Raka. Ketuk 3 tanda bahwa akun ini mungkin palsu.",
+ "required": 3,
+ "items": [
+  {"id": "t1", "text": "Akun dibuat kemarin dan fotonya hasil unduhan dari internet.", "good": true, "why": "Akun baru dengan foto yang bukan miliknya sering dipakai untuk berpura-pura."},
+  {"id": "t2", "text": "\"Halo Raka, aku murid baru. Boleh minta alamat rumah dan nomor HP orang tuamu?\"", "good": true, "why": "Orang yang baru dikenal tidak perlu tahu alamat rumah atau nomor orang tuamu."},
+  {"id": "t3", "text": "\"Jangan bilang ke siapa-siapa ya, ini rahasia kita.\"", "good": true, "why": "Meminta merahasiakan sesuatu dari orang tua atau guru adalah tanda bahaya."},
+  {"id": "t4", "text": "Naya bilang ia kenal akun ini langsung dari kegiatan sekolah.", "good": false, "why": "Teman tepercaya yang mengenalnya langsung membuat akun lebih aman, tetapi tetap tanya orang dewasa kalau ragu."},
+  {"id": "t5", "text": "\"Halo, boleh kenalan? Kamu kelas berapa?\"", "good": false, "why": "Sapaan biasa belum tentu bahaya, tetapi jangan beri data pribadi kepada orang yang belum dikenal."}
+ ]
+}

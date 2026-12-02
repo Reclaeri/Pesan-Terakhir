@@ -1,0 +1,256 @@
+{
+ "s1": {
+  "title": "Periksa bukti",
+  "instruction": "Sebuah screenshot beredar: \"Bima bilang Naya sombong!\"",
+  "prompt": "Pilih semua alasan untuk meragukan screenshot ini.",
+  "items": [
+   {
+    "id": "a",
+    "text": "Percakapannya terpotong, bagian awalnya tidak terlihat.",
+     "good": true,
+    "why": "",
+    "all_good": "Screenshot yang terpotong bisa mengubah makna."
+   },
+   {
+    "id": "b",
+    "text": "Tidak ada jam dan tanggal pesan.",
+    "good": true,
+    "why": ""
+   },
+   {
+    "id": "c",
+    "text": "Pertama kali disebar oleh akun yang tidak dikenal.",
+    "good": true,
+    "why": ""
+   },
+   {
+    "id": "d",
+    "text": "Banyak yang membagikannya, jadi pasti benar.",
+    "good": false,
+    "why": "Banyak yang membagikan tidak berarti benar."
+   },
+   {
+    "id": "e",
+    "text": "Tulisannya mirip gaya bicara Bima, jadi pasti asli.",
+    "good": false,
+    "why": "Gaya bahasa mudah ditiru, jadi belum tentu asli."
+   }
+  ]
+ },
+ "s2": {
+  "title": "Tandai pesan yang menyakiti",
+  "instruction": "Baca komentar di grup. Mana yang menyakiti?",
+  "prompt": "Pilih semua komentar yang menyakiti perasaan orang lain.",
+  "items": [
+   {
+    "id": "a",
+    "text": "Dito: \"Bima cengeng, gitu aja nangis wkwk\"",
+    "good": true,
+    "why": "",
+    "all_good": "Komentar itu mengejek perasaan orang."
+   },
+   {
+    "id": "b",
+    "text": "Caca: \"Naya sombong banget, jangan diajak lagi!\"",
+    "good": true,
+    "why": ""
+   },
+   {
+    "id": "c",
+    "text": "Dito: \"Dasar tukang bocor!\"",
+    "good": true,
+    "why": ""
+   },
+   {
+    "id": "d",
+    "text": "Naya: \"Aku belum tahu cerita lengkapnya, ceritakan dulu ya.\"",
+    "good": false,
+    "why": "Komentar ini justru menenangkan dan tidak menyakiti."
+   },
+   {
+    "id": "e",
+    "text": "Raka: \"Ayo kita luruskan bareng-bareng.\"",
+    "good": false,
+    "why": "Ajakan ini baik, bukan menyakiti."
+   },
+   {
+    "id": "f",
+    "text": "Bima: \"Maaf ya kalau ada yang tersinggung.\"",
+    "good": false,
+    "why": "Permintaan maaf bukan komentar menyakiti."
+   }
+  ]
+ },
+ "s3": {
+  "title": "Lindungi informasi pribadi",
+  "instruction": "Screenshot itu memuat data pribadi Bima.",
+  "prompt": "Pilih semua bagian yang HARUS disensor sebelum screenshot dibahas.",
+  "items": [
+   {
+    "id": "a",
+    "text": "Nomor HP Bima",
+    "good": true,
+    "why": "",
+    "all_good": "Data pribadi harus dilindungi."
+   },
+   {
+    "id": "b",
+    "text": "Alamat rumah Bima",
+    "good": true,
+    "why": ""
+   },
+   {
+    "id": "c",
+    "text": "Kode verifikasi akun (OTP)",
+    "good": true,
+    "why": ""
+   },
+   {
+    "id": "d",
+    "text": "Soal tugas matematika halaman 45",
+    "good": false,
+    "why": "Soal tugas bukan data pribadi."
+   },
+   {
+    "id": "e",
+    "text": "Jadwal piket kelas",
+    "good": false,
+    "why": "Jadwal piket kelas tidak berbahaya."
+   }
+  ]
+ },
+ "s4": {
+  "title": "Susun pesan klarifikasi",
+  "instruction": "Tulis pesan untuk grup dalam tiga bagian.",
+  "parts": [
+   {
+    "prompt": "Bagian 1 - Soal faktanya:",
+    "options": [
+     {
+      "text": "Screenshot ini belum jelas kebenarannya, jadi kita jangan percaya dulu.",
+      "good": true,
+      "why": "Tepat! Kita periksa dulu sebelum percaya."
+     },
+     {
+      "text": "Pokoknya itu benar, sebarkan terus!",
+      "good": false,
+      "why": "Menyebarkan sebelum diperiksa membuat masalah makin besar."
+     },
+     {
+      "text": "Aku nggak peduli, terserah kalian.",
+      "good": false,
+      "why": "Bersikap tidak peduli tidak menyelesaikan masalah."
+     }
+    ]
+   },
+   {
+    "prompt": "Bagian 2 - Soal privasi:",
+    "options": [
+     {
+      "text": "Tolong hapus dan jangan teruskan screenshot yang berisi data pribadi teman.",
+      "good": true,
+      "why": "Tepat! Melindungi privasi itu penting."
+     },
+     {
+      "text": "Simpan saja dulu, siapa tahu berguna buat bercanda.",
+      "good": false,
+      "why": "Menyimpan untuk bahan candaan bisa menyakiti teman."
+     },
+     {
+      "text": "Kirim ke grup lain biar semua tahu.",
+      "good": false,
+      "why": "Itu justru menyebarkan data pribadi."
+     }
+    ]
+   },
+   {
+    "prompt": "Bagian 3 - Ajakan:",
+    "options": [
+     {
+      "text": "Ayo kita saling menghargai dan bicara baik-baik di grup ini.",
+      "good": true,
+      "why": "Tepat! Ajakan yang baik menenangkan suasana."
+     },
+     {
+      "text": "Siapa yang salah harus dikeluarkan dari grup!",
+      "good": false,
+      "why": "Menghukum tanpa bicara hanya menambah masalah."
+     },
+     {
+      "text": "Sudah, jangan bahas lagi, aku kesal.",
+      "good": false,
+      "why": "Menutup pembicaraan membuat masalah tidak selesai."
+     }
+    ]
+   }
+  ]
+ },
+ "s5": {
+  "title": "Bantu teman yang terdampak",
+  "instruction": "Siapa yang paling butuh bantuanmu sekarang?",
+  "who_prompt": "Siapa yang paling terdampak dan perlu kamu hubungi lebih dulu?",
+  "who": [
+   {
+    "text": "Bima, karena percakapan pribadinya tersebar.",
+    "good": true,
+    "why": "Tepat! Bima paling terdampak dan butuh didukung."
+   },
+   {
+    "text": "Caca, supaya dia tahu dia salah.",
+    "good": false,
+    "why": "Caca juga perlu diajak bicara, tetapi Bima yang paling terluka sekarang."
+   },
+   {
+    "text": "Tidak perlu menghubungi siapa-siapa.",
+    "good": false,
+    "why": "Teman yang tersakiti perlu kita perhatikan."
+   }
+  ],
+  "msg_prompt": "Pesan apa yang kamu kirim ke Bima?",
+  "messages": [
+   {
+    "text": "Bima, aku di sini ya. Kamu nggak sendirian. Mau cerita? Aku nggak akan menyebarkannya.",
+    "good": true,
+    "why": "Tepat! Pesan ini hangat dan menjaga rahasia."
+   },
+   {
+    "text": "Sudahlah, jangan dipikirkan, cuma screenshot.",
+    "good": false,
+    "why": "Meremehkan perasaan Bima membuatnya merasa tak dipahami."
+   },
+   {
+    "text": "Makanya jangan curhat sembarangan.",
+    "good": false,
+    "why": "Menyalahkan korban malah menambah sedih."
+   }
+  ]
+ },
+ "s6": {
+  "title": "Perlu bantuan Bu Rani?",
+  "instruction": "Kamu sudah mencoba menyelesaikannya sendiri, tetapi tersebarnya screenshot sudah terlalu luas.",
+  "prompt": "Apa keputusanmu?",
+  "options": [
+   {
+    "text": "Minta bantuan Bu Rani sekarang, ceritakan semuanya dengan jujur.",
+    "good": true,
+    "why": "Tepat! Orang dewasa tepercaya bisa membantu menghentikan penyebaran.",
+    "asks_teacher": true,
+    "quality": 100
+   },
+   {
+    "text": "Coba selesaikan sendiri dulu, nanti saja bilang guru.",
+     "good": false,
+     "why": "Kamu sudah berusaha, tetapi masalah ini sudah besar. Lebih aman segera minta bantuan Bu Rani.",
+    "asks_teacher": false,
+    "quality": 55
+   },
+   {
+    "text": "Biarkan saja, nanti juga reda sendiri.",
+     "good": false,
+     "why": "Membiarkannya bisa membuat Bima terus terluka dan screenshot makin tersebar. Minta bantuan orang dewasa tepercaya.",
+    "asks_teacher": false,
+    "quality": 20
+   }
+  ]
+ }
+}

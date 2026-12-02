@@ -1,0 +1,16 @@
+{
+  "title": "Ketik Balasanmu untuk Caca",
+  "instruction": "Caca sudah terlanjur menyebar kabar libur yang belum benar. Tulis balasanmu sendiri: sopan, jelas, dan tidak menyalahkan.",
+  "who": "caca",
+  "message": "Raka, bener kan sekolah libur 5 hari?? Aku udah kirim ke grup!!",
+  "hint": "Balasanmu harus mencakup: permintaan maaf, bahwa kabar itu belum benar, dan ajakan untuk memeriksa sumber resmi.",
+  "start_msg": "Tulis balasanmu dengan kata-katamu sendiri, lalu tekan Kirim balasan.",
+  "groups": [
+    {"words": ["maaf", "minta maaf"], "hint": "permintaan maaf"},
+    {"words": ["belum benar", "tidak benar", "bukan", "belum tentu benar", "tidak ada libur"], "hint": "kabar itu belum benar"},
+    {"words": ["cek", "periksa", "situs resmi", "sumber resmi", "pengumuman sekolah"], "hint": "ajakan memeriksa sumber resmi"}
+  ],
+  "forbidden": ["bodoh", "goblok", "tolol", "dasar"],
+  "example": "Maaf ya Caca, kabar libur itu belum benar. Yuk cek dulu di situs resmi sekolah sebelum disebar lagi.",
+  "praise": "Balasanmu sopan, jelas, dan mengajak teman memeriksa fakta. Keren!"
+}

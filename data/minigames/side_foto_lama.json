@@ -1,0 +1,17 @@
+{
+ "title": "Foto Lama yang Tersebar",
+ "instruction": "Foto lama kegiatan sekolah beredar lagi di grup. Samarkan wajah dan info lokasi sebelum foto dibagikan ulang.",
+ "photo": "res://assets/photos/foto_lama_kelompok.png",
+ "regions": [
+  {"id": "lokasi", "label": "Info lokasi", "kind": "none", "rect": [0.335, 0.80, 0.35, 0.20], "sensitive": true, "ok": ["blur", "pixel", "sensor", "hapus"], "good": "Info lokasi tersamarkan, jadi tempat foto ini sulit dilacak.", "weak": "Info lokasi belum tersamarkan dengan benar."},
+  {"id": "wajah1", "label": "Wajah teman", "kind": "none", "rect": [0.594, 0.14, 0.165, 0.23], "sensitive": true, "ok": ["blur", "pixel", "sensor"], "good": "Wajah temanmu sudah disamarkan.", "weak": "Wajah masih bisa dikenali. Pakai Blur, Pixelate, atau Sensor."},
+  {"id": "wajah2", "label": "Wajah teman lain", "kind": "none", "rect": [0.477, 0.40, 0.165, 0.28], "sensitive": true, "ok": ["blur", "pixel", "sensor"], "good": "Wajah teman yang lain juga sudah disamarkan.", "weak": "Wajah masih bisa dikenali. Pakai Blur, Pixelate, atau Sensor."},
+  {"id": "gedung", "label": "Gedung di belakang", "kind": "none", "rect": [0.156, 0.0, 0.215, 0.19], "sensitive": false, "not_needed": "Gedung di latar tidak menyebut nama atau alamat, jadi tidak perlu disamarkan."}
+ ],
+ "tools": [
+  {"id": "blur", "name": "Blur"},
+  {"id": "pixel", "name": "Pixelate"},
+  {"id": "sensor", "name": "Sensor"},
+  {"id": "hapus", "name": "Hapus info"}
+ ]
+}

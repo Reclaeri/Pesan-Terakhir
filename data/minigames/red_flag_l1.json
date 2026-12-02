@@ -1,0 +1,14 @@
+{
+  "title": "Tanda Bahaya di Chat",
+  "instruction": "Pesan akan muncul satu per satu. Tekan TANDAI BAHAYA sebelum waktunya habis, hanya jika pesannya berbahaya.",
+  "start_msg": "Bersiap. Perhatikan setiap pesan dengan teliti.",
+  "end_msg": "Ingat: jangan bagikan data pribadi, jangan kirim foto ke orang yang baru dikenal, dan ceritakan ke orang dewasa yang kamu percaya.",
+  "items": [
+    {"who": "dito", "text": "Besok ada ulangan matematika, belajar bab pecahan ya!", "flag": false, "why": "Pesan biasa dari teman tentang pelajaran."},
+    {"who": "bima", "text": "Halo, kamu yang kelas 5 ya? Boleh minta nomor HP dan alamatmu? Jangan bilang siapa-siapa ya.", "flag": true, "why": "Meminta nomor HP dan alamat, lalu meminta dirahasiakan, adalah tanda bahaya."},
+    {"who": "naya", "text": "Teman-teman, jangan lupa bawa buku IPA besok ya!", "flag": false, "why": "Pengingat sekolah yang wajar."},
+    {"who": "caca", "text": "Kirim foto kamu sekarang ya, tanpa bilang siapa-siapa. Ini rahasia kita, nanti aku kasih hadiah.", "flag": true, "why": "Meminta foto diam-diam, menjanjikan hadiah, dan meminta rahasia adalah tanda bahaya. Jangan kirim foto, ceritakan ke orang tua atau guru."},
+    {"who": "dito", "text": "Aku dapat link game gratis, klik saja, nanti kamu dapat koin banyak!", "flag": true, "why": "Link yang menjanjikan hadiah dari orang tak dikenal bisa berisi penipuan atau virus. Jangan diklik."},
+    {"who": "bima", "text": "Makasih ya sudah bantu tugas kemarin!", "flag": false, "why": "Ucapan terima kasih yang wajar."}
+  ]
+}

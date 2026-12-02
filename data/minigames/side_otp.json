@@ -1,0 +1,11 @@
+{
+ "title": "Pesan dari Akun Tidak Dikenal",
+ "instruction": "Ketuk bagian pesan yang berbahaya. Temukan 2 tanda penipuan.",
+ "required": 2,
+ "items": [
+  {"id": "o1", "text": "\"Halo, ini admin. Kirimkan kode yang baru masuk ke HP kamu ya.\"", "good": true, "why": "Admin resmi tidak pernah meminta kode rahasia lewat chat."},
+  {"id": "o2", "text": "\"Akun ini baru dibuat kemarin dan belum punya foto.\"", "good": true, "why": "Akun baru tanpa jejak sering dibuat untuk menipu."},
+  {"id": "o3", "text": "\"Kode verifikasi jangan dibagikan ke siapa pun.\"", "good": false, "why": "Ini pengingat yang benar. Justru itu yang harus kamu ikuti."},
+  {"id": "o4", "text": "\"Ayo pulang bareng sepulang sekolah.\"", "good": false, "why": "Ajakan biasa dan tidak meminta data pribadi."}
+ ]
+}

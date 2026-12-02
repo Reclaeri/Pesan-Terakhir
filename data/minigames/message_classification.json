@@ -1,0 +1,88 @@
+{
+ "title": "KENALI PERASAAN DAN PESAN",
+ "instruction": "Bayangkan perasaan orang yang membaca pesan itu. Seret setiap pesan ke kategori yang tepat.",
+ "categories": [
+  {
+   "id": "positif",
+   "name": "Pesan positif",
+   "desc": "Menyemangati atau menyenangkan hati.",
+   "color": "#2FB67C"
+  },
+  {
+   "id": "wajar",
+   "name": "Candaan yang masih wajar",
+   "desc": "Lucu untuk semua dan tidak menyinggung siapa pun.",
+   "color": "#4A90D9"
+  },
+  {
+   "id": "menyakiti",
+   "name": "Candaan yang menyakiti",
+   "desc": "Dibilang bercanda, tetapi membuat orang lain malu atau sedih.",
+   "color": "#F5A623"
+  },
+  {
+   "id": "hinaan",
+   "name": "Hinaan",
+   "desc": "Kata kasar yang merendahkan orang lain.",
+   "color": "#E5534B"
+  }
+ ],
+ "cards": [
+  {
+   "id": "m1",
+   "cat": "positif",
+   "text": "Bima, gambar kamu bagus banget! Ajarin aku dong.",
+   "short": "\"Gambar kamu bagus banget!\"",
+   "why": "Pujian tulus membuat orang senang."
+  },
+  {
+   "id": "m2",
+   "cat": "positif",
+   "text": "Semangat ya Bima! Kita kerjakan tugas bareng-bareng.",
+   "short": "\"Semangat ya Bima!\"",
+   "why": "Pesan ini memberi dukungan."
+  },
+  {
+   "id": "m3",
+   "cat": "wajar",
+   "text": "Aduh, aku lupa bawa pensil lagi. Pelupa banget aku, hehe!",
+   "short": "Bercanda tentang diri sendiri",
+   "why": "Bercanda tentang diri sendiri tidak menyakiti orang lain."
+  },
+  {
+   "id": "m4",
+   "cat": "wajar",
+   "text": "Kata Pak Kucing di kartun, \"Ayo makan siang!\" Lapar nih, yuk ke kantin.",
+   "short": "Lelucon kartun yang lucu untuk semua",
+   "why": "Tidak menyinggung siapa pun."
+  },
+  {
+   "id": "m5",
+   "cat": "menyakiti",
+   "text": "Bima kalau ngomong pelan banget kayak siput, wkwk. Kirim stiker ketawa!",
+   "short": "Mengejek cara bicara Bima (stiker ketawa)",
+   "why": "Walau dibilang bercanda, Bima bisa malu karena ditertawakan."
+  },
+  {
+   "id": "m6",
+   "cat": "menyakiti",
+   "text": "Foto Bima waktu kepleset itu lucu banget, jadiin stiker aja ah!",
+   "short": "Menjadikan kejadian memalukan stiker",
+   "why": "Menertawakan kesialan teman membuatnya malu."
+  },
+  {
+   "id": "m7",
+   "cat": "hinaan",
+   "text": "Bima cupu! Jangan ikut kelompok kita, nggak berguna.",
+   "short": "\"Bima cupu, nggak berguna\"",
+   "why": "Kata kasar yang merendahkan dan mengucilkan."
+  },
+  {
+   "id": "m8",
+   "cat": "hinaan",
+   "text": "Dasar anak aneh, nggak punya teman!",
+   "short": "\"Dasar anak aneh\"",
+   "why": "Ini hinaan, bukan candaan."
+  }
+ ]
+}

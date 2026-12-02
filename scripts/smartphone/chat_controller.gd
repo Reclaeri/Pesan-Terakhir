@@ -1,0 +1,524 @@
+class_name ChatApp
+extends PhoneApp
+## Aplikasi Chat: daftar percakapan, bubble, stiker, indikator mengetik, pilihan balasan.
+
+var current_thread: String = ""
+var _view_list: Control
+var _list_box: VBoxContainer
+var _view_conv: VBoxContainer
+var _scroll: ScrollContainer
+var _msgs: VBoxContainer
+var _conv_name: Label
+var _conv_sub: Label
+var _conv_avatar_holder: Control
+var _opt_panel: PanelContainer
+var _opt_box: VBoxContainer
+var _input_label: Label
+var _typing_row: Control = null
+var _draft_edit: LineEdit
+var _send_btn: Button
+var _typed_panel: PanelContainer
+var _typed_prompt: Label
+var _typed_feedback: Label
+var _input_row: HBoxContainer
+
+## Stiker yang bisa dipakai sebagai reaksi pada pesan teman.
+const REACTIONS := ["emoji_08_jempol", "emoji_09_cinta", "emoji_01_senang", "emoji_02_sedih", "emoji_04_kaget"]
+
+
+func build() -> void:
+	set_title("Chat")
+	# --- daftar percakapan
+	var sb := scroll_box()
+	_view_list = sb[0]
+	UIKit.full_rect(_view_list)
+	_list_box = sb[1]
+	content.add_child(_view_list)
+	# --- tampilan percakapan
+	_view_conv = VBoxContainer.new()
+	UIKit.full_rect(_view_conv)
+	_view_conv.add_theme_constant_override("separation", 0)
+	content.add_child(_view_conv)
+	var head := Panel.new()
+	head.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 0, UIKit.BLUE_LIGHT, 0))
+	head.custom_minimum_size = Vector2(725, 104)
+	_view_conv.add_child(head)
+	_conv_avatar_holder = Control.new()
+	_conv_avatar_holder.position = Vector2(20, 10)
+	head.add_child(_conv_avatar_holder)
+	_conv_name = UIKit.label("", 36, UIKit.INK)
+	_conv_name.position = Vector2(125, 8)
+	_conv_name.size = Vector2(580, 50)
+	head.add_child(_conv_name)
+	_conv_sub = UIKit.label("", 24, UIKit.BLUE_DARK)
+	_conv_sub.position = Vector2(125, 58)
+	_conv_sub.size = Vector2(580, 36)
+	head.add_child(_conv_sub)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_conv.add_child(_scroll)
+	var m := MarginContainer.new()
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + side, 16)
+	_scroll.add_child(m)
+	_msgs = VBoxContainer.new()
+	_msgs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_msgs.add_theme_constant_override("separation", 14)
+	m.add_child(_msgs)
+	_opt_panel = PanelContainer.new()
+	_opt_panel.add_theme_stylebox_override("panel", UIKit.box(Color("#EAF3FD"), 0, UIKit.BLUE, 3))
+	_opt_panel.visible = false
+	_view_conv.add_child(_opt_panel)
+	_opt_box = VBoxContainer.new()
+	_opt_box.add_theme_constant_override("separation", 10)
+	_opt_panel.add_child(_opt_box)
+	_typed_panel = PanelContainer.new()
+	_typed_panel.add_theme_stylebox_override("panel", UIKit.box(Color("#FFF3C4"), 0, UIKit.YELLOW_DARK, 3))
+	_typed_panel.visible = false
+	_view_conv.add_child(_typed_panel)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 6)
+	_typed_panel.add_child(tv)
+	_typed_prompt = UIKit.label("", 26, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	tv.add_child(_typed_prompt)
+	_typed_feedback = UIKit.label("", 24, UIKit.RED, HORIZONTAL_ALIGNMENT_LEFT, true)
+	_typed_feedback.visible = false
+	tv.add_child(_typed_feedback)
+	var inp := PanelContainer.new()
+	inp.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 0, UIKit.BLUE_LIGHT, 2))
+	inp.custom_minimum_size = Vector2(725, 96)
+	_view_conv.add_child(inp)
+	_input_label = UIKit.label("Tidak ada pesan yang perlu dibalas", 28, Color("#8A96A3"), HORIZONTAL_ALIGNMENT_CENTER)
+	_input_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	inp.add_child(_input_label)
+	_input_row = HBoxContainer.new()
+	_input_row.add_theme_constant_override("separation", 10)
+	inp.add_child(_input_row)
+	_draft_edit = LineEdit.new()
+	_draft_edit.placeholder_text = "Ketik pesan..."
+	_draft_edit.max_length = 240
+	_draft_edit.add_theme_font_size_override("font_size", 28)
+	_draft_edit.add_theme_color_override("font_color", UIKit.INK)
+	_draft_edit.add_theme_stylebox_override("normal", UIKit.box(Color("#F3F1FF"), 26, Color("#C9CFFF"), 3))
+	_draft_edit.add_theme_stylebox_override("focus", UIKit.box(Color.WHITE, 26, UIKit.PURPLE, 4))
+	_draft_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_draft_edit.custom_minimum_size = Vector2(0, 72)
+	_draft_edit.text_changed.connect(func(t: String):
+		if current_thread != "":
+			phone.drafts[current_thread] = t
+	)
+	_draft_edit.text_submitted.connect(func(_t: String): _on_send_pressed())
+	_input_row.add_child(_draft_edit)
+	_send_btn = UIKit.button("Kirim", "yellow", 28, Vector2(150, 72))
+	_send_btn.pressed.connect(_on_send_pressed)
+	_input_row.add_child(_send_btn)
+	# --- buka
+	if open_args.has("thread") and phone.threads.has(String(open_args["thread"])):
+		open_thread(String(open_args["thread"]))
+	else:
+		_show_list()
+
+
+func on_back() -> bool:
+	if current_thread != "":
+		_show_list()
+		return true
+	return false
+
+
+func _show_list() -> void:
+	current_thread = ""
+	set_title("Chat")
+	_view_conv.visible = false
+	_view_list.visible = true
+	refresh_list()
+
+
+func refresh_list() -> void:
+	if _view_list == null or not _view_list.visible:
+		return
+	UIKit.clear_children(_list_box)
+	if phone.thread_order.is_empty():
+		_list_box.add_child(UIKit.label("Belum ada percakapan.", 32, Color("#8A96A3"), HORIZONTAL_ALIGNMENT_CENTER, true))
+		return
+	for id in phone.thread_order:
+		var th: Dictionary = phone.threads[id]
+		_list_box.add_child(_make_row(th))
+
+
+func _make_row(th: Dictionary) -> Control:
+	var row := Panel.new()
+	row.custom_minimum_size = Vector2(685, 128)
+	row.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 26, UIKit.BLUE_LIGHT, 3, true))
+	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var av := UIKit.avatar(String(th["avatar"]), 92)
+	av.position = Vector2(18, 18)
+	row.add_child(av)
+	var nm := UIKit.label(String(th["name"]), 34, UIKit.INK)
+	nm.position = Vector2(130, 12)
+	nm.size = Vector2(430, 46)
+	nm.clip_text = true
+	row.add_child(nm)
+	var last := ""
+	var msgs: Array = th["messages"]
+	if not msgs.is_empty():
+		var lm: Dictionary = msgs[msgs.size() - 1]
+		last = String(lm["text"]) if String(lm["text"]) != "" else "[stiker]"
+		if th["group"] and lm["from"] != "sistem":
+			last = DialogueManager.name_of(String(lm["from"])) + ": " + last
+	var draft_text := String(phone.drafts.get(String(th["id"]), ""))
+	if draft_text != "":
+		last = "Draft: " + draft_text
+	var ls := UIKit.label(last, 26, Color("#6B7785") if draft_text == "" else UIKit.YELLOW_DARK)
+	ls.position = Vector2(130, 66)
+	ls.size = Vector2(450, 40)
+	ls.clip_text = true
+	row.add_child(ls)
+	if int(th["unread"]) > 0:
+		var b := Panel.new()
+		b.add_theme_stylebox_override("panel", UIKit.box(UIKit.RED, 24, Color.WHITE, 3))
+		b.position = Vector2(610, 38)
+		b.size = Vector2(52, 52)
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(b)
+		var bl := UIKit.label(str(th["unread"]), 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		bl.size = Vector2(52, 48)
+		bl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		b.add_child(bl)
+	var tid: String = String(th["id"])
+	row.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			AudioManager.play_sfx("click")
+			open_thread(tid)
+	)
+	row.mouse_entered.connect(func(): row.modulate = Color(1.04, 1.04, 1.1))
+	row.mouse_exited.connect(func(): row.modulate = Color.WHITE)
+	return row
+
+
+func open_thread(id: String) -> void:
+	if not phone.threads.has(id):
+		return
+	current_thread = id
+	var th: Dictionary = phone.threads[id]
+	var unread_n: int = int(th["unread"])
+	th["unread"] = 0
+	phone.refresh_badges()
+	_view_list.visible = false
+	_view_conv.visible = true
+	_conv_name.text = String(th["name"])
+	_conv_sub.text = "Grup kelas" if th["group"] else "Pesan pribadi"
+	UIKit.clear_children(_conv_avatar_holder)
+	_conv_avatar_holder.add_child(UIKit.avatar(String(th["avatar"]), 84))
+	UIKit.clear_children(_msgs)
+	_typing_row = null
+	_draft_edit.text = String(phone.drafts.get(id, ""))
+	var all_msgs: Array = th["messages"]
+	for i in all_msgs.size():
+		if unread_n > 0 and i == all_msgs.size() - unread_n and i > 0:
+			_msgs.add_child(_make_bubble({"from": "sistem", "text": "Pesan baru", "sticker": "", "time": "", "out": false}, bool(th["group"])))
+		_msgs.add_child(_make_bubble(all_msgs[i], bool(th["group"])))
+	show_options()
+	_scroll_bottom()
+	phone.thread_opened.emit(id)
+
+
+func append_message(msg: Dictionary, animate: bool) -> void:
+	var th: Dictionary = phone.threads[current_thread]
+	var row := _make_bubble(msg, bool(th["group"]))
+	_msgs.add_child(row)
+	if animate:
+		row.modulate.a = 0.0
+		var t := row.create_tween()
+		t.tween_property(row, "modulate:a", 1.0, 0.25)
+		_pop_bubble(row, bool(msg["out"]))
+	_scroll_bottom()
+
+
+## Efek masuk/kirim: bubble sedikit membesar dari sisi pengirimnya.
+func _pop_bubble(row: Control, out: bool) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(row):
+		return
+	row.pivot_offset = Vector2(row.size.x if out else 0.0, row.size.y * 0.5)
+	row.scale = Vector2(0.88, 0.88)
+	var t := row.create_tween()
+	t.tween_property(row, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func show_typing(who: String) -> void:
+	if _conv_sub:
+		_conv_sub.text = "%s sedang mengetik..." % who
+	if _typing_row != null and is_instance_valid(_typing_row):
+		return
+	var row := HBoxContainer.new()
+	var bubble := PanelContainer.new()
+	bubble.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 26, Color("#DDE6F0"), 2))
+	row.add_child(bubble)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	bubble.add_child(h)
+	for i in 3:
+		var d := Panel.new()
+		d.custom_minimum_size = Vector2(16, 16)
+		d.add_theme_stylebox_override("panel", UIKit.box(Color("#8A96A3"), 8))
+		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(d)
+		var t := d.create_tween().set_loops()
+		t.tween_interval(0.15 * i)
+		t.tween_property(d, "modulate:a", 0.3, 0.3)
+		t.tween_property(d, "modulate:a", 1.0, 0.3)
+	_msgs.add_child(row)
+	_typing_row = row
+	_scroll_bottom()
+
+
+func hide_typing() -> void:
+	if _typing_row != null and is_instance_valid(_typing_row):
+		_typing_row.queue_free()
+	_typing_row = null
+	if _conv_sub and current_thread != "" and phone.threads.has(current_thread):
+		_conv_sub.text = "Grup kelas" if phone.threads[current_thread]["group"] else "Pesan pribadi"
+
+
+func _typed_here() -> bool:
+	return current_thread != "" and not phone.pending_typed.is_empty() and String(phone.pending_typed.get("thread", "")) == current_thread
+
+
+func show_options() -> void:
+	UIKit.clear_children(_opt_box)
+	var choice_here: bool = current_thread != "" and phone.pending_thread == current_thread and not phone.pending_options.is_empty()
+	var typed_here: bool = _typed_here()
+	_typed_panel.visible = typed_here
+	_typed_feedback.visible = false
+	if typed_here:
+		_typed_prompt.text = String(phone.pending_typed.get("prompt", "Ketik balasanmu."))
+	if not choice_here:
+		_opt_panel.visible = false
+		_input_label.visible = current_thread == ""
+		_input_label.text = "Tidak ada pesan yang perlu dibalas"
+		_input_row.visible = current_thread != ""
+		_draft_edit.editable = true
+		_draft_edit.placeholder_text = "Ketik balasanmu di sini..." if typed_here else "Tulis draft (belum dikirim)..."
+		_send_btn.disabled = not typed_here
+		if typed_here:
+			call_deferred("_focus_edit")
+		return
+	_opt_panel.visible = true
+	_input_label.visible = true
+	_input_row.visible = false
+	_input_label.text = "Pilih balasanmu di atas"
+	_opt_box.add_child(UIKit.label(phone.pending_prompt, 26, UIKit.BLUE_DARK, HORIZONTAL_ALIGNMENT_LEFT, true))
+	for opt in phone.pending_options:
+		var b := Button.new()
+		b.text = String(opt.get("text", ""))
+		if String(opt.get("text", "")) == "" and String(opt.get("sticker", "")) != "":
+			b.text = String(opt.get("label", "Kirim stiker"))
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(0, 74)
+		b.add_theme_font_size_override("font_size", 27)
+		b.focus_mode = Control.FOCUS_NONE
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		UIKit.style_button(b, "white")
+		UIKit.juice(b)
+		var o: Dictionary = opt
+		b.pressed.connect(func():
+			_opt_panel.visible = false
+			phone.choose_reply(o)
+		)
+		_opt_box.add_child(b)
+
+
+func _focus_edit() -> void:
+	if is_instance_valid(_draft_edit) and _draft_edit.is_visible_in_tree():
+		_draft_edit.grab_focus()
+
+
+func _on_send_pressed() -> void:
+	if not _typed_here():
+		return
+	phone.submit_typed(_draft_edit.text)
+	if phone.pending_typed.is_empty():
+		_draft_edit.text = ""
+
+
+## Umpan balik pemeriksaan pesan ketikan. example: bila tidak kosong, diisikan ke kolom ketik.
+func show_typed_feedback(text: String, good: bool, example: String = "") -> void:
+	if _typed_feedback == null:
+		return
+	_typed_feedback.text = text
+	_typed_feedback.add_theme_color_override("font_color", UIKit.GREEN if good else UIKit.RED)
+	_typed_feedback.visible = true
+	if example != "":
+		_draft_edit.text = example
+		_draft_edit.caret_column = example.length()
+
+
+func _scroll_bottom() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree() or _scroll == null:
+		return
+	_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+
+
+func _make_bubble(msg: Dictionary, group: bool) -> Control:
+	var from_key := String(msg["from"])
+	if from_key == "sistem":
+		var c := CenterContainer.new()
+		var pl := PanelContainer.new()
+		pl.add_theme_stylebox_override("panel", UIKit.box(Color("#DDE6F0"), 18))
+		pl.add_child(UIKit.label(String(msg["text"]), 24, Color("#55657A"), HORIZONTAL_ALIGNMENT_CENTER))
+		c.add_child(pl)
+		return c
+	var out: bool = bool(msg["out"])
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.alignment = BoxContainer.ALIGNMENT_END if out else BoxContainer.ALIGNMENT_BEGIN
+	if not out and group:
+		var av := UIKit.avatar(from_key, 66)
+		av.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(av)
+	var bubble := PanelContainer.new()
+	var col: Color = Color("#CFE5FF") if out else Color.WHITE
+	var st := UIKit.box(col, 26, Color("#A9CBF0") if out else Color("#DDE6F0"), 2)
+	st.content_margin_left = 20
+	st.content_margin_right = 20
+	bubble.add_theme_stylebox_override("panel", st)
+	row.add_child(bubble)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	bubble.add_child(v)
+	if not out and group:
+		v.add_child(UIKit.label(DialogueManager.name_of(from_key), 24, DialogueManager.color_of(from_key)))
+	var text := String(msg["text"])
+	var is_deleted: bool = bool(msg.get("deleted", false))
+	if is_deleted:
+		v.add_child(UIKit.label("Pesan ini dihapus", 26, Color("#8A96A3"), HORIZONTAL_ALIGNMENT_LEFT, true))
+	elif text != "":
+		var l := UIKit.label(text, 30, UIKit.INK)
+		var f: Font = ThemeDB.fallback_font
+		var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+		l.custom_minimum_size.x = clampf(w + 6.0, 40.0, 470.0)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(l)
+	var sticker := String(msg["sticker"])
+	if sticker != "" and not is_deleted:
+		var tr := UIKit.tex_rect(UIKit.load_tex("res://assets/emoji/%s.png" % sticker))
+		tr.custom_minimum_size = Vector2(190, 190)
+		v.add_child(tr)
+	var stamp: String = String(msg["time"])
+	if out:
+		stamp = "Terkirim" + (" • Sudah dibaca" if bool(msg.get("read", false)) else "") + "  " + stamp
+	if bool(msg.get("edited", false)):
+		stamp += "  (diedit)"
+	v.add_child(UIKit.label(stamp, 20, Color("#8A96A3"), HORIZONTAL_ALIGNMENT_RIGHT))
+	if String(msg.get("reaction", "")) != "":
+		var rt := UIKit.tex_rect(UIKit.load_tex("res://assets/emoji/%s.png" % String(msg["reaction"])))
+		rt.custom_minimum_size = Vector2(56, 56)
+		v.add_child(rt)
+	bubble.mouse_filter = Control.MOUSE_FILTER_STOP
+	bubble.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_open_actions(msg, out)
+	)
+	return row
+
+
+## Menu aksi pada pesan: pesan sendiri bisa diedit atau dihapus; pesan teman bisa diberi reaksi.
+func _open_actions(msg: Dictionary, out: bool) -> void:
+	if bool(msg.get("deleted", false)) or current_thread == "":
+		return
+	AudioManager.play_sfx("click")
+	var pop := PanelContainer.new()
+	pop.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 30, UIKit.BLUE, 4, true))
+	pop.position = Vector2(70, 360)
+	pop.size = Vector2(585, 500)
+	add_child(pop)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	pop.add_child(v)
+	if out:
+		v.add_child(UIKit.label("Pesan kirimanmu", 32, UIKit.BLUE_DARK))
+		if String(msg["text"]) != "":
+			var be := UIKit.button("Edit pesan", "primary", 28, Vector2(0, 70))
+			be.pressed.connect(func():
+				pop.queue_free()
+				_edit_dialog(msg)
+			)
+			v.add_child(be)
+		var bd := UIKit.button("Hapus pesan", "soft", 28, Vector2(0, 70))
+		bd.pressed.connect(func():
+			pop.queue_free()
+			_delete_message(msg)
+		)
+		v.add_child(bd)
+	else:
+		v.add_child(UIKit.label("Beri reaksi", 32, UIKit.BLUE_DARK))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		v.add_child(row)
+		for st in REACTIONS:
+			var rb := Button.new()
+			rb.icon = UIKit.load_tex("res://assets/emoji/%s.png" % String(st))
+			rb.expand_icon = true
+			rb.custom_minimum_size = Vector2(100, 100)
+			rb.focus_mode = Control.FOCUS_NONE
+			var sv: String = String(st)
+			rb.pressed.connect(func():
+				msg["reaction"] = sv
+				pop.queue_free()
+				open_thread(current_thread)
+			)
+			row.add_child(rb)
+	var bb := UIKit.button("Batal", "soft", 28, Vector2(0, 66))
+	bb.pressed.connect(func(): pop.queue_free())
+	v.add_child(bb)
+
+
+func _edit_dialog(msg: Dictionary) -> void:
+	var pop := PanelContainer.new()
+	pop.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 30, UIKit.BLUE, 4, true))
+	pop.position = Vector2(70, 380)
+	pop.size = Vector2(585, 420)
+	add_child(pop)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	pop.add_child(v)
+	v.add_child(UIKit.label("Edit pesanmu", 32, UIKit.BLUE_DARK))
+	var le := LineEdit.new()
+	le.text = String(msg["text"])
+	le.add_theme_font_size_override("font_size", 28)
+	le.custom_minimum_size = Vector2(0, 80)
+	v.add_child(le)
+	var save := UIKit.button("Simpan", "yellow", 30, Vector2(0, 70))
+	save.pressed.connect(func():
+		var t := le.text.strip_edges()
+		if t != "":
+			msg["text"] = t
+			msg["edited"] = true
+		pop.queue_free()
+		open_thread(current_thread)
+	)
+	v.add_child(save)
+	var cancel := UIKit.button("Batal", "soft", 28, Vector2(0, 66))
+	cancel.pressed.connect(func(): pop.queue_free())
+	v.add_child(cancel)
+
+
+## Menghapus pesan sendiri punya konsekuensi: tercatat di percakapan dan teman bereaksi.
+func _delete_message(msg: Dictionary) -> void:
+	var tid := current_thread
+	if not phone.threads.has(tid):
+		return
+	msg["deleted"] = true
+	msg["text"] = ""
+	msg["sticker"] = ""
+	GameManager.record_footprint(LevelManager.current_level, "Pesan dihapus", "Pesan yang dihapus mungkin sudah dibaca, disalin, atau discreenshot oleh penerima.", 1)
+	var th: Dictionary = phone.threads[tid]
+	phone.post(tid, "sistem", "Raka menghapus sebuah pesan.")
+	var who := "naya" if bool(th["group"]) else "bima"
+	phone.post_seq(tid, [[who, "Eh, kok dihapus? Ada apa, Raka?"]], 0.6)
+	open_thread(tid)

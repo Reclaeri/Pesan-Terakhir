@@ -1,0 +1,68 @@
+{
+ "1": {
+  "problem": "Caca menyebarkan kabar bahwa sekolah libur lima hari. Beberapa teman langsung percaya dan ikut membagikannya.",
+  "question": "Jika kamu menerima berita mengejutkan di grup kelas, apa yang sebaiknya kamu lakukan pertama kali?",
+  "lessons": [
+   "Periksa sumber informasi, terutama dari situs atau papan pengumuman resmi.",
+   "Perhatikan tanggal terbit; kabar lama bisa terlihat seperti kabar baru.",
+   "Jangan langsung percaya dan membagikan pesan berantai."
+  ],
+  "perspective": "Dari sudut pandang Caca: ia merasa membantu teman dengan membagikan kabar, tanpa tahu kabar itu benar atau salah.",
+  "digital_trace": "Pesan yang sudah dibagikan bisa diteruskan ke grup lain, dan sulit ditarik kembali."
+ },
+ "2": {
+  "problem": "Dito mengirim pesan dan stiker yang mengejek Bima di grup kelas. Bima terlihat sedih dan diam.",
+  "question": "Apa bedanya candaan yang membuat semua orang senang dengan candaan yang membuat seseorang merasa malu?",
+  "lessons": [
+   "Candaan yang membuat orang lain malu atau sedih bukan candaan yang baik.",
+   "Perhatikan reaksi teman. Diam atau tidak membalas bisa berarti ia tidak nyaman.",
+   "Menghibur teman secara pribadi dan mengingatkan dengan sopan itu membantu."
+  ],
+  "perspective": "Dari sudut pandang Bima: ia merasa malu, dan takut datang ke sekolah kalau candaan terus berlanjut.",
+  "digital_trace": "Stiker dan pesan ejekan bisa disimpan teman lain dan dibuka lagi bertahun-tahun kemudian."
+ },
+ "3": {
+  "problem": "Dito membagikan foto Bima ke grup tanpa izin. Di foto terlihat wajah, nama sekolah, dan alamat rumah.",
+  "question": "Sebelum membagikan foto orang lain, informasi apa saja yang perlu kamu cek atau sensor lebih dulu?",
+  "lessons": [
+   "Minta izin sebelum membagikan foto orang lain.",
+   "Alamat, nomor HP, dan nama sekolah termasuk informasi pribadi.",
+   "Hentikan penyebaran foto dan dukung teman yang privasinya dilanggar."
+  ],
+  "perspective": "Dari sudut pandang Bima: ia tidak pernah diminta izin, dan alamat rumahnya kini bisa dilihat banyak orang.",
+  "digital_trace": "Foto yang sudah disimpan teman bisa disebarkan lagi, walaupun grup sudah menghapusnya."
+ },
+ "4": {
+  "problem": "Dito menyalahkan Raka di grup. Raka marah dan ingin membalas dengan kata-kata kasar.",
+  "question": "Apa yang bisa kamu lakukan saat sedang marah, sebelum mengirim pesan?",
+  "lessons": [
+   "Tarik napas dan tenangkan diri sebelum membalas.",
+   "Pesan yang sopan lebih mudah dipahami dan membuat konflik mereda.",
+   "Sebelum mengirim, periksa lagi: apakah pesan ini bisa menyakiti orang lain?"
+  ],
+  "perspective": "Dari sudut pandang Dito: ia merasa dimarahi di depan teman-temannya, lalu ikut membalas dengan kesal.",
+  "digital_trace": "Pesan kasar yang sudah terkirim bisa di-screenshot dan dibawa ke percakapan lain."
+ },
+ "5": {
+  "problem": "Tugas kelompok dibagi tanpa melibatkan Bima. Bima duduk sendirian dan tidak punya peran.",
+  "question": "Bagaimana caramu memastikan setiap anggota kelompok punya peran yang sesuai kemampuannya?",
+  "lessons": [
+   "Ajak teman yang belum punya kelompok.",
+   "Bagi tugas sesuai kemampuan dan minat setiap anggota.",
+   "Setiap orang berhak punya peran dan dihargai."
+  ],
+  "perspective": "Dari sudut pandang Bima: ia merasa tidak dianggap dan sendirian di kelas.",
+  "digital_trace": "Perasaan dikucilkan bisa membekas lama, dan kelompok yang tertutup membuat orang lain sulit ikut."
+ },
+ "6": {
+  "problem": "Screenshot percakapan pribadi tersebar di grup kelas. Teman-teman saling menyalahkan.",
+  "question": "Kapan sebaiknya kita meminta bantuan orang dewasa tepercaya, seperti Bu Rani?",
+  "lessons": [
+   "Periksa sumber dan keaslian informasi sebelum mempercayainya.",
+   "Lindungi informasi pribadi teman, termasuk percakapan pribadi.",
+   "Dukung teman yang terdampak, dan minta bantuan orang dewasa jika masalah belum selesai."
+  ],
+  "perspective": "Dari sudut pandang korban screenshot: ia merasa privasinya dilanggar oleh teman yang ia percaya.",
+  "digital_trace": "Screenshot percakapan pribadi bisa tersimpan di banyak ponsel, meski pengirim sudah menghapusnya."
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "title": "Privacy Editor",
+ "instruction": "Caca mengunggah foto kegiatan tanpa izin. Pilih alat, lalu ketuk bagian foto yang memuat informasi pribadi. Jangan samarkan hal yang aman.",
+ "photo": "res://assets/backgrounds/bg_sekolah.png",
+ "regions": [
+  {"id": "wajah", "label": "Wajah teman", "kind": "face", "who": "bima", "rect": [0.06, 0.50, 0.14, 0.25], "sensitive": true, "ok": ["blur", "pixel", "sensor"], "good": "Wajah Bima sudah disamarkan, jadi ia tidak mudah dikenali.", "weak": "Wajah belum tersamarkan dengan benar."},
+  {"id": "plang", "label": "Nama sekolah", "kind": "sign", "text": "SD NEGERI 01", "rect": [0.36, 0.465, 0.28, 0.075], "sensitive": true, "ok": ["pixel", "sensor"], "good": "Nama sekolah tertutup. Orang asing tidak bisa menebak tempat Bima belajar.", "weak": "Blur tipis pada tulisan masih bisa dibaca. Pakai Pixelate atau Sensor."},
+  {"id": "alamat", "label": "Alamat rumah", "kind": "sign", "text": "Jl. Melati No. 12", "rect": [0.70, 0.72, 0.26, 0.09], "sensitive": true, "ok": ["pixel", "sensor"], "good": "Alamat rumah tertutup. Alamat adalah informasi yang sangat sensitif.", "weak": "Alamat masih terbaca. Pakai Pixelate atau Sensor."},
+  {"id": "lokasi", "label": "Info lokasi", "kind": "tag", "text": "Lokasi: Depok, Jawa Barat", "rect": [0.02, 0.90, 0.50, 0.08], "sensitive": true, "ok": ["hapus", "sensor"], "good": "Info lokasi dihapus. Foto tidak lagi menunjukkan tempat kita berada.", "weak": "Info lokasi sebaiknya dihapus atau disensor, bukan sekadar diburamkan."},
+  {"id": "pohon", "label": "Pohon", "kind": "none", "rect": [0.78, 0.05, 0.20, 0.38], "sensitive": false, "not_needed": "Pohon bukan informasi pribadi. Tidak perlu disamarkan."}
+ ],
+ "tools": [
+  {"id": "blur", "name": "Blur"},
+  {"id": "pixel", "name": "Pixelate"},
+  {"id": "sensor", "name": "Sensor"},
+  {"id": "hapus", "name": "Hapus info"}
+ ]
+}

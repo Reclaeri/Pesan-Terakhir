@@ -1,0 +1,13 @@
+{
+ "title": "Notification Rush",
+ "instruction": "Notifikasi masuk bertubi-tubi! Pilih tindakan yang tepat untuk tiap notifikasi: Baca dulu, Nanti saja, atau Abaikan.",
+ "start_msg": "Pikirkan dulu mana yang penting, mana yang bisa menunggu, dan mana yang berbahaya.",
+ "items": [
+  {"id": "n1", "from": "bu_rani", "title": "Bu Rani", "body": "Besok bawa buku IPS dan alat tulis ya, anak-anak.", "answer": "now", "why": "Pesan dari guru tentang sekolah penting dan harus dibaca lebih dulu.", "wrong": "Pesan dari guru adalah informasi sekolah yang penting. Baca dulu."},
+  {"id": "n2", "from": "naya", "title": "Naya", "body": "Raka, kamu sudah masuk grup kelas. Cek ya!", "answer": "now", "why": "Teman yang menunggu kabarmu perlu dibalas segera.", "wrong": "Naya menunggu jawabanmu soal grup kelas. Ini perlu dibaca dulu."},
+  {"id": "n3", "from": "dito", "title": "Dito", "body": "Lihat meme lucu ini wkwk!", "answer": "later", "why": "Meme boleh dibaca nanti, setelah urusan penting selesai.", "wrong": "Meme tidak mendesak. Urusan penting dulu, meme bisa nanti."},
+  {"id": "n4", "from": "asing", "title": "Akun tidak dikenal", "body": "SELAMAT! Kamu menang hadiah gratis. Klik tautan ini sekarang!", "answer": "ignore", "why": "Hadiah gratis dari orang asing biasanya penipuan. Jangan dibuka.", "wrong": "Pesan hadiah gratis dari orang asing berbahaya. Jangan dibuka atau dibalas."},
+  {"id": "n5", "from": "asing", "title": "Promo Game Online", "body": "Top up diamond diskon 90 persen! Masukkan kata sandimu.", "answer": "ignore", "why": "Jangan pernah memasukkan kata sandi lewat tautan dari pesan.", "wrong": "Permintaan kata sandi lewat pesan adalah tanda bahaya. Abaikan."},
+  {"id": "n6", "from": "caca", "title": "Caca", "body": "Aku punya stiker baru, nanti kukirim ya!", "answer": "later", "why": "Stiker bukan hal mendesak, bisa dibalas nanti.", "wrong": "Stiker bukan urusan darurat dan bukan bahaya. Cukup dibalas nanti."}
+ ]
+}

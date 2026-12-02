@@ -1,0 +1,21 @@
+{
+ "title": "Papan Investigasi",
+ "instruction": "Berpikirlah seperti detektif: pilih bukti yang kuat, lalu tentukan langkah pertama yang tepat.",
+ "stage1": {
+  "prompt": "Pilih bukti yang benar-benar menunjukkan screenshot ini tidak bisa dipercaya begitu saja.",
+  "items": [
+   {"id": "e1", "text": "Screenshot tidak punya tanggal dan jam", "good": true, "why": "Tanpa tanggal, kita tidak tahu kapan percakapan itu terjadi."},
+   {"id": "e2", "text": "Bagian awal percakapan terpotong", "good": true, "why": "Potongan percakapan bisa mengubah maknanya."},
+   {"id": "e3", "text": "Banyak teman sudah menyebarkannya", "good": false, "why": "Banyaknya yang menyebarkan tidak membuktikan bahwa isinya benar."},
+   {"id": "e4", "text": "Bima tampak sedih di grup", "good": false, "why": "Perasaan Bima penting, tetapi bukan bukti tentang keaslian screenshot."}
+  ]
+ },
+ "stage2": {
+  "prompt": "Apa langkah pertama yang paling tepat sebelum menyebarkan atau menanggapi screenshot ini?",
+  "options": [
+   {"text": "Langsung membagikan ke grup lain agar semua tahu.", "good": false, "why": "Membagikan lagi bisa memperluas kerugian bagi Bima."},
+   {"text": "Memeriksa keaslian, menghentikan penyebaran, lalu melindungi Bima.", "good": true, "why": "Tepat! Periksa dulu, hentikan penyebaran, dan lindungi orang yang dirugikan."},
+   {"text": "Mengomentari siapa yang salah di grup.", "good": false, "why": "Saling menyalahkan membuat suasana makin panas."}
+  ]
+ }
+}

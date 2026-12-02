@@ -1,0 +1,25 @@
+{
+ "title": "Digital Crime Scene",
+ "instruction": "Screenshot percakapan pribadi Bima tersebar. Kumpulkan bukti, susun urutan kejadian, lalu temukan dari mana penyebarannya berasal.",
+ "need_evidence": 4,
+ "evidence": [
+  {"id": "e1", "source": "Chat", "text": "Caca ke Dito (pesan pribadi, 14.32): \"Lihat screenshot Bima nih, jangan bilang siapa-siapa ya.\"", "good": true, "note": "Caca mengirim screenshot ke Dito lewat pesan pribadi.", "why": "Bukti ini menunjukkan siapa yang pertama membagikan screenshot."},
+  {"id": "e2", "source": "Chat", "text": "Dito ke KELAS 5 CERIA (14.40): meneruskan gambar screenshot ke semua anggota grup.", "good": true, "note": "Dito meneruskan screenshot ke grup kelas.", "why": "Meneruskan tanpa izin membuat screenshot menyebar luas."},
+  {"id": "e3", "source": "Gallery", "text": "Galeri Caca: screenshot tersimpan pukul 14.20 dari percakapan pribadi Bima.", "good": true, "note": "Screenshot disimpan Caca pukul 14.20 tanpa izin Bima.", "why": "Waktu simpan membantu menyusun urutan kejadian."},
+  {"id": "e4", "source": "Notes", "text": "Catatan: screenshot terpotong, tanpa jam, dan memuat nomor HP Bima.", "good": true, "note": "Screenshot memuat nomor HP Bima dan terpotong sehingga mudah disalahpahami.", "why": "Data pribadi di screenshot membuatnya makin berbahaya."},
+  {"id": "e5", "source": "Chat", "text": "Naya (grup): \"Besok ada PR matematika halaman 24 ya.\"", "good": false, "why": "Pesan ini tentang PR. Tidak berhubungan dengan penyebaran screenshot."},
+  {"id": "e6", "source": "Gallery", "text": "Foto taman sekolah (Minggu lalu), tidak ada orang di dalamnya.", "good": false, "why": "Foto ini tidak berkaitan dengan screenshot Bima."}
+ ],
+ "timeline": [
+  {"id": "t1", "time": "14.05", "text": "Bima mengirim pesan pribadi kepada Caca."},
+  {"id": "t2", "time": "14.20", "text": "Caca menyimpan screenshot percakapan itu di galerinya."},
+  {"id": "t3", "time": "14.32", "text": "Caca mengirim screenshot kepada Dito."},
+  {"id": "t4", "time": "14.40", "text": "Dito meneruskan screenshot ke grup KELAS 5 CERIA."},
+  {"id": "t5", "time": "14.55", "text": "Anggota lain meneruskannya lagi ke grup yang berbeda."}
+ ],
+ "questions": [
+  {"q": "Siapa yang pertama kali menyimpan dan membagikan screenshot itu?", "options": ["Bima", "Caca", "Naya", "Bu Rani"], "answer": 1, "why": "Caca menyimpannya pukul 14.20 dan mengirimnya ke Dito. Dari situlah penyebaran dimulai."},
+  {"q": "Apa yang membuat screenshot itu cepat menyebar?", "options": ["Bima sengaja menyebarkannya", "Jaringan internet sekolah sedang lambat", "Setiap orang meneruskannya tanpa izin pemilik percakapan", "Gambar screenshot tidak bisa dihapus"], "answer": 2, "why": "Satu orang meneruskan ke orang lain, lalu ke orang lain lagi. Karena itu kita harus berhenti meneruskan."}
+ ],
+ "conclusion": "Screenshot berasal dari percakapan pribadi Bima. Caca menyimpannya tanpa izin dan mengirimnya ke Dito. Dito meneruskannya ke grup, lalu anggota lain menyebarkannya lagi."
+}

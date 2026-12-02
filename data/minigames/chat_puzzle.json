@@ -1,0 +1,191 @@
+{
+ "title": "SUSUN PESAN BIJAK",
+ "instruction": "Raka kesal, tetapi jarinya jangan lebih cepat dari pikirannya! Susun potongan kata menjadi pesan yang sopan dan jelas.",
+ "puzzles": [
+  {
+   "who": "dito",
+   "context": "Dito di grup: \"Raka gimana sih, tugasnya salah semua! Gara-gara kamu kelompok kita kacau!\"",
+   "goal": "Balas dengan tenang. Ajak Dito bicara baik-baik.",
+   "chunks": [
+    "Aku",
+    "rasa",
+    "kita",
+    "perlu",
+    "membicarakan",
+    "ini",
+    "baik-baik",
+    "kamu",
+    "payah",
+    "banget",
+    "salah"
+   ],
+   "accepted": [
+    [
+     "Aku",
+     "rasa",
+     "kita",
+     "perlu",
+     "membicarakan",
+     "ini",
+     "baik-baik"
+    ],
+    [
+     "Kita",
+     "perlu",
+     "membicarakan",
+     "ini",
+     "baik-baik"
+    ],
+    [
+     "Aku",
+     "perlu",
+     "membicarakan",
+     "ini",
+     "baik-baik"
+    ],
+    [
+     "Aku",
+     "rasa",
+     "kita",
+     "perlu",
+     "membicarakan",
+     "ini"
+    ],
+    [
+     "Kita",
+     "perlu",
+     "membicarakan",
+     "ini"
+    ]
+   ],
+   "rude": [
+    "payah",
+    "banget",
+    "salah",
+    "kamu"
+   ],
+   "rude_msg": "Kata itu bisa membuat Dito makin marah. Coba pilih kata yang tenang dan tidak menyalahkan.",
+   "bad_msg": "Pesanmu belum lengkap. Cobalah ajak Dito membicarakan masalahnya.",
+   "good_msg": "Pesan ini tenang, tidak menyalahkan, dan mengajak bicara."
+  },
+  {
+   "who": "dito",
+   "context": "Dito: \"Pesan kamu kan nggak jelas! Aku jadi salah ngerjain.\"",
+   "goal": "Jelaskan dengan sopan dan ajak cek pesan tadi bersama.",
+   "chunks": [
+    "Boleh",
+    "kita",
+    "cek",
+    "lagi",
+    "pesan",
+    "tadi",
+    "bersama",
+    "bodoh",
+    "kamu",
+    "salah",
+    "baca"
+   ],
+   "accepted": [
+    [
+     "Boleh",
+     "kita",
+     "cek",
+     "lagi",
+     "pesan",
+     "tadi"
+    ],
+    [
+     "Boleh",
+     "kita",
+     "cek",
+     "lagi",
+     "pesan",
+     "tadi",
+     "bersama"
+    ],
+    [
+     "Kita",
+     "cek",
+     "lagi",
+     "pesan",
+     "tadi",
+     "bersama"
+    ],
+    [
+     "Boleh",
+     "kita",
+     "cek",
+     "pesan",
+     "tadi",
+     "bersama"
+    ],
+    [
+     "Kita",
+     "cek",
+     "lagi",
+     "pesan",
+     "tadi"
+    ]
+   ],
+   "rude": [
+    "bodoh",
+    "salah",
+    "baca",
+    "kamu"
+   ],
+   "rude_msg": "Menyalahkan atau menghina tidak menyelesaikan masalah. Coba ajak Dito mengecek bersama.",
+   "bad_msg": "Belum jelas. Susun kalimat yang mengajak Dito mengecek pesan tadi.",
+   "good_msg": "Bagus! Kalimat ini mengajak memeriksa bersama, bukan menyalahkan."
+  },
+  {
+   "who": "naya",
+   "context": "Naya: \"Teman-teman, ayo baikan. Raka, mau bilang sesuatu ke Dito?\"",
+   "goal": "Tutup percakapan dengan baik.",
+   "chunks": [
+    "Maaf",
+    "kalau",
+    "aku",
+    "tadi",
+    "kesal",
+    "terima",
+    "kasih",
+    "sudah",
+    "mau",
+    "mendengarkan",
+    "benci",
+    "kamu"
+   ],
+   "accepted": [
+    [
+     "Maaf",
+     "kalau",
+     "aku",
+     "tadi",
+     "kesal"
+    ],
+    [
+     "Maaf",
+     "aku",
+     "tadi",
+     "kesal"
+    ],
+    [
+     "Maaf",
+     "kalau",
+     "aku",
+     "tadi",
+     "kesal",
+     "terima",
+     "kasih"
+    ]
+   ],
+   "rude": [
+    "benci",
+    "kamu"
+   ],
+   "rude_msg": "Itu belum membantu berbaikan. Pilih kata yang menenangkan.",
+   "bad_msg": "Coba ucapkan maaf atau terima kasih dengan kalimat lengkap.",
+   "good_msg": "Pesan yang dewasa dan menenangkan."
+  }
+ ]
+}

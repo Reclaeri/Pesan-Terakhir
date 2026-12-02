@@ -1,0 +1,16 @@
+{
+ "title": "Foto Lain Masih Menampilkan Lokasi",
+ "instruction": "Ada foto lain di galeri yang masih memperlihatkan lokasi dan lingkungan rumah. Sebelum dibagikan, samarkan informasi pribadinya.",
+ "photo": "res://assets/backgrounds/bg_ruang_kelas.png",
+ "regions": [
+  {"id": "peta", "label": "Info lokasi", "kind": "tag", "text": "Lokasi: Kelas 5, SD Negeri 01", "rect": [0.02, 0.90, 0.52, 0.08], "sensitive": true, "ok": ["hapus", "sensor"], "good": "Info lokasi dihapus sebelum foto dibagikan.", "weak": "Info lokasi sebaiknya dihapus atau disensor."},
+  {"id": "nama", "label": "Nama siswa", "kind": "sign", "text": "Nama: Bima Pratama", "rect": [0.08, 0.30, 0.26, 0.08], "sensitive": true, "ok": ["pixel", "sensor"], "good": "Nama lengkap tersamarkan.", "weak": "Nama masih bisa dibaca. Pakai Pixelate atau Sensor."},
+  {"id": "papan", "label": "Papan tulis", "kind": "none", "rect": [0.40, 0.15, 0.30, 0.25], "sensitive": false, "not_needed": "Papan tulis kosong bukan informasi pribadi."}
+ ],
+ "tools": [
+  {"id": "blur", "name": "Blur"},
+  {"id": "pixel", "name": "Pixelate"},
+  {"id": "sensor", "name": "Sensor"},
+  {"id": "hapus", "name": "Hapus info"}
+ ]
+}

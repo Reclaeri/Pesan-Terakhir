@@ -1,0 +1,12 @@
+{
+ "title": "Jangan Asal Mengirim",
+ "instruction": "Sebuah screenshot chat pribadi dikirim ke grup kelas. Ketuk 3 hal yang melanggar privasi.",
+ "required": 3,
+ "items": [
+  {"id": "j1", "text": "Screenshot chat pribadi Bima dengan Naya dikirim ke grup tanpa izin keduanya.", "good": true, "why": "Chat pribadi hanya boleh dibagikan kalau semua orang di dalamnya setuju."},
+  {"id": "j2", "text": "Caca menulis: \"Lihat nih isi curhatan Bima! Sebarkan ya!\"", "good": true, "why": "Menyebarkan curhatan orang lain bisa membuatnya malu dan sedih."},
+  {"id": "j3", "text": "Di screenshot masih terlihat nama lengkap dan nomor HP Bima.", "good": true, "why": "Nama lengkap dan nomor HP adalah data pribadi yang harus dilindungi."},
+  {"id": "j4", "text": "Naya berkata: \"Aku minta izin dulu sebelum membagikan chat ini.\"", "good": false, "why": "Ini langkah yang benar. Minta izin dulu sebelum membagikan chat."},
+  {"id": "j5", "text": "Raka menyimpan screenshot sebagai bukti untuk ditunjukkan kepada Bu Rani.", "good": false, "why": "Menyimpan bukti untuk dilaporkan kepada guru berbeda dengan menyebarkannya ke teman-teman."}
+ ]
+}

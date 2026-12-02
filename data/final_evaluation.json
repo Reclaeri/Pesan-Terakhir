@@ -1,0 +1,78 @@
+{
+  "title": "Evaluasi Akhir: Warga Digital Bijak",
+  "instruction": "Baca setiap situasi. Pilih tindakan yang paling aman, peduli, dan bertanggung jawab.",
+  "scenarios": [
+    {
+      "id": "literasi",
+      "material": "Literasi digital dan pemeriksaan informasi",
+      "question": "Kamu menerima berita bahwa sekolah akan libur besok. Apa yang sebaiknya kamu lakukan?",
+      "options": [
+        {"text": "Langsung meneruskannya ke semua grup.", "score": 0, "feedback": "Belum tepat. Berita yang belum diperiksa bisa membuat banyak teman salah paham. Jangan sebarkan dulu."},
+        {"text": "Memeriksa tanggal, sumber, dan pengumuman resmi sekolah.", "score": 100, "feedback": "Tepat! Periksa sumber resmi dan tanggalnya sebelum percaya atau membagikan berita."},
+        {"text": "Mempercayainya karena banyak orang sudah mengirim.", "score": 40, "feedback": "Banyak yang mengirim belum berarti berita itu benar. Cari bukti dari sumber yang dapat dipercaya."
+        }
+      ],
+      "recommendation": "Biasakan memeriksa sumber, tanggal, dan isi sebelum membagikan kabar."
+    },
+    {
+      "id": "empati",
+      "material": "Empati dan pencegahan cyberbullying",
+      "question": "Bima diam setelah diejek di grup. Apa tindakan yang paling membantu?",
+      "options": [
+        {"text": "Ikut tertawa supaya grup tetap ramai.", "score": 0, "feedback": "Belum tepat. Ikut tertawa dapat membuat Bima merasa semakin sendirian dan terluka."},
+        {"text": "Mendukung Bima secara pribadi dan mengingatkan teman dengan sopan.", "score": 100, "feedback": "Tepat! Dukung teman yang terluka dan hentikan ejekan tanpa membalas dengan hinaan."},
+        {"text": "Diam saja karena itu hanya candaan.", "score": 40, "feedback": "Candaan tidak baik jika membuat seseorang malu atau sedih. Perhatikan perasaan teman dan bantu dengan aman."
+        }
+      ],
+      "recommendation": "Perhatikan perubahan sikap teman dan bantu dengan kata-kata yang lembut serta tindakan yang aman."
+    },
+    {
+      "id": "privasi",
+      "material": "Privasi dan persetujuan digital",
+      "question": "Kamu ingin membagikan foto teman yang terlihat alamat rumahnya. Apa yang harus dilakukan?",
+      "options": [
+        {"text": "Membagikannya karena fotonya lucu.", "score": 0, "feedback": "Belum tepat. Alamat dan foto teman adalah informasi pribadi. Membagikannya tanpa izin dapat membahayakan."},
+        {"text": "Meminta izin dan menyamarkan informasi pribadi terlebih dahulu.", "score": 100, "feedback": "Tepat! Minta izin dan lindungi alamat, nomor telepon, nama sekolah, atau informasi pribadi lainnya."},
+        {"text": "Membagikannya hanya ke grup kecil tanpa bertanya.", "score": 40, "feedback": "Grup kecil tetap bisa meneruskan foto. Izin dan perlindungan informasi tetap diperlukan."
+        }
+      ],
+      "recommendation": "Tanyakan izin sebelum membagikan foto dan sensor informasi pribadi yang terlihat."
+    },
+    {
+      "id": "emosi",
+      "material": "Pengendalian emosi dalam komunikasi digital",
+      "question": "Kamu menerima pesan yang membuatmu marah. Apa langkah terbaik sebelum membalas?",
+      "options": [
+        {"text": "Membalas cepat dengan kata-kata kasar.", "score": 0, "feedback": "Belum tepat. Pesan kasar dapat memperbesar konflik dan sulit ditarik setelah terkirim."},
+        {"text": "Berhenti sejenak, tarik napas, lalu membaca ulang pesanmu.", "score": 100, "feedback": "Tepat! Jeda membantu kamu berpikir lebih tenang dan memilih kata yang tidak menyakiti."},
+        {"text": "Mengirim pesan yang sama ke banyak teman agar mereka memihak.", "score": 30, "feedback": "Menyebarkan konflik dapat membuat masalah semakin besar. Tenangkan diri dan bicarakan dengan orang yang tepat."
+        }
+      ],
+      "recommendation": "Ambil jeda, baca ulang, dan gunakan kalimat yang menjelaskan perasaan tanpa menyerang."
+    },
+    {
+      "id": "inklusivitas",
+      "material": "Inklusivitas dan kerja sama digital",
+      "question": "Kelompokmu sudah membagi tugas, tetapi Bima belum mendapat peran. Apa yang sebaiknya kamu lakukan?",
+      "options": [
+        {"text": "Membiarkan Bima karena tugas sudah selesai dibagi.", "score": 0, "feedback": "Belum tepat. Membiarkan teman tanpa peran dapat membuatnya merasa tidak dianggap."},
+        {"text": "Mengajak Bima berdiskusi dan memberi peran yang sesuai kemampuannya.", "score": 100, "feedback": "Tepat! Semua anggota berhak dilibatkan. Dengarkan kemampuan dan minatnya saat membagi tugas."},
+        {"text": "Memberinya tugas paling mudah tanpa bertanya.", "score": 50, "feedback": "Niatmu sudah membantu, tetapi sebaiknya tanyakan dulu peran yang ingin dan mampu ia lakukan."
+        }
+      ],
+      "recommendation": "Libatkan semua anggota, dengarkan pendapat mereka, dan bagi tugas secara adil."
+    },
+    {
+      "id": "tanggung_jawab",
+      "material": "Tanggung jawab dan keamanan digital",
+      "question": "Screenshot pribadi teman masih tersebar walau sudah diminta dihapus. Apa langkah berikutnya?",
+      "options": [
+        {"text": "Menyebarkannya lagi supaya semua tahu masalahnya.", "score": 0, "feedback": "Belum tepat. Menyebarkan ulang membuat privasi teman semakin terluka dan jejak digital semakin luas."},
+        {"text": "Simpan bukti, hentikan penyebaran, dukung teman, lalu minta bantuan orang dewasa tepercaya.", "score": 100, "feedback": "Tepat! Bukti membantu orang dewasa menangani masalah, sementara dukungan membuat teman tidak merasa sendirian."},
+        {"text": "Menunggu sampai semua orang melupakannya.", "score": 30, "feedback": "Jejak digital tidak selalu hilang sendiri. Ambil langkah aman dan cari bantuan jika masalah belum selesai."
+        }
+      ],
+      "recommendation": "Jangan meneruskan konten pribadi. Simpan bukti dengan aman dan ceritakan masalah besar kepada orang dewasa tepercaya."
+    }
+  ]
+}

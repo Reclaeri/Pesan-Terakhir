@@ -1,0 +1,133 @@
+{
+  "sq_hadiah": {
+    "title": "Hadiah dari Orang Asing",
+    "offer": "Seorang akun asing mengirim pesan hadiah gratis lengkap dengan tautan. Mau memeriksanya bersama?",
+    "scene": "res://scenes/minigames/scam_check.tscn",
+    "data": "",
+    "level": 1,
+    "note": "Memeriksa, memblokir, dan melaporkan akun penipuan hadiah gratis."
+  },
+  "sq_balas_caca": {
+    "title": "Bantu Caca Meralat",
+    "offer": "Caca terlanjur menyebar kabar libur yang belum benar. Mau bantu menulis balasan yang sopan?",
+    "scene": "res://scenes/minigames/type_reply.tscn",
+    "data": "res://data/minigames/type_reply_l1.json",
+    "level": 1,
+    "note": "Membantu Caca meralat kabar dengan sopan."
+  },
+  "sq_tanda_bahaya": {
+    "title": "Kenali Tanda Bahaya",
+    "offer": "Ada beberapa pesan baru yang mungkin berbahaya. Mau berlatih mengenalinya?",
+    "scene": "res://scenes/minigames/red_flag_tap.tscn",
+    "data": "res://data/minigames/red_flag_l1.json",
+    "level": 1,
+    "trigger": "Setelah Raka memeriksa kabar dan sebelum melanjutkan ke level berikutnya.",
+    "completion": "Selesai setelah latihan tanda bahaya berakhir; skor latihan disimpan di side_done.",
+    "reward_base": 10,
+    "reward_score_divisor": 10,
+    "note": "Mengenali permintaan data pribadi, rahasia, hadiah palsu, dan tautan mencurigakan."
+  },
+  "sq_bima_keluar": {
+    "title": "Ajak Bima Kembali",
+    "offer": "Bima keluar dari grup karena masih sedih. Mau mengajaknya kembali tanpa memaksa?",
+    "scene": "res://scenes/minigames/group_rescue.tscn",
+    "data": "res://data/minigames/group_rescue.json",
+    "level": 2,
+    "mode": "reference_only",
+    "trigger": "Setelah Bima keluar dari grup pada alur Level 2.",
+    "completion": "Selesai setelah pesan ajakan diketik dan dinilai; skor terbaik disimpan di side_done.",
+    "mechanic_reference": "Scene ini adalah referensi mekanik Level 2 untuk menyimpan bukti dan melaporkan perundungan. Misi sampingan memakai alur ketikan agar tujuan mengajak Bima kembali tetap tepat.",
+    "reward_base": 10,
+    "reward_score_divisor": 10,
+    "note": "Mengajak Bima kembali ke grup dengan memberi pilihan dan tanpa memaksa."
+  },
+  "sq_foto_lokasi": {
+    "title": "Foto Lain Masih Menampilkan Lokasi",
+    "offer": "Kamu menemukan foto lain yang masih memperlihatkan lokasi dan nama. Mau menyamarkannya sebelum dibagikan?",
+    "scene": "res://scenes/minigames/privacy_editor.tscn",
+    "data": "res://data/minigames/privacy_editor_side.json",
+    "level": 3,
+    "note": "Menyamarkan lokasi dan nama pada foto lain sebelum dibagikan."
+  },
+  "sq_komentar": {
+    "title": "Komentar yang Mengucilkan",
+    "offer": "Ada komentar di grup yang membuat Bima merasa tidak diterima. Mau membantu menemukannya?",
+    "scene": "res://scenes/minigames/spot_clue.tscn",
+    "data": "res://data/minigames/side_komentar.json",
+    "level": 5,
+    "note": "Mengenali komentar yang mengucilkan teman."
+  },
+  "sq_hampir_terkirim": {
+    "title": "Jeda Sebelum Mengirim",
+    "offer": "Draf pesan marah hampir terkirim. Mau berlatih berhenti sejenak dan membaca ulang?",
+    "scene": "res://scenes/minigames/hold_send.tscn",
+    "data": "",
+    "level": 4,
+    "mode": "inline",
+    "trigger": "Setelah draf pesan marah hampir terkirim pada alur Level 4.",
+    "completion": "Selesai setelah pemain menahan tombol dan memilih tindakan setelah membaca ulang pesan.",
+    "reward_base": 10,
+    "reward_score_divisor": 10,
+    "note": "Menahan diri dan membaca ulang pesan sebelum mengirim."
+  },
+  "sq_link": {
+    "title": "Link Misterius",
+    "offer": "Ada tautan aneh di grup yang menjanjikan hadiah. Mau memeriksa tanda-tanda penipuan?",
+    "scene": "res://scenes/minigames/spot_clue.tscn",
+    "data": "res://data/minigames/side_link.json",
+    "level": 2,
+    "reward_base": 10,
+    "reward_score_divisor": 10,
+    "note": "Mengenali tautan phishing dan menolak mengkliknya."
+  },
+  "sq_teman_asing": {
+    "title": "Teman yang Tidak Dikenal",
+    "offer": "Ada akun asing yang mengajak Raka berkenalan dan meminta data pribadi. Mau memeriksanya?",
+    "scene": "res://scenes/minigames/spot_clue.tscn",
+    "data": "res://data/minigames/side_teman_asing.json",
+    "level": 2,
+    "reward_base": 10,
+    "reward_score_divisor": 10,
+    "note": "Mengenali akun palsu dan tidak memberi data pribadi kepada orang asing."
+  },
+  "sq_foto_lama": {
+    "title": "Foto Lama yang Tersebar",
+    "offer": "Foto lama kegiatan sekolah beredar lagi di grup. Mau menyamarkan data pribadinya?",
+    "scene": "res://scenes/minigames/privacy_editor.tscn",
+    "data": "res://data/minigames/side_foto_lama.json",
+    "level": 3,
+    "reward_base": 10,
+    "reward_score_divisor": 10,
+    "note": "Menyamarkan informasi pribadi pada foto lama sebelum dibagikan ulang."
+  },
+  "sq_otp": {
+    "title": "Kode yang Tidak Boleh Dibagikan",
+    "offer": "Akun tidak dikenal meminta kode yang baru masuk ke HP. Mau memeriksa kenapa ini berbahaya?",
+    "scene": "res://scenes/minigames/spot_clue.tscn",
+    "data": "res://data/minigames/side_otp.json",
+    "level": 4,
+    "reward_base": 10,
+    "reward_score_divisor": 10,
+    "note": "Menolak permintaan kode OTP agar akun tidak dibajak."
+  },
+  "sq_sandi": {
+    "title": "Kata Sandi Rahasia",
+    "offer": "Raka ingin mengganti kata sandi akunnya. Mau membantu membuat yang kuat?",
+    "scene": "res://scenes/minigames/password_check.tscn",
+    "data": "res://data/minigames/side_sandi.json",
+    "level": 5,
+    "reward_base": 10,
+    "reward_score_divisor": 10,
+    "note": "Membuat kata sandi yang kuat dan tidak membagikannya."
+  },
+  "sq_jangan_kirim": {
+    "title": "Jangan Asal Mengirim",
+    "offer": "Screenshot chat pribadi dikirim ke grup tanpa izin. Mau mencari bagian yang melanggar privasi?",
+    "scene": "res://scenes/minigames/spot_clue.tscn",
+    "data": "res://data/minigames/side_jangan_kirim.json",
+    "level": 6,
+    "reward_base": 10,
+    "reward_score_divisor": 10,
+    "note": "Memahami pentingnya izin sebelum membagikan chat pribadi."
+  }
+}

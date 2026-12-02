@@ -1,0 +1,11 @@
+{
+ "title": "Tautan Hadiah Mencurigakan",
+ "instruction": "Ketuk bagian pesan yang menunjukkan tautan ini mungkin penipuan. Temukan 2 tanda bahaya.",
+ "required": 2,
+ "items": [
+  {"id": "s1", "text": "\"Dapatkan hadiah gratis! Klik sekarang!!\"", "good": true, "why": "Hadiah gratis yang didesak waktu sering dipakai untuk menipu."},
+  {"id": "s2", "text": "\"Isi nama, nomor HP, dan kata sandimu di sini\"", "good": true, "why": "Jangan pernah memberi kata sandi lewat tautan dari pesan. Ini tanda penipuan."},
+  {"id": "s3", "text": "Pengirim: akun yang tidak kamu kenal", "good": true, "why": "Akun asing bisa saja palsu."},
+  {"id": "s4", "text": "\"Terima kasih sudah membaca pengumuman kelas.\"", "good": false, "why": "Kalimat sopan biasa, belum tentu penipuan."}
+ ]
+}

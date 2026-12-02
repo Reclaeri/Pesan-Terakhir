@@ -1,0 +1,12 @@
+{
+ "title": "Cari Kejanggalan",
+ "instruction": "Ketuk bagian pesan di grup yang membuat kabar ini terlihat tidak benar. Temukan 3 kejanggalan.",
+ "required": 3,
+ "items": [
+  {"id": "k1", "text": "\"BERITA PENTING!! Sekolah LIBUR 5 hari mulai besok!!!\"", "good": true, "why": "Huruf kapital dan tanda seru berlebihan sering dipakai untuk membuat orang panik lalu langsung percaya."},
+  {"id": "k2", "text": "\"Sebarkan ya!!\"", "good": true, "why": "Ajakan untuk segera menyebarkan adalah ciri pesan berantai. Periksa dulu sebelum membagikannya."},
+  {"id": "k3", "text": "Pesan ini tidak menyebut nama sekolah, pengumum, atau sumber resmi.", "good": true, "why": "Kabar tanpa sumber resmi belum bisa dipercaya."},
+  {"id": "k4", "text": "\"Yeay libur!! Aku sudah kasih tahu semua temanku wkwk\"", "good": true, "why": "Kabar yang sudah dibagikan ke banyak orang perlu dicek dulu, bukan dibagikan lagi."},
+  {"id": "k5", "text": "\"Selamat pagi semuanya!\"", "good": false, "why": "Ini sapaan biasa dan tidak berhubungan dengan benar atau salahnya kabar."}
+ ]
+}

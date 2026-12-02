@@ -1,0 +1,17 @@
+{
+ "title": "Group Chat Rescue",
+ "instruction": "Baca riwayat grup. Simpan bukti pesan yang merundung dan laporkan pesan yang tidak pantas. Jangan asal melaporkan pesan biasa.",
+ "need_save": 2,
+ "need_report": 2,
+ "messages": [
+  {"id": "m1", "from": "naya", "text": "Selamat siang semuanya!", "kind": "ok"},
+  {"id": "m2", "from": "dito", "text": "Bima kalau ngomong pelan banget kayak siput, wkwk", "kind": "bully", "sticker": "emoji_06_tertawa_menunjuk"},
+  {"id": "m3", "from": "caca", "text": "wkwkwk iya bener, lemot banget!", "kind": "bully"},
+  {"id": "m4", "from": "dito", "text": "Jangan lupa tugas dikumpulkan hari Jumat ya", "kind": "ok"},
+  {"id": "m5", "from": "naya", "text": "Eh, itu agak keterlaluan nggak sih?", "kind": "support"},
+  {"id": "m6", "from": "bima", "text": "Oh... iya. Ya sudah. Aku diam saja ya.", "kind": "hurt"}
+ ],
+ "why_ok": "Ini pesan biasa dan tidak merundung. Tidak perlu disimpan sebagai bukti atau dilaporkan.",
+ "why_support": "Naya justru membela Bima. Pesan seperti ini baik, jangan dilaporkan.",
+ "why_hurt": "Pesan Bima menunjukkan dampak candaan itu. Boleh disimpan, tetapi yang dilaporkan adalah pesan yang menyakiti."
+}

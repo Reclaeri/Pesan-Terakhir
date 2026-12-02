@@ -1,0 +1,18 @@
+{
+ "title": "Rewrite the Message",
+ "instruction": "Pesan balasanmu belum dikirim dan masih penuh emosi. Ketik ulang dengan kalimat yang lebih sopan dan mudah dipahami, lalu kirim.",
+ "original_label": "Pesan Raka:",
+ "original": "Ahh, dasar kamu... bercanda aja nyebelin!",
+ "edit_label": "Edit Pesan:",
+ "suggest": "Coba gunakan bahasa yang lebih sopan dan tidak menyinggung. Jelaskan maksudmu dan ajak Dito bicara baik-baik.",
+ "rule": {
+  "min_len": 15,
+  "groups": [
+   {"words": ["maaf", "salah paham", "kurang jelas", "belum jelas", "kita salah paham"], "hint": "mengakui ada salah paham atau meminta maaf"},
+   {"words": ["maksudku", "maksud aku", "maksud saya", "bermaksud", "bercanda", "candaan", "niatku", "niat aku"], "hint": "menjelaskan maksud yang sebenarnya"},
+   {"words": ["ayo", "yuk", "bicara", "ngobrol", "bicarakan", "selesaikan", "jelaskan", "bareng", "bersama"], "hint": "mengajak bicara baik-baik"}
+  ],
+  "forbidden": ["dasar", "bodoh", "goblok", "tolol", "bego", "nyebelin", "menyebalkan", "payah", "jelek", "benci", "selalu", "sebel"],
+  "example": "Maaf ya Dito, kita sepertinya salah paham. Maksudku tadi bercanda, bukan menyindir. Yuk kita bicarakan baik-baik."
+ }
+}

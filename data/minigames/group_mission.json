@@ -1,0 +1,79 @@
+{
+ "title": "MISI KELOMPOK",
+ "instruction": "Bagi semua tugas kelompok. Setiap anggota harus kebagian peran, tidak ada yang boleh ditinggalkan, dan satu orang maksimal dua tugas.",
+ "max_load": 2,
+ "start_msg": "Tarik anggota ke tugas (atau klik anggota lalu klik tugas). Klik tugas yang sudah terisi untuk mengosongkannya.",
+ "members": [
+  {
+   "id": "raka",
+   "skill": "Rajin menulis dan merapikan"
+  },
+  {
+   "id": "naya",
+   "skill": "Pandai menggambar"
+  },
+  {
+   "id": "dito",
+   "skill": "Berani bicara di depan kelas"
+  },
+  {
+   "id": "bima",
+   "skill": "Teliti dan rapi, jago mengecek"
+  },
+  {
+   "id": "caca",
+   "skill": "Cepat mencari informasi"
+  }
+ ],
+ "tasks": [
+  {
+   "id": "t1",
+   "name": "Mencari bahan",
+   "hint": "Cari informasi dari buku dan sumber tepercaya",
+   "fit": [
+    "caca"
+   ]
+  },
+  {
+   "id": "t2",
+   "name": "Menulis isi laporan",
+   "hint": "Menulis dengan kata-kata sendiri",
+   "fit": [
+    "raka"
+   ]
+  },
+  {
+   "id": "t3",
+   "name": "Membuat poster",
+   "hint": "Menggambar dan mewarnai",
+   "fit": [
+    "naya"
+   ]
+  },
+  {
+   "id": "t4",
+   "name": "Presentasi di depan kelas",
+   "hint": "Berbicara dengan percaya diri",
+   "fit": [
+    "dito"
+   ]
+  },
+  {
+   "id": "t5",
+   "name": "Mengecek ejaan dan hasil",
+   "hint": "Teliti memeriksa kesalahan",
+   "fit": [
+    "bima"
+   ]
+  },
+  {
+   "id": "t6",
+   "name": "Menyusun dan merapikan",
+   "hint": "Menyatukan semua bagian",
+   "fit": [
+    "raka",
+    "bima"
+   ]
+  }
+ ]
+}

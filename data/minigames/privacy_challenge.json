@@ -1,0 +1,82 @@
+{
+ "title": "PENJAGA PRIVASI",
+ "instruction": "Tentukan tingkat privasi setiap informasi. Seret kartu ke kategori yang tepat.",
+ "categories": [
+  {
+   "id": "izin",
+   "name": "Boleh dibagikan dengan izin",
+   "desc": "Aman dibagikan jika semua yang terlibat setuju.",
+   "color": "#2FB67C"
+  },
+  {
+   "id": "pribadi",
+   "name": "Informasi pribadi",
+   "desc": "Menunjukkan siapa dirimu. Bagikan dengan hati-hati.",
+   "color": "#4A90D9"
+  },
+  {
+   "id": "sensitif",
+   "name": "Sensitif: jangan disebarkan sembarangan",
+   "desc": "Bisa membahayakan atau mempermalukan.",
+   "color": "#E5534B"
+  }
+ ],
+ "cards": [
+  {
+   "id": "p1",
+   "cat": "izin",
+   "text": "Foto kelompok lomba kelas yang semua anggotanya sudah setuju diunggah.",
+   "short": "Foto kelompok yang sudah disetujui",
+   "why": "Semua orang di foto sudah memberi izin."
+  },
+  {
+   "id": "p2",
+   "cat": "izin",
+   "text": "Gambar hasil karya sendiri yang kamu buat di rumah.",
+   "short": "Gambar karya sendiri",
+   "why": "Itu milikmu, tetapi tetap pikirkan siapa yang melihatnya."
+  },
+  {
+   "id": "p3",
+   "cat": "pribadi",
+   "text": "Nama lengkap Bima beserta kelasnya.",
+   "short": "Nama lengkap dan kelas",
+   "why": "Nama membuat orang bisa dikenali, jadi bersifat pribadi."
+  },
+  {
+   "id": "p4",
+   "cat": "pribadi",
+   "text": "Nama sekolah dan seragam yang terlihat di foto.",
+   "short": "Nama sekolah di foto",
+   "why": "Orang asing bisa tahu di mana Bima bersekolah."
+  },
+  {
+   "id": "p5",
+   "cat": "pribadi",
+   "text": "Tanggal lahir Bima.",
+   "short": "Tanggal lahir",
+   "why": "Data diri yang tidak perlu disebar."
+  },
+  {
+   "id": "p6",
+   "cat": "sensitif",
+   "text": "Alamat rumah Bima yang terlihat di belakang foto.",
+   "short": "Alamat rumah",
+   "why": "Orang asing bisa mendatangi rumahnya."
+  },
+  {
+   "id": "p7",
+   "cat": "sensitif",
+   "text": "Nomor HP dan kata sandi akun Bima.",
+   "short": "Nomor HP dan kata sandi",
+   "why": "Bisa dipakai untuk menipu atau meretas akun."
+  },
+  {
+   "id": "p8",
+   "cat": "sensitif",
+   "text": "Foto Bima yang membuatnya malu saat terjatuh.",
+   "short": "Foto yang membuat Bima malu",
+   "why": "Menyebarkan foto memalukan melukai perasaan teman."
+  }
+ ]
+}

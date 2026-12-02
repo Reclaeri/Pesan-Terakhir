@@ -1,0 +1,7 @@
+{
+ "title": "Level 1 - Waspada Berita dan Penipuan Digital",
+ "background": "res://assets/backgrounds/bg_ruang_kelas.png",
+ "illustration": "res://assets/illustrations/ilustrasi_berita_palsu.png",
+ "intro": "Caca mengirim kabar ke grup: sekolah akan libur beberapa hari! Beberapa teman langsung percaya dan ikut menyebarkan. Tapi, benarkah kabar itu? Jadilah detektif fakta!",
+ "goal": "Memeriksa sumber informasi sebelum membagikannya."
+}

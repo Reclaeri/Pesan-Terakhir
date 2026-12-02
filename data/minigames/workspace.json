@@ -1,0 +1,25 @@
+{
+ "title": "Collaborative Workspace",
+ "project": "Proyek Kelompok: Festival Sekolah",
+ "instruction": "Bima belum ada di dokumen kelompok. Undang Bima, beri akses edit, lalu bagi semua tugas supaya setiap anggota kebagian peran.",
+ "start_msg": "Langkah: 1) Undang Bima, 2) Atur akses di Kelola Akses, 3) Pilih pemegang tiap tugas, 4) Kirim info tugas.",
+ "max_load": 2,
+ "members": [
+  {"id": "raka", "role": "Admin", "skill": "Rajin menulis dan merapikan"},
+  {"id": "naya", "role": "Anggota", "skill": "Pandai menggambar"},
+  {"id": "dito", "role": "Anggota", "skill": "Berani bicara di depan kelas"},
+  {"id": "caca", "role": "Anggota", "skill": "Cepat mencari informasi"}
+ ],
+ "invite": [
+  {"id": "bima", "name": "Bima", "ok": true, "role": "Anggota", "skill": "Teliti dan rapi, jago mengecek"},
+  {"id": "asing", "name": "Akun tidak dikenal", "ok": false, "why": "Jangan mengundang akun yang tidak kamu kenal ke dokumen kelompok. Dokumen bisa dibaca atau diubah orang asing."}
+ ],
+ "tasks": [
+  {"id": "t1", "title": "Mencari bahan tentang festival", "fit": ["caca"]},
+  {"id": "t2", "title": "Menggambar poster", "fit": ["naya"]},
+  {"id": "t3", "title": "Presentasi di depan kelas", "fit": ["dito"]},
+  {"id": "t4", "title": "Menulis laporan", "fit": ["raka"]},
+  {"id": "t5", "title": "Mengecek ejaan dan data", "fit": ["bima"]},
+  {"id": "t6", "title": "Merapikan dokumen akhir", "fit": ["raka", "bima"]}
+ ]
+}

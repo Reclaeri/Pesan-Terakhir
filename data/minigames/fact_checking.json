@@ -1,0 +1,88 @@
+{
+ "title": "DETEKTIF FAKTA",
+ "instruction": "Kelompokkan kartu informasi ke kategori yang tepat. Perhatikan siapa penulisnya dan kapan terbit!",
+ "categories": [
+  {
+   "id": "resmi",
+   "name": "Informasi resmi",
+   "desc": "Dari sekolah/guru, jelas penulis dan tanggalnya.",
+   "color": "#2FB67C"
+  },
+  {
+   "id": "tidak_jelas",
+   "name": "Sumber tidak jelas",
+   "desc": "Tidak ada nama penulis atau asal pesan.",
+   "color": "#E5534B"
+  },
+  {
+   "id": "kedaluwarsa",
+   "name": "Kedaluwarsa",
+   "desc": "Tanggal terbitnya sudah lama, bukan kabar terbaru.",
+   "color": "#F5A623"
+  },
+  {
+   "id": "belum",
+   "name": "Belum terverifikasi",
+   "desc": "Kata orang, belum dicek ke sumber resmi.",
+   "color": "#4A90D9"
+  }
+ ],
+ "cards": [
+  {
+   "id": "c1",
+   "cat": "resmi",
+   "text": "Papan pengumuman sekolah, ditandatangani Kepala Sekolah, terbit hari ini: sekolah tetap masuk seperti biasa.",
+   "short": "Pengumuman resmi sekolah (hari ini)",
+   "why": "Ada penulis resmi dan tanggal terbaru."
+  },
+  {
+   "id": "c2",
+   "cat": "resmi",
+   "text": "Situs resmi SD Ceria, diunggah kemarin: jadwal belajar minggu ini tidak berubah.",
+   "short": "Situs resmi sekolah (kemarin)",
+   "why": "Situs resmi sekolah dengan tanggal yang baru."
+  },
+  {
+   "id": "c3",
+   "cat": "tidak_jelas",
+   "text": "Pesan berantai: \"SEKOLAH LIBUR 5 HARI!! Sebarkan ke semua temanmu!\" (tanpa nama pengirim)",
+   "short": "Pesan berantai tanpa pengirim",
+   "why": "Tidak ada nama atau asal pesan, jadi tidak bisa dipercaya."
+  },
+  {
+   "id": "c4",
+   "cat": "tidak_jelas",
+   "text": "Tulisan di blog tanpa nama penulis: \"Katanya semua sekolah di kota ini libur minggu depan.\"",
+   "short": "Blog tanpa nama penulis",
+   "why": "Penulisnya tidak diketahui."
+  },
+  {
+   "id": "c5",
+   "cat": "kedaluwarsa",
+   "text": "Pengumuman libur akhir tahun ajaran, terbit 14 bulan yang lalu.",
+   "short": "Pengumuman libur 14 bulan lalu",
+   "why": "Kabar lama tidak berlaku untuk hari ini."
+  },
+  {
+   "id": "c6",
+   "cat": "kedaluwarsa",
+   "text": "Jadwal ujian tahun ajaran lalu di situs sekolah (tahun ajaran sebelumnya).",
+   "short": "Jadwal ujian tahun lalu",
+   "why": "Isinya sudah lewat masa berlakunya."
+  },
+  {
+   "id": "c7",
+   "cat": "belum",
+   "text": "Rudi bilang kakaknya dengar dari tetangga: \"besok kayaknya libur\". Belum ada pengumuman guru.",
+   "short": "Kata Rudi, katanya besok libur",
+   "why": "Ada orang yang bercerita, tetapi belum dicek ke sekolah."
+  },
+  {
+   "id": "c8",
+   "cat": "belum",
+   "text": "Screenshot status teman: \"Kayaknya libur deh\". Belum ada konfirmasi dari guru.",
+   "short": "Screenshot status \"kayaknya libur\"",
+   "why": "Masih dugaan dan belum dikonfirmasi sumber resmi."
+  }
+ ]
+}
