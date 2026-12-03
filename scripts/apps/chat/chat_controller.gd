@@ -21,6 +21,12 @@ var _typed_panel: PanelContainer
 var _typed_prompt: Label
 var _typed_feedback: Label
 var _input_row: HBoxContainer
+var _typed_extra: Label
+var _typed_preview: Label
+var _rescue_panel: PanelContainer
+var _rescue_progress: Label
+var _rescue_feedback: Label
+var _rescue_next: Button
 
 ## Stiker yang bisa dipakai sebagai reaksi pada pesan teman.
 const REACTIONS := ["emoji_08_jempol", "emoji_09_cinta", "emoji_01_senang", "emoji_02_sedih", "emoji_04_kaget"]
@@ -86,6 +92,29 @@ func build() -> void:
 	_typed_feedback = UIKit.label("", 24, UIKit.RED, HORIZONTAL_ALIGNMENT_LEFT, true)
 	_typed_feedback.visible = false
 	tv.add_child(_typed_feedback)
+	# Mode "tulis ulang draf" (Level 4): draf awal + saran, dan pratinjau pesan yang akan dikirim.
+	_typed_extra = UIKit.label("", 24, Color("#8E2A24"), HORIZONTAL_ALIGNMENT_LEFT, true)
+	_typed_extra.visible = false
+	tv.add_child(_typed_extra)
+	_typed_preview = UIKit.label("", 24, UIKit.BLUE_DARK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	_typed_preview.visible = false
+	tv.add_child(_typed_preview)
+	# Panel aktivitas "selamatkan grup" (Level 2): progres, umpan balik, dan tombol lanjut.
+	_rescue_panel = PanelContainer.new()
+	_rescue_panel.add_theme_stylebox_override("panel", UIKit.box(Color("#FFF8DC"), 0, UIKit.YELLOW_DARK, 3))
+	_rescue_panel.visible = false
+	_view_conv.add_child(_rescue_panel)
+	var rv := VBoxContainer.new()
+	rv.add_theme_constant_override("separation", 6)
+	_rescue_panel.add_child(rv)
+	_rescue_progress = UIKit.label("", 24, UIKit.PURPLE_DARK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	rv.add_child(_rescue_progress)
+	_rescue_feedback = UIKit.label("", 24, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	rv.add_child(_rescue_feedback)
+	_rescue_next = UIKit.button("Lanjut", "yellow", 28, Vector2(0, 64))
+	_rescue_next.visible = false
+	_rescue_next.pressed.connect(func(): phone.finish_activity(ChatRescue.result(phone.pending_activity.get("state", ChatRescue.make_state()))))
+	rv.add_child(_rescue_next)
 	var inp := PanelContainer.new()
 	inp.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 0, UIKit.BLUE_LIGHT, 2))
 	inp.custom_minimum_size = Vector2(725, 96)
@@ -108,6 +137,7 @@ func build() -> void:
 	_draft_edit.text_changed.connect(func(t: String):
 		if current_thread != "":
 			phone.drafts[current_thread] = t
+		_update_preview(t)
 	)
 	_draft_edit.text_submitted.connect(func(_t: String): _on_send_pressed())
 	_input_row.add_child(_draft_edit)
@@ -295,6 +325,8 @@ func show_options() -> void:
 	_typed_feedback.visible = false
 	if typed_here:
 		_typed_prompt.text = String(phone.pending_typed.get("prompt", "Ketik balasanmu."))
+	_refresh_rewrite_extras(typed_here)
+	_refresh_rescue()
 	if not choice_here:
 		_opt_panel.visible = false
 		_input_label.visible = current_thread == ""
@@ -331,6 +363,75 @@ func show_options() -> void:
 		_opt_box.add_child(b)
 
 
+## Mode tulis ulang draf (Level 4): tampilkan draf awal, saran, dan pratinjau pesan.
+func _refresh_rewrite_extras(typed_here: bool) -> void:
+	var rewrite: bool = typed_here and String(phone.pending_typed.get("mode", "")) == "rewrite"
+	_typed_extra.visible = rewrite
+	_typed_preview.visible = rewrite
+	if rewrite:
+		# Draf awal dari Smartphone.drafts dimasukkan ke kolom pesan (kolom sudah terbuka sebelum aktivitas dimulai).
+		var d: String = String(phone.drafts.get(current_thread, ""))
+		if _draft_edit.text != d:
+			_draft_edit.text = d
+			_draft_edit.caret_column = d.length()
+		_typed_extra.text = "Draf awal: %s\nSaran: %s" % [String(phone.pending_typed.get("draft", "")), String(phone.pending_typed.get("suggest", ""))]
+		_update_preview(_draft_edit.text)
+
+
+func _update_preview(t: String) -> void:
+	if _typed_preview == null or not _typed_preview.visible:
+		return
+	var clean: String = t.strip_edges()
+	_typed_preview.text = "Pratinjau pesan yang akan dikirim: \"%s\"" % clean if clean != "" else "Pratinjau: pesanmu masih kosong."
+
+
+## Aktivitas "selamatkan grup" (Level 2) di thread ini?
+func _rescue_here() -> bool:
+	return current_thread != "" and phone.is_activity("rescue") and String(phone.pending_activity.get("thread", "")) == current_thread
+
+
+func _refresh_rescue() -> void:
+	var here: bool = _rescue_here()
+	_rescue_panel.visible = here
+	if not here:
+		return
+	var cfg: Dictionary = phone.pending_activity["cfg"]
+	var st: Dictionary = phone.pending_activity["state"]
+	_rescue_progress.text = ChatRescue.progress_text(cfg, st)
+	var fb: Dictionary = st.get("feedback", {})
+	if fb.is_empty():
+		_rescue_feedback.text = "Ketuk pesan yang menurutmu merundung, lalu pilih Simpan bukti atau Laporkan."
+		_rescue_feedback.add_theme_color_override("font_color", UIKit.INK)
+	else:
+		_rescue_feedback.text = String(fb.get("text", ""))
+		_rescue_feedback.add_theme_color_override("font_color", Color("#1F7A4D") if bool(fb.get("good", true)) else Color("#A8402A"))
+	_rescue_next.visible = bool(st.get("done", false))
+
+
+func _rescue_act(msg: Dictionary, action: String) -> void:
+	if not _rescue_here():
+		return
+	var cfg: Dictionary = phone.pending_activity["cfg"]
+	var st: Dictionary = phone.pending_activity["state"]
+	var rid: String = String(msg.get("rid", ""))
+	var changed: bool = ChatRescue.save_evidence(cfg, st, rid, msg) if action == "save" else ChatRescue.report_message(cfg, st, rid, msg)
+	var fb: Dictionary = st.get("feedback", {})
+	AudioManager.play_sfx("correct" if bool(fb.get("good", true)) else "wrong")
+	if changed:
+		# Tandai semua gelembung dengan id yang sama, lalu gambar ulang percakapan.
+		for m in phone.threads[current_thread]["messages"]:
+			if String(m.get("rid", "")) == rid:
+				m["evidence" if action == "save" else "reported"] = true
+		open_thread(current_thread)
+	else:
+		_refresh_rescue()
+
+
+func refresh_activity() -> void:
+	if current_thread != "":
+		show_options()
+
+
 func _focus_edit() -> void:
 	if is_instance_valid(_draft_edit) and _draft_edit.is_visible_in_tree():
 		_draft_edit.grab_focus()
@@ -354,6 +455,9 @@ func show_typed_feedback(text: String, good: bool, example: String = "") -> void
 	if example != "":
 		_draft_edit.text = example
 		_draft_edit.caret_column = example.length()
+		if current_thread != "":
+			phone.drafts[current_thread] = example
+		_update_preview(example)
 
 
 func _scroll_bottom() -> void:
@@ -415,6 +519,13 @@ func _make_bubble(msg: Dictionary, group: bool) -> Control:
 	if bool(msg.get("edited", false)):
 		stamp += "  (diedit)"
 	v.add_child(UIKit.label(stamp, 20, Color("#8A96A3"), HORIZONTAL_ALIGNMENT_RIGHT))
+	if bool(msg.get("evidence", false)) or bool(msg.get("reported", false)):
+		var tags := PackedStringArray()
+		if bool(msg.get("evidence", false)):
+			tags.append("Bukti tersimpan")
+		if bool(msg.get("reported", false)):
+			tags.append("Sudah dilaporkan")
+		v.add_child(UIKit.label(" • ".join(tags), 22, Color("#1F7A4D")))
 	if String(msg.get("reaction", "")) != "":
 		var rt := UIKit.tex_rect(UIKit.load_tex("res://assets/emoji/%s.png" % String(msg["reaction"])))
 		rt.custom_minimum_size = Vector2(56, 56)
@@ -473,6 +584,20 @@ func _open_actions(msg: Dictionary, out: bool) -> void:
 				open_thread(current_thread)
 			)
 			row.add_child(rb)
+		# Aktivitas Level 2: pesan teman bisa disimpan sebagai bukti atau dilaporkan.
+		if _rescue_here() and String(msg.get("rid", "")) != "" and not bool(phone.pending_activity["state"].get("done", false)):
+			var bs := UIKit.button("Simpan bukti", "primary", 28, Vector2(0, 66))
+			bs.pressed.connect(func():
+				pop.queue_free()
+				_rescue_act(msg, "save")
+			)
+			v.add_child(bs)
+			var brp := UIKit.button("Laporkan", "red", 28, Vector2(0, 66))
+			brp.pressed.connect(func():
+				pop.queue_free()
+				_rescue_act(msg, "report")
+			)
+			v.add_child(brp)
 	var bb := UIKit.button("Batal", "soft", 28, Vector2(0, 66))
 	bb.pressed.connect(func(): pop.queue_free())
 	v.add_child(bb)

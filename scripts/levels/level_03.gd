@@ -6,14 +6,35 @@ const GALLERY := {"photos": [
 	{"id": "foto_bima", "title": "Foto kegiatan (diunggah Caca)", "image": "res://assets/backgrounds/bg_sekolah.png", "date": "Kemarin, 16:20",
 		"permission": false, "permission_text": "Izin teman di foto: belum pernah diminta. Bima merasa tidak nyaman.",
 		"info": [
-			{"label": "Wajah", "text": "Wajah Bima terlihat jelas di foto.", "sensitive": true},
-			{"label": "Nama sekolah", "text": "Papan nama sekolah terlihat jelas.", "sensitive": true},
-			{"label": "Alamat", "text": "Papan alamat rumah terlihat di sudut foto.", "sensitive": true},
-			{"label": "Lokasi", "text": "Foto menyimpan keterangan lokasi.", "sensitive": true},
-			{"label": "Suasana", "text": "Kegiatan bersama teman-teman.", "sensitive": false}]},
+			{"label": "Wajah", "region": "wajah", "text": "Wajah Bima terlihat jelas di foto.", "sensitive": true},
+			{"label": "Nama sekolah", "region": "plang", "text": "Papan nama sekolah terlihat jelas.", "sensitive": true},
+			{"label": "Alamat", "region": "alamat", "text": "Papan alamat rumah terlihat di sudut foto.", "sensitive": true},
+			{"label": "Lokasi", "region": "lokasi", "text": "Foto menyimpan keterangan lokasi.", "sensitive": true},
+			{"label": "Suasana", "region": "pohon", "text": "Kegiatan bersama teman-teman.", "sensitive": false}]},
 	{"id": "foto_kelas", "title": "Foto kelas (sudah izin)", "image": "res://assets/backgrounds/bg_ruang_kelas.png", "date": "Bulan lalu",
 		"permission": true, "permission_text": "Semua yang ada di foto sudah setuju.", "info": []},
 ]}
+
+
+## Gabungkan aturan alat penyamar dari data/minigames/privacy_editor_l3.json (sumber data yang sama dengan
+## Privacy Editor lama) ke data foto Gallery: alat yang benar (ok), umpan balik (good/weak), dan bagian yang aman.
+func _gallery_data(pe: Dictionary) -> Dictionary:
+	var regs: Dictionary = {}
+	for r in pe.get("regions", []):
+		regs[String(r["id"])] = r
+	var g: Dictionary = GALLERY.duplicate(true)
+	for ph in g["photos"]:
+		for it in ph.get("info", []):
+			var reg: Dictionary = regs.get(String(it.get("region", "")), {})
+			if reg.is_empty():
+				continue
+			if bool(it.get("sensitive", false)):
+				it["ok"] = reg.get("ok", ["sensor"])
+				it["good"] = reg.get("good", "")
+				it["weak"] = reg.get("weak", "")
+			else:
+				it["not_needed"] = reg.get("not_needed", "Bagian ini tidak perlu disamarkan.")
+	return g
 
 
 func _censored_count() -> int:
@@ -27,7 +48,8 @@ func _censored_count() -> int:
 func run() -> void:
 	phone.reset_chat()
 	phone.add_thread("grup", "KELAS 5 CERIA", "naya", true)
-	phone.configure_gallery(GALLERY)
+	var pe: Dictionary = UIKit.read_json("res://data/minigames/privacy_editor_l3.json")
+	phone.configure_gallery(_gallery_data(pe))
 	phone.set_report_actions([{"id": "lapor_foto", "label": "Laporkan foto Bima ke Bu Rani"}])
 	set_side("Atur siapa yang boleh melihat album foto.")
 	stage.show_char("raka", "left")
@@ -48,8 +70,12 @@ func run() -> void:
 		if pid == "foto_bima":
 			break
 	await say([["raka", "Di foto itu ada wajah Bima, nama sekolah, alamat, dan info lokasi. Aku harus menyamarkannya dengan Privacy Editor."]])
-	await await_home("Tutup Gallery, lalu lanjutkan menyamarkan foto.")
-	var mg: Dictionary = await run_minigame("res://scenes/minigames/privacy_editor.tscn", {"data": "res://data/minigames/privacy_editor_l3.json"})
+	# Privacy Editor kini ada di dalam Gallery: pilih alat, ketuk Samarkan pada tiap informasi, lalu simpan foto.
+	await await_open("gallery", "Di Gallery, buka foto Bima. Pilih alat, ketuk Samarkan pada informasi pribadi, lalu tekan Simpan foto aman.")
+	var mg: Dictionary = await phone.request_activity("privacy", "gallery", "", {
+		"photo": "foto_bima", "tools": pe.get("tools", []), "instruction": String(pe.get("instruction", ""))
+	}, GalleryApp.make_privacy_state())
+	set_task("")
 	log_choice("Menyamarkan informasi pribadi di foto", int(mg.get("score", 0)) >= 60)
 	GameManager.award_points(3)
 	GameManager.add_note(3, "Foto memuat wajah, nama sekolah, alamat, dan info lokasi.", "Privacy Editor")

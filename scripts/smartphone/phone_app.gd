@@ -48,6 +48,11 @@ func build() -> void:
 	pass
 
 
+## Override: dipanggil saat aktivitas level di aplikasi ini dimulai atau selesai (lihat Smartphone.request_activity).
+func refresh_activity() -> void:
+	pass
+
+
 ## Override: kembalikan true jika tombol kembali sudah ditangani (mis. kembali ke daftar).
 func on_back() -> bool:
 	return false

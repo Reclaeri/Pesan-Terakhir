@@ -2,7 +2,23 @@ class_name GalleryApp
 extends PhoneApp
 ## Gallery: grid foto -> detail foto + informasi (metadata) + izin pemilik.
 
+## Tinggi panel alat penyamar (aktivitas privasi Level 3) di bagian bawah layar Gallery.
+const PRIV_BAR_H := 340
+## Teks hasil per alat penyamar.
+const TOOL_MASK := {"sensor": "**********  (disensor)", "blur": "~~~~~~~~~~  (diburamkan)", "pixel": "##########  (dipikselkan)", "hapus": "(info dihapus)"}
+const TOOL_DONE := {"sensor": "tersensor, tidak terlihat", "blur": "diburamkan, tidak bisa dikenali", "pixel": "dipikselkan, tidak terbaca", "hapus": "dihapus, tidak terlihat"}
+
 var _mode: String = "grid"
+var _cur_id: String = ""
+var _tool_btns: Dictionary = {}
+var _count_label: Label = null
+var _fb_label: Label = null
+var _save_btn: Button = null
+
+
+## Status awal aktivitas Privacy Editor di Gallery (disimpan di Smartphone.pending_activity["state"]).
+static func make_privacy_state() -> Dictionary:
+	return {"tool": "", "applied": {}, "mistakes": 0, "done": false, "feedback": {}}
 
 
 func build() -> void:
@@ -17,8 +33,19 @@ func on_back() -> bool:
 	return false
 
 
+func refresh_activity() -> void:
+	if _mode == "detail" and _cur_id != "":
+		_show_detail(_cur_id, false)
+
+
+## Aktivitas privasi (Level 3) berjalan untuk foto ini?
+func _privacy_here(photo_id: String) -> bool:
+	return phone.is_activity("privacy") and String(phone.pending_activity["cfg"].get("photo", "")) == photo_id
+
+
 func _show_grid() -> void:
 	_mode = "grid"
+	_cur_id = ""
 	UIKit.clear_children(content)
 	var photos: Array = phone.gallery_data.get("photos", [])
 	if photos.is_empty():
@@ -62,7 +89,7 @@ func _show_grid() -> void:
 		grid.add_child(cell)
 
 
-func _show_detail(id: String) -> void:
+func _show_detail(id: String, announce: bool = true) -> void:
 	var p: Dictionary = {}
 	for x in phone.gallery_data.get("photos", []):
 		if String(x["id"]) == id:
@@ -70,10 +97,18 @@ func _show_detail(id: String) -> void:
 	if p.is_empty():
 		return
 	_mode = "detail"
+	_cur_id = id
+	_tool_btns = {}
+	_count_label = null
+	_fb_label = null
+	_save_btn = null
 	UIKit.clear_children(content)
+	var editing: bool = _privacy_here(id)
 	var sb := scroll_box()
 	var sc: ScrollContainer = sb[0]
 	UIKit.full_rect(sc)
+	if editing:
+		sc.offset_bottom = -float(PRIV_BAR_H)
 	content.add_child(sc)
 	var v: VBoxContainer = sb[1]
 	var img := UIKit.tex_rect(UIKit.load_tex(String(p["image"])), TextureRect.STRETCH_KEEP_ASPECT_COVERED)
@@ -101,8 +136,17 @@ func _show_detail(id: String) -> void:
 			iv.add_child(UIKit.label(String(it["label"]), 26, UIKit.BLUE_DARK))
 			var txt := UIKit.label(String(it["text"]), 26, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
 			iv.add_child(txt)
-			if bool(it.get("sensitive", false)):
-				var key := "%s|%s" % [id, String(it["label"])]
+			var key := "%s|%s" % [id, String(it["label"])]
+			if editing and (bool(it.get("sensitive", false)) or it.has("not_needed")):
+				# Aktivitas Level 3: pakai alat yang dipilih di panel bawah, lalu ketuk Samarkan.
+				var abtn := UIKit.button("Samarkan", "soft", 26, Vector2(170, 60))
+				abtn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				row.add_child(abtn)
+				if phone.censored.has(key):
+					_mask_tool(txt, abtn, String(phone.censored[key]))
+				else:
+					abtn.pressed.connect(func(): _apply_tool(it, key, txt, abtn))
+			elif bool(it.get("sensitive", false)):
 				var sbtn := UIKit.button("Sensor", "soft", 26, Vector2(150, 60))
 				sbtn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 				row.add_child(sbtn)
@@ -118,12 +162,17 @@ func _show_detail(id: String) -> void:
 		var cmp_btn := UIKit.button("Bandingkan sebelum & sesudah sensor", "yellow", 26, Vector2(0, 64))
 		cmp_btn.pressed.connect(func():
 			cmp_box.visible = not cmp_box.visible
-			if cmp_box.visible and cmp_box.get_child_count() == 0:
+			if cmp_box.visible:
+				# Isi ulang setiap dibuka agar sesuai dengan sensor terbaru.
+				UIKit.clear_children(cmp_box)
 				_fill_compare(cmp_box, p, id)
 		)
 		v.add_child(cmp_btn)
 		v.add_child(cmp_box)
-	phone.photo_opened.emit(id)
+	if editing:
+		_build_privacy_bar(p)
+	if announce:
+		phone.photo_opened.emit(id)
 
 
 func _has_sensitive(p: Dictionary) -> bool:
@@ -140,7 +189,11 @@ func _fill_compare(box: VBoxContainer, p: Dictionary, id: String) -> void:
 			continue
 		var key := "%s|%s" % [id, String(it["label"])]
 		var censored: bool = phone.censored.has(key)
-		var after := "**********  (tersensor, tidak terlihat)" if censored else "Belum disensor, masih terlihat."
+		var after := "Belum disensor, masih terlihat."
+		if censored:
+			after = "**********  (%s)" % String(TOOL_DONE.get(String(phone.censored[key]), "tersensor, tidak terlihat"))
+		elif _privacy_here(id) and phone.pending_activity["state"]["applied"].has(key):
+			after = "Efek %s belum cukup, informasinya masih terlihat." % String(phone.pending_activity["state"]["applied"][key])
 		var pc := PanelContainer.new()
 		pc.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 18, UIKit.BLUE_LIGHT, 2))
 		var iv := VBoxContainer.new()
@@ -155,7 +208,7 @@ func _fill_compare(box: VBoxContainer, p: Dictionary, id: String) -> void:
 func _censor(key: String, txt: Label, btn: Button) -> void:
 	if phone.censored.has(key):
 		return
-	phone.censored[key] = true
+	phone.censored[key] = "sensor"
 	AudioManager.play_sfx("click")
 	DigitalFootprintManager.record(LevelManager.current_level, "Privasi foto", "Menyensor informasi sensitif sebelum foto dibahas atau dibagikan.", 0)
 	_mask(txt, btn)
@@ -167,3 +220,162 @@ func _mask(txt: Label, btn: Button) -> void:
 	txt.add_theme_color_override("font_color", UIKit.YELLOW_DARK)
 	btn.text = "Tersensor"
 	btn.disabled = true
+
+
+# ------------------------------------------------------------------ aktivitas Privacy Editor (Level 3)
+func _pstate() -> Dictionary:
+	return phone.pending_activity["state"]
+
+
+func _photo(id: String) -> Dictionary:
+	for x in phone.gallery_data.get("photos", []):
+		if String(x["id"]) == id:
+			return x
+	return {}
+
+
+func _sensitive_total(p: Dictionary) -> int:
+	var n: int = 0
+	for it in p.get("info", []):
+		if bool(it.get("sensitive", false)):
+			n += 1
+	return n
+
+
+func _protected_count(p: Dictionary) -> int:
+	var n: int = 0
+	for it in p.get("info", []):
+		if bool(it.get("sensitive", false)) and phone.censored.has("%s|%s" % [String(p["id"]), String(it["label"])]):
+			n += 1
+	return n
+
+
+func _build_privacy_bar(p: Dictionary) -> void:
+	var cfg: Dictionary = phone.pending_activity["cfg"]
+	var st: Dictionary = _pstate()
+	var bar := PanelContainer.new()
+	bar.add_theme_stylebox_override("panel", UIKit.box(Color("#F3F1FF"), 0, Color("#8F9BF2"), 4))
+	bar.position = Vector2(0, 1275 - PRIV_BAR_H)
+	bar.size = Vector2(725, PRIV_BAR_H)
+	content.add_child(bar)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	bar.add_child(col)
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 8)
+	col.add_child(tools)
+	for t in cfg.get("tools", []):
+		var tid: String = String(t["id"])
+		var b := UIKit.button(String(t["name"]), "yellow" if String(st.get("tool", "")) == tid else "soft", 24, Vector2(0, 62))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func(): _select_tool(tid))
+		tools.add_child(b)
+		_tool_btns[tid] = b
+	_count_label = UIKit.label("", 26, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	col.add_child(_count_label)
+	_fb_label = UIKit.label("", 24, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	_fb_label.custom_minimum_size = Vector2(0, 80)
+	col.add_child(_fb_label)
+	var btns := HBoxContainer.new()
+	btns.add_theme_constant_override("separation", 10)
+	col.add_child(btns)
+	var reset := UIKit.button("Reset", "white", 26, Vector2(0, 66))
+	reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reset.pressed.connect(func(): _reset_privacy(p))
+	btns.add_child(reset)
+	_save_btn = UIKit.button("Selesai" if bool(st.get("done", false)) else "Simpan foto aman", "yellow", 26, Vector2(0, 66))
+	_save_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_save_btn.pressed.connect(func(): _save_privacy(p))
+	btns.add_child(_save_btn)
+	if (st.get("feedback", {}) as Dictionary).is_empty():
+		_fb_label.text = String(cfg.get("instruction", "Pilih alat, lalu ketuk Samarkan pada informasi pribadi di foto."))
+	else:
+		_show_fb(String(st["feedback"]["text"]), bool(st["feedback"]["good"]), false)
+	_refresh_count(p)
+
+
+func _show_fb(text: String, good: bool, remember: bool = true) -> void:
+	if remember:
+		_pstate()["feedback"] = {"text": text, "good": good}
+		AudioManager.play_sfx("correct" if good else "wrong")
+	if _fb_label != null and is_instance_valid(_fb_label):
+		_fb_label.text = text
+		_fb_label.add_theme_color_override("font_color", Color("#1F7A4D") if good else Color("#A8402A"))
+
+
+func _refresh_count(p: Dictionary) -> void:
+	if _count_label != null and is_instance_valid(_count_label):
+		_count_label.text = "Informasi pribadi terlindungi: %d dari %d" % [_protected_count(p), _sensitive_total(p)]
+
+
+func _select_tool(tid: String) -> void:
+	_pstate()["tool"] = tid
+	for k in _tool_btns:
+		UIKit.style_button(_tool_btns[k], "yellow" if k == tid else "soft")
+
+
+## Terapkan alat terpilih pada satu informasi foto. Aturannya sama dengan Privacy Editor lama:
+## hanya alat yang tercantum di "ok" yang melindungi; bagian aman tidak perlu disamarkan.
+func _apply_tool(it: Dictionary, key: String, txt: Label, btn: Button) -> void:
+	if not _privacy_here(_cur_id) or bool(_pstate().get("done", false)):
+		return
+	var st: Dictionary = _pstate()
+	var p: Dictionary = _photo(_cur_id)
+	var tool: String = String(st.get("tool", ""))
+	if tool == "":
+		_show_fb("Pilih alat dulu: Blur, Pixelate, Sensor, atau Hapus info.", false)
+		return
+	if not bool(it.get("sensitive", false)):
+		st["mistakes"] = int(st["mistakes"]) + 1
+		_show_fb(String(it.get("not_needed", "Bagian ini tidak perlu disamarkan.")), false)
+		return
+	st["applied"][key] = tool
+	var ok_tools: Array = it.get("ok", ["sensor"])
+	if ok_tools.has(tool):
+		phone.censored[key] = tool
+		DigitalFootprintManager.record(LevelManager.current_level, "Privasi foto", "Menyamarkan %s sebelum foto dibagikan." % String(it.get("label", "bagian foto")), 0)
+		_mask_tool(txt, btn, tool)
+		phone.photo_censored.emit(key)
+		_show_fb(String(it.get("good", "Informasi pribadi tersamarkan.")), true)
+	else:
+		phone.censored.erase(key)
+		st["mistakes"] = int(st["mistakes"]) + 1
+		txt.text = "%s\n(Efek %s belum cukup aman.)" % [String(it["text"]), tool]
+		txt.add_theme_color_override("font_color", UIKit.YELLOW_DARK)
+		_show_fb(String(it.get("weak", "Cara ini belum cukup aman.")), false)
+	_refresh_count(p)
+
+
+func _mask_tool(txt: Label, btn: Button, tool: String) -> void:
+	txt.text = String(TOOL_MASK.get(tool, TOOL_MASK["sensor"]))
+	txt.add_theme_color_override("font_color", UIKit.YELLOW_DARK)
+	btn.text = "Tersamarkan"
+	btn.disabled = true
+
+
+func _reset_privacy(p: Dictionary) -> void:
+	if not _privacy_here(_cur_id) or bool(_pstate().get("done", false)):
+		return
+	for it in p.get("info", []):
+		phone.censored.erase("%s|%s" % [String(p["id"]), String(it["label"])])
+	_pstate()["applied"] = {}
+	_pstate()["feedback"] = {"text": "Semua efek dihapus. Coba lagi dengan alat yang lebih tepat.", "good": true}
+	_show_detail(_cur_id, false)
+
+
+## Simpan foto: harus semua informasi pribadi terlindungi. Tekan lagi (Selesai) untuk meneruskan hasil ke level.
+func _save_privacy(p: Dictionary) -> void:
+	if not _privacy_here(_cur_id):
+		return
+	var st: Dictionary = _pstate()
+	if bool(st.get("done", false)):
+		phone.finish_activity({"score": clampi(100 - 10 * int(st["mistakes"]), 40, 100), "mistakes": int(st["mistakes"]), "protected": _protected_count(p)})
+		return
+	if _protected_count(p) < _sensitive_total(p):
+		st["mistakes"] = int(st["mistakes"]) + 1
+		_show_fb("Masih ada informasi pribadi yang terlihat. Cari lagi: siapa, di mana, dan alamat.", false)
+		return
+	st["done"] = true
+	_show_fb("Foto sudah aman untuk dibagikan. Selalu minta izin sebelum mengunggah foto orang lain!", true)
+	if _save_btn != null and is_instance_valid(_save_btn):
+		_save_btn.text = "Selesai"

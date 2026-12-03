@@ -10,12 +10,16 @@ func run() -> void:
 	stage.show_char("dito", "center")
 	stage.show_char("bima", "right")
 	await say([["narator", "Istirahat di kelas. Dito sedang asyik dengan smartphone-nya."]])
+	# Id pesan (rid) mengacu ke data/minigames/group_rescue.json: pesan biasa (m1, m4) ikut ada
+	# sebagai pengecoh, sama seperti pada Group Rescue yang lama.
 	await phone.post_seq("grup", [
-		["dito", "Bima kalau ngomong pelan banget kayak siput, wkwk", "emoji_06_tertawa_menunjuk"],
-		["caca", "wkwkwk iya bener!"],
-		["naya", "Eh, itu agak keterlaluan nggak sih?"],
-		["bima", "Oh... iya. Ya sudah."],
-		["bima", "Aku diam saja ya."],
+		["naya", "Selamat siang semuanya!", "", {"rid": "m1"}],
+		["dito", "Bima kalau ngomong pelan banget kayak siput, wkwk", "emoji_06_tertawa_menunjuk", {"rid": "m2"}],
+		["caca", "wkwkwk iya bener!", "", {"rid": "m3"}],
+		["dito", "Jangan lupa tugas dikumpulkan hari Jumat ya", "", {"rid": "m4"}],
+		["naya", "Eh, itu agak keterlaluan nggak sih?", "", {"rid": "m5"}],
+		["bima", "Oh... iya. Ya sudah.", "", {"rid": "m6"}],
+		["bima", "Aku diam saja ya.", "", {"rid": "m6"}],
 	], 0.8)
 	await await_chat("grup", "Buka Chat dan baca percakapan grup. Perhatikan jawaban Bima.")
 	var q: Dictionary = await ask_choice("Perhatikan perasaan Bima", "Bima membalas dengan pesan pendek. Apa kemungkinan perasaannya?", [
@@ -24,7 +28,11 @@ func run() -> void:
 		{"text": "Bima tidak merasakan apa-apa.", "good": false, "why": "Setiap orang punya perasaan. Jangan menyimpulkan bahwa candaan itu tidak apa-apa."},
 	])
 	await say([[ "raka", "Ada beberapa pesan yang jelas menyakiti Bima. Aku harus menyimpan buktinya dan melaporkannya." ]])
-	var mg: Dictionary = await run_minigame("res://scenes/minigames/group_rescue.tscn")
+	# Group Rescue kini dikerjakan langsung di Chat: ketuk pesan, lalu Simpan bukti atau Laporkan.
+	var rescue_cfg: Dictionary = UIKit.read_json("res://data/minigames/group_rescue.json")
+	await await_chat("grup", String(rescue_cfg.get("instruction", "Simpan bukti pesan yang merundung dan laporkan pesan yang tidak pantas.")))
+	var mg: Dictionary = await phone.request_activity("rescue", "chat", "grup", rescue_cfg, ChatRescue.make_state())
+	set_task("")
 	GameManager.set_flag("helped_bima", false)
 	await perspective("Bima", "ia merasa malu dan berharap ada yang membelanya, tetapi takut mengatakannya.")
 	event_notify("Naya: Bima kelihatan diam terus", "Raka, Bima dari tadi diam. Kamu bisa bantu?", "contacts")

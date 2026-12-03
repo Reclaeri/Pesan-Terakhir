@@ -8,11 +8,81 @@
  "rule": {
   "min_len": 15,
   "groups": [
-   {"words": ["maaf", "salah paham", "kurang jelas", "belum jelas", "kita salah paham"], "hint": "mengakui ada salah paham atau meminta maaf"},
-   {"words": ["maksudku", "maksud aku", "maksud saya", "bermaksud", "bercanda", "candaan", "niatku", "niat aku"], "hint": "menjelaskan maksud yang sebenarnya"},
-   {"words": ["ayo", "yuk", "bicara", "ngobrol", "bicarakan", "selesaikan", "jelaskan", "bareng", "bersama"], "hint": "mengajak bicara baik-baik"}
+   {
+    "words": [
+     "maaf",
+     "mohon maaf",
+     "sori",
+     "salah paham",
+     "kurang jelas",
+     "belum jelas",
+     "kita salah paham",
+     "tidak bermaksud",
+     "nggak bermaksud",
+     "tidak sengaja",
+     "nggak sengaja",
+     "keliru",
+     "kurang tepat"
+    ],
+    "hint": "mengakui ada salah paham atau meminta maaf"
+   },
+   {
+    "words": [
+     "maksudku",
+     "maksud aku",
+     "maksud saya",
+     "bermaksud",
+     "bercanda",
+     "candaan",
+     "niatku",
+     "niat aku",
+     "tidak menyindir",
+     "bukan menyindir",
+     "tidak mengejek",
+     "bukan mengejek",
+     "cuma becanda",
+     "hanya bercanda",
+     "tadi itu"
+    ],
+    "hint": "menjelaskan maksud yang sebenarnya"
+   },
+   {
+    "words": [
+     "ayo",
+     "yuk",
+     "bicara",
+     "ngobrol",
+     "bicarakan",
+     "selesaikan",
+     "jelaskan",
+     "bareng",
+     "bersama",
+     "kerjakan",
+     "lanjut",
+     "mulai lagi",
+     "baikan",
+     "damai"
+    ],
+    "hint": "mengajak bicara baik-baik"
+   }
   ],
-  "forbidden": ["dasar", "bodoh", "goblok", "tolol", "bego", "nyebelin", "menyebalkan", "payah", "jelek", "benci", "selalu", "sebel"],
-  "example": "Maaf ya Dito, kita sepertinya salah paham. Maksudku tadi bercanda, bukan menyindir. Yuk kita bicarakan baik-baik."
+  "forbidden": [
+   "dasar",
+   "bodoh",
+   "goblok",
+   "tolol",
+   "bego",
+   "nyebelin",
+   "menyebalkan",
+   "payah",
+   "kamu jelek",
+   "gambarmu jelek",
+   "jelek banget",
+   "benci",
+   "kamu selalu",
+   "sebel"
+  ],
+  "example": "Maaf ya Dito, kita sepertinya salah paham. Maksudku tadi bercanda, bukan menyindir. Yuk kita bicarakan baik-baik.",
+  "need": 2
  }
 }

@@ -22,7 +22,11 @@ func run() -> void:
 		["raka", "Bima bukan malas. Ia tidak tahu ada tugas karena tidak diundang ke dokumen!"],
 		["naya", "Aduh, kita lupa mengundang Bima. Ayo perbaiki bersama."],
 	])
-	var mg: Dictionary = await run_minigame("res://scenes/minigames/workspace.tscn")
+	# Workspace kini dikerjakan di aplikasi Dokumen: undang Bima, atur akses, bagi tugas, lalu kirim info tugas.
+	var ws_cfg: Dictionary = UIKit.read_json("res://data/minigames/workspace.json")
+	await await_open("docs", String(ws_cfg.get("instruction", "Buka Dokumen, undang Bima, atur akses, dan bagi semua tugas.")))
+	var mg: Dictionary = await phone.request_activity("workspace", "docs", "", ws_cfg, DocsWorkspace.make_state(ws_cfg))
+	set_task("")
 	var fair: bool = bool(mg.get("bima_included", false)) and int(mg.get("score", 0)) >= 60
 	GameManager.award_points(3)
 	set_side("")

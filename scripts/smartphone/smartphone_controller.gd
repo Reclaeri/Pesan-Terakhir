@@ -21,6 +21,8 @@ signal report_sent(action_id: String)
 signal typed_sent(result: Dictionary)
 ## Dikirim saat pemain melakukan tindakan di aplikasi (mis. blokir, simpan bukti): id tindakan.
 signal action_done(action_id: String)
+## Dikirim saat aktivitas level di dalam aplikasi (mis. Group Rescue di Chat) selesai. Isi: hasil aktivitas.
+signal activity_done(result: Dictionary)
 
 
 var screen: Control
@@ -41,6 +43,9 @@ var pending_prompt: String = ""
 var pending_typed: Dictionary = {}
 ## Draft pesan per percakapan (belum dikirim): thread_id -> teks.
 var drafts: Dictionary = {}
+## Aktivitas level yang sedang berjalan di dalam aplikasi: {"kind","app","thread","cfg","state"}. Kosong jika tidak ada.
+## Status aktivitas disimpan di sini (bukan di UI) agar tetap utuh saat aplikasi ditutup dan dibuka lagi.
+var pending_activity: Dictionary = {}
 
 var browser_data: Dictionary = {}
 var browser_viewed_ids: Array = []
@@ -207,6 +212,7 @@ func reset_chat() -> void:
 	pending_options = []
 	pending_thread = ""
 	pending_typed = {}
+	pending_activity = {}
 	if current_app_id == "chat":
 		go_home()
 	refresh_badges()
@@ -234,10 +240,13 @@ func _chat_showing(thread_id: String) -> bool:
 
 
 ## Tambahkan pesan. from_key: "raka" = pesan keluar. "sistem" = pemisah tengah.
-func post(thread_id: String, from_key: String, text: String = "", sticker: String = "") -> void:
+## meta (opsional): data tambahan pada pesan, mis. {"rid": "m2"} untuk pesan yang dinilai aktivitas Chat.
+func post(thread_id: String, from_key: String, text: String = "", sticker: String = "", meta: Dictionary = {}) -> void:
 	if not threads.has(thread_id):
 		return
 	var msg := {"from": from_key, "text": text, "sticker": sticker, "time": _stamp(), "out": from_key == "raka"}
+	for k in meta:
+		msg[k] = meta[k]
 	var th: Dictionary = threads[thread_id]
 	th["messages"].append(msg)
 	# Status baca: pesan keluar ditandai "Sudah dibaca" begitu ada balasan dari teman.
@@ -259,12 +268,13 @@ func post(thread_id: String, from_key: String, text: String = "", sticker: Strin
 	message_added.emit(thread_id, msg)
 
 
-## items: [[from, text], [from, text, sticker], ...] dengan indikator mengetik.
+## items: [[from, text], [from, text, sticker], [from, text, sticker, meta], ...] dengan indikator mengetik.
 func post_seq(thread_id: String, items: Array, typing_time: float = 0.9) -> void:
 	for it in items:
 		var from_key := String(it[0])
 		var text := String(it[1]) if it.size() > 1 else ""
 		var sticker := String(it[2]) if it.size() > 2 else ""
+		var meta: Dictionary = it[3] if it.size() > 3 and typeof(it[3]) == TYPE_DICTIONARY else {}
 		if from_key != "sistem" and from_key != "raka":
 			if _chat_showing(thread_id):
 				(current_app as ChatApp).show_typing(DialogueManager.name_of(from_key))
@@ -277,7 +287,7 @@ func post_seq(thread_id: String, items: Array, typing_time: float = 0.9) -> void
 			await wait(0.35)
 			if not is_inside_tree():
 				return
-		post(thread_id, from_key, text, sticker)
+		post(thread_id, from_key, text, sticker, meta)
 
 
 ## Minta pemain memilih balasan di Chat. options: [{"id","text","sticker"?, ...}]
@@ -293,8 +303,13 @@ func request_reply(thread_id: String, options: Array, prompt: String = "Pilih ba
 
 
 ## Minta pemain MENGETIK pesan sendiri di Chat. rule: lihat TextCheck. Mengembalikan hasil penilaian.
-func request_typed(thread_id: String, prompt: String, rule: Dictionary) -> Dictionary:
+## extra (opsional): {"mode": "rewrite", "draft": teks awal, "suggest": saran} untuk menulis ulang draf pesan.
+func request_typed(thread_id: String, prompt: String, rule: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	pending_typed = {"thread": thread_id, "prompt": prompt, "rule": rule, "tries": 0}
+	for k in extra:
+		pending_typed[k] = extra[k]
+	if String(extra.get("mode", "")) == "rewrite" and String(extra.get("draft", "")) != "" and String(drafts.get(thread_id, "")) == "":
+		drafts[thread_id] = String(extra["draft"])
 	pending_thread = thread_id
 	pending_options = []
 	refresh_badges()
@@ -310,6 +325,12 @@ func submit_typed(text: String) -> void:
 		return
 	var th: String = String(pending_typed["thread"])
 	var rule: Dictionary = pending_typed["rule"]
+	var mode: String = String(pending_typed.get("mode", ""))
+	if mode == "rewrite" and TextCheck.normalize(text) == TextCheck.normalize(String(pending_typed.get("draft", ""))):
+		AudioManager.play_sfx("wrong")
+		if _chat_showing(th):
+			(current_app as ChatApp).show_typed_feedback("Pesanmu masih sama dengan draf awal. Ubah kata-katanya dulu sebelum dikirim.", false)
+		return
 	var res: Dictionary = TextCheck.evaluate(text, rule)
 	if not bool(res["ok"]):
 		pending_typed["tries"] = int(pending_typed["tries"]) + 1
@@ -327,7 +348,12 @@ func submit_typed(text: String) -> void:
 	res["tries"] = tries
 	var used_example := tries > 3
 	res["used_example"] = used_example
-	if used_example:
+	if mode == "rewrite":
+		# Penilaian sama dengan Rewrite Message lama: 100 dikurangi 15 per percobaan yang belum lolos.
+		res["tries"] = tries - 1
+		res["used_example"] = false
+		res["score"] = clampi(100 - 15 * (tries - 1), 40, 100)
+	elif used_example:
 		res["score"] = 80
 	else:
 		res["score"] = clampi(int(res["score"]) - 20 * (tries - 1), 40, 100)
@@ -336,7 +362,9 @@ func submit_typed(text: String) -> void:
 	drafts[th] = ""
 	refresh_badges()
 	post(th, "raka", String(res["text"]))
-	DigitalFootprintManager.record(LevelManager.current_level, "Pesan yang dikirim", String(res["text"]), 0)
+	# Mode rewrite dicatat oleh level sebagai "Pesan klarifikasi" agar jejak digital tidak ganda.
+	if mode != "rewrite":
+		DigitalFootprintManager.record(LevelManager.current_level, "Pesan yang dikirim", String(res["text"]), 0)
 	if _chat_showing(th):
 		(current_app as ChatApp).show_options()
 	typed_sent.emit(res)
@@ -349,6 +377,35 @@ func choose_reply(opt: Dictionary) -> void:
 	refresh_badges()
 	post(th, "raka", String(opt.get("text", "")), String(opt.get("sticker", "")))
 	reply_chosen.emit(opt)
+
+
+# ------------------------------------------------------------------ aktivitas level di dalam aplikasi
+## Mulai aktivitas level di aplikasi (kind: "rescue" di Chat, "privacy" di Gallery, "workspace" di Dokumen).
+## Aplikasi menggambar UI-nya dari pending_activity, jadi aktivitas tetap utuh walau aplikasi ditutup lalu dibuka lagi.
+## Mengembalikan hasil aktivitas saat aplikasi memanggil finish_activity().
+func request_activity(kind: String, app_id: String, thread_id: String, cfg: Dictionary, state: Dictionary = {}) -> Dictionary:
+	pending_activity = {"kind": kind, "app": app_id, "thread": thread_id, "cfg": cfg, "state": state}
+	_refresh_activity_ui()
+	var res: Dictionary = await activity_done
+	return res
+
+
+## Dipanggil aplikasi saat aktivitas selesai. Aman dipanggil dua kali (yang kedua diabaikan).
+func finish_activity(result: Dictionary) -> void:
+	if pending_activity.is_empty():
+		return
+	pending_activity = {}
+	_refresh_activity_ui()
+	activity_done.emit(result)
+
+
+func is_activity(kind: String) -> bool:
+	return not pending_activity.is_empty() and String(pending_activity.get("kind", "")) == kind
+
+
+func _refresh_activity_ui() -> void:
+	if current_app != null and is_instance_valid(current_app):
+		current_app.refresh_activity()
 
 
 # ------------------------------------------------------------------ notifikasi

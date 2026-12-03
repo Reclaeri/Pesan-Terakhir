@@ -33,10 +33,15 @@ func run() -> void:
 	GameManager.add_note(4, "Candaan tanpa penjelasan bisa dibaca sebagai sindiran.", "Chat")
 	await perspective("Dito", "ia merasa gambarnya diejek, lalu membalas dengan kesal.")
 	await say([["raka", "Draf balasanku masih penuh emosi. Sebelum dikirim, aku akan menulis ulang dengan lebih sopan."]])
-	var rw: Dictionary = await run_minigame("res://scenes/minigames/rewrite_message.tscn", {"data": "res://data/minigames/rewrite_l4.json"})
+	# Rewrite Message kini fitur Chat: draf emosional sudah ada di kolom pesan, pemain mengeditnya,
+	# melihat pratinjau, lalu menekan Kirim. Pesan terkirim langsung ke percakapan dengan Dito.
+	var rw_cfg: Dictionary = UIKit.read_json("res://data/minigames/rewrite_l4.json")
+	await await_chat(dm_id, "Edit draf balasanmu di kolom pesan agar sopan dan jelas, lalu tekan Kirim.")
+	var rw: Dictionary = await phone.request_typed(dm_id, String(rw_cfg.get("instruction", "")), rw_cfg.get("rule", {}), {
+		"mode": "rewrite", "draft": String(rw_cfg.get("original", "")), "suggest": String(rw_cfg.get("suggest", ""))
+	})
+	set_task("")
 	var sc: int = int(rw.get("score", 0))
-	await await_chat(dm_id, "Kembali ke Chat: pesan klarifikasimu akan dikirim ke Dito.", false)
-	phone.post(dm_id, "raka", String(rw.get("text", "")))
 	DigitalFootprintManager.record(4, "Pesan klarifikasi", String(rw.get("text", "")), 0)
 	await wait(0.9)
 	var resolved: bool = sc >= 60
