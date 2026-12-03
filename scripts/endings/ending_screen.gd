@@ -17,7 +17,7 @@ var _dlg: DialogueBox
 func _ready() -> void:
 	AudioManager.play_music("ending")
 	UIKit.full_rect(self)
-	var kind: String = GameManager.ending_kind()
+	var kind: String = _kind()
 	GameManager.game_completed = true
 	SaveManager.save_game()
 	var img := "res://assets/illustrations/ilustrasi_ending.png"
@@ -46,6 +46,11 @@ func _ready() -> void:
 	await get_tree().create_timer(0.8).timeout
 	await _dlg.play(_lines(kind) + _epilogue(kind))
 	_show_result(kind)
+
+
+## Jenis ending yang ditampilkan. Scene ending khusus menimpa fungsi ini.
+func _kind() -> String:
+	return GameManager.ending_kind()
 
 
 func _lines(kind: String) -> Array:
@@ -148,15 +153,15 @@ func _show_result(kind: String) -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	p.add_child(row)
 	var b1 := UIKit.button("MENU LEVEL", "primary", 32, Vector2(280, 92))
-	b1.pressed.connect(func(): GameManager.go_select())
+	b1.pressed.connect(func(): SceneManager.go_select())
 	row.add_child(b1)
 	if kind != "good":
 		var b2 := UIKit.button("PERBAIKI KEPUTUSAN", "yellow", 30, Vector2(320, 92))
-		b2.pressed.connect(func(): GameManager.go_select())
+		b2.pressed.connect(func(): SceneManager.go_select())
 		row.add_child(b2)
 	var b3 := UIKit.button("MENU UTAMA", "soft", 32, Vector2(280, 92))
-	b3.pressed.connect(func(): GameManager.go_menu())
+	b3.pressed.connect(func(): SceneManager.go_menu())
 	row.add_child(b3)
 	var b4 := UIKit.button("EVALUASI AKHIR", "primary", 30, Vector2(320, 92))
-	b4.pressed.connect(func(): GameManager.go_to(GameManager.SCENE_EVALUATION))
+	b4.pressed.connect(func(): SceneManager.go_to(SceneManager.SCENE_EVALUATION))
 	row.add_child(b4)

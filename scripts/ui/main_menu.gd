@@ -57,6 +57,10 @@ func _ready() -> void:
 	var b_quit: Button = UIKit.icon_text_button("KELUAR", "arrow_left", "red", 44, Vector2(0, 108))
 	b_quit.pressed.connect(func(): get_tree().quit())
 	col.add_child(b_quit)
+	var b_credit: Button = UIKit.button("KREDIT", "soft", 36, Vector2(380, 80))
+	b_credit.position = Vector2(1230, 900)
+	b_credit.pressed.connect(func(): SceneManager.go_credits())
+	add_child(b_credit)
 	UIKit.fade_in(book, 0.6)
 	# ikon suara dan layar penuh
 	_sound_btn = UIKit.icon_button("ic_sound", 84, "Suara")

@@ -254,7 +254,7 @@ func region_clicked(rid: String) -> void:
 	if ok_tools.has(_tool):
 		_protected[rid] = true
 		show_feedback(String(r.get("good", "Informasi pribadi tersamarkan.")), true)
-		GameManager.record_footprint(LevelManager.current_level, "Menyamarkan foto", "Menyamarkan %s sebelum foto dibagikan." % String(r.get("label", "bagian foto")), 0)
+		DigitalFootprintManager.record(LevelManager.current_level, "Menyamarkan foto", "Menyamarkan %s sebelum foto dibagikan." % String(r.get("label", "bagian foto")), 0)
 	else:
 		_protected.erase(rid)
 		_mistakes += 1

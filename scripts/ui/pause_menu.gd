@@ -75,7 +75,7 @@ func _redo() -> void:
 	if ok:
 		get_tree().paused = false
 		if level_id == 0:
-			GameManager.go_to(GameManager.SCENE_PROLOGUE)
+			SceneManager.go_to(SceneManager.SCENE_PROLOGUE)
 		else:
 			GameManager.start_level(level_id)
 
@@ -85,4 +85,4 @@ func _menu() -> void:
 	var ok: bool = await ConfirmPopup.ask(self, "Keluar ke menu utama? Kemajuan di level ini tidak disimpan.", "Keluar", "Batal")
 	_busy = false
 	if ok:
-		GameManager.go_menu()
+		SceneManager.go_menu()

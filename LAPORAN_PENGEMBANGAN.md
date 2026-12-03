@@ -130,3 +130,6 @@ Baru:
 Belum diuji di Godot 4.7 (executable tidak tersedia). Validasi statis: indentasi, kurung, class_name ganda, dan path resource scene: tanpa masalah.
 
 Aset tambahan (2 Desember 2026): ikon aplikasi 3D baru `assets/smartphone/ikon/app_{chat,browser,gallery,contacts,settings,report,docs,book}.png` (256x256, menggantikan ikon lama ~75 px yang buram; file lama tetap ada) dan foto `assets/photos/foto_lama_kelompok.png` untuk misi Foto Lama yang Tersebar.
+
+## Restructure tahap 2 (cabang restructure)
+Manager baru: DigitalFootprintManager, ChoiceManager, SceneManager, AppManager, SmartphoneManager, NotificationManager. Smartphone dipecah (home_screen, status_bar, navigation_bar, notification_panel). Splash, Loading, Kredit. Tiga scene ending. Resource karakter. Level 6 memakai Dokumen dan Buku. Detail dan risiko: docs/IMPLEMENTATION_STATUS.md. Belum diuji di Godot.

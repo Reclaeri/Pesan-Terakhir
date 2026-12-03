@@ -70,6 +70,13 @@ func run() -> void:
 	await await_open("notes", "Buka Notes dan baca catatan penyelidikanmu sejauh ini.")
 	await say([["raka", "Catatanku sudah banyak. Sekarang aku selidiki seperti detektif digital."]])
 	await await_home("Kembali ke layar utama untuk memulai penyelidikan.")
+	await await_open("docs", "Buka Dokumen dan lihat izin akses dokumen kelompok. Pastikan tidak ada akun asing yang bisa mengedit.")
+	DigitalFootprintManager.record(6, "Dokumen", "Memeriksa izin akses dokumen kelompok.", 0)
+	await say([["raka", "Dokumen kelompok hanya boleh diedit anggota kelas. Akses ini harus tetap aman."]])
+	await await_home("Kembali ke layar utama.")
+	await await_open("book", "Buka Buku dan baca lagi pelajaran dari level sebelumnya sebelum mengambil keputusan.")
+	await say([["raka", "Pelajaran dari semua level akan membantuku memilih langkah yang tepat."]])
+	await await_home("Kembali ke layar utama untuk memulai penyelidikan.")
 	var cs: Dictionary = await run_minigame("res://scenes/minigames/crime_scene.tscn")
 	GameManager.add_note(6, "Screenshot berasal dari Caca, diteruskan Dito, lalu menyebar ke grup lain.", "Digital Crime Scene")
 	await perspective("Bima", "pesan pribadinya tersebar, dan ia takut teman-temannya kini menilainya.")
@@ -104,7 +111,7 @@ func run() -> void:
 	set_task("Tekan tombol laporan pertama di tab Bantuan (REPORT).", "report")
 	while not phone.report_done.has("lapor_ss"):
 		await phone.report_sent
-	GameManager.record_footprint(6, "Melaporkan konten", "Melaporkan screenshot yang melanggar privasi.", 0)
+	DigitalFootprintManager.record(6, "Melaporkan konten", "Melaporkan screenshot yang melanggar privasi.", 0)
 	GameManager.award_points(3)
 	if phone.report_done.has("lapor_akun"):
 		GameManager.complete_side("sq_lapor_penyebar", 80, 6, "Melaporkan akun penyebar di grup lain.")
@@ -117,7 +124,7 @@ func run() -> void:
 		{"text": "Biarkan saja, nanti hilang sendiri", "good": false, "why": "Informasi yang tersebar tidak hilang sendiri. Perlu tindakan."},
 	])
 	var secured: bool = int(sec.get("mistakes", 0)) <= 1
-	GameManager.record_footprint(6, "Keamanan akun", "Membantu Bima mengaktifkan akun privat dan mengganti kata sandi.", 0)
+	DigitalFootprintManager.record(6, "Keamanan akun", "Membantu Bima mengaktifkan akun privat dan mengganti kata sandi.", 0)
 	await await_open("contacts", "Buka Contacts, pilih Bima, lalu ketuk Kirim Pesan.")
 	await await_chat("dm_bima", "Ketuk \"Kirim Pesan\" pada profil Bima.", false)
 	var rb: Dictionary = await type_loop("dm_bima", "Ketik pesan dukungan untuk Bima. Tegaskan itu bukan salahnya dan ceritakan yang sudah kamu lakukan.", _rule([

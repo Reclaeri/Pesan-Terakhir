@@ -73,12 +73,12 @@ func _summary() -> void:
 
 
 func _history() -> void:
-	if GameManager.history.is_empty():
+	if ChoiceManager.history.is_empty():
 		_body.add_child(_card("Belum ada keputusan yang tercatat."))
 		return
-	var i := GameManager.history.size() - 1
+	var i := ChoiceManager.history.size() - 1
 	while i >= 0:
-		var h: Dictionary = GameManager.history[i]
+		var h: Dictionary = ChoiceManager.history[i]
 		_body.add_child(_card("Level %d: %s" % [int(h["level"]), String(h["text"])], 1 if h["good"] else 0))
 		i -= 1
 

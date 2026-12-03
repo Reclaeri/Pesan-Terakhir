@@ -178,7 +178,7 @@ func _show_report() -> void:
 	_panel.add_child(repeat)
 	var menu := UIKit.button("MENU UTAMA", "soft", 30, Vector2(320, 82))
 	menu.position = Vector2(850, 865)
-	menu.pressed.connect(func(): GameManager.go_menu())
+	menu.pressed.connect(func(): SceneManager.go_menu())
 	_panel.add_child(menu)
 
 

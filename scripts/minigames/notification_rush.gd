@@ -85,7 +85,7 @@ func _decide(id: String, choice: String) -> void:
 		_left -= 1
 		_left_label.text = "Notifikasi tersisa: %d" % _left
 		show_feedback(String(it["why"]), true)
-		GameManager.record_footprint(0, "Notifikasi", "Memilah notifikasi: %s" % String(it["title"]), 0)
+		DigitalFootprintManager.record(0, "Notifikasi", "Memilah notifikasi: %s" % String(it["title"]), 0)
 		if _left <= 0:
 			_finish()
 	else:

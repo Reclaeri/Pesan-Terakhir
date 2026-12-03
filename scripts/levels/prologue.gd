@@ -68,7 +68,7 @@ func run() -> void:
 		if String(args[0]) == "photo_privacy" and String(args[1]) != "semua":
 			break
 		phone.notify("Kurang aman", "Foto yang bisa dilihat semua orang berisiko. Pilih yang lebih terbatas.", "settings")
-	GameManager.record_footprint(0, "Privasi", "Mengatur privasi foto agar tidak dilihat semua orang.", 0)
+	DigitalFootprintManager.record(0, "Privasi", "Mengatur privasi foto agar tidak dilihat semua orang.", 0)
 	GameManager.award_points(5)
 	set_side("")
 	await say([["raka", "Privasi dasar sudah aman. Sekarang aku siap!"]])

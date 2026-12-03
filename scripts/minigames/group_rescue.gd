@@ -143,7 +143,7 @@ func _on_save(id: String) -> void:
 	(_save_btns[id] as Button).disabled = true
 	var who: String = DialogueManager.name_of(String(m["from"]))
 	GameManager.add_note(2, "Bukti: %s menulis \"%s\"" % [who, String(m["text"])], "Group Chat Rescue")
-	GameManager.record_footprint(2, "Menyimpan bukti", "Menyimpan pesan %s sebagai bukti." % who, 0)
+	DigitalFootprintManager.record(2, "Menyimpan bukti", "Menyimpan pesan %s sebagai bukti." % who, 0)
 	if kind == "hurt":
 		show_feedback(_wrong_text("hurt"), true)
 	else:
@@ -164,7 +164,7 @@ func _on_report(id: String) -> void:
 	_reported[id] = true
 	(_rep_btns[id] as Button).text = "Sudah dilaporkan"
 	(_rep_btns[id] as Button).disabled = true
-	GameManager.record_footprint(2, "Melaporkan pesan", "Melaporkan pesan perundungan dari %s." % DialogueManager.name_of(String(m["from"])), 0)
+	DigitalFootprintManager.record(2, "Melaporkan pesan", "Melaporkan pesan perundungan dari %s." % DialogueManager.name_of(String(m["from"])), 0)
 	show_feedback("Laporan terkirim. Melaporkan pesan yang menyakiti membantu menjaga grup tetap aman.", true)
 	_refresh_counts()
 	_check_done()

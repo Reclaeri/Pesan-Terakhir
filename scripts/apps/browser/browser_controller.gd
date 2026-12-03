@@ -119,7 +119,7 @@ func _do_search() -> void:
 				hits += 1
 				break
 	var ok: bool = hits >= int(d.get("need", 1))
-	GameManager.record_footprint(LevelManager.current_level, "Pencarian", "Mencari: \"%s\"" % q, 0)
+	DigitalFootprintManager.record(LevelManager.current_level, "Pencarian", "Mencari: \"%s\"" % q, 0)
 	phone.browser_searched.emit(q, ok)
 	if not ok:
 		_search_fail += 1

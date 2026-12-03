@@ -164,7 +164,7 @@ func _collect(id: String, b: Button) -> void:
 	b.text = "Terkumpul"
 	b.disabled = true
 	GameManager.add_note(6, String(e.get("note", "")), "Digital Crime Scene")
-	GameManager.record_footprint(6, "Mengumpulkan bukti", String(e.get("note", "")), 0)
+	DigitalFootprintManager.record(6, "Mengumpulkan bukti", String(e.get("note", "")), 0)
 	show_feedback(String(e.get("why", "Bukti terkumpul.")), true)
 	_refresh_ev()
 	if _collected.size() >= _need and not _ev_done:

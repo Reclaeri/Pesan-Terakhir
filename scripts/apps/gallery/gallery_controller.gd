@@ -157,7 +157,7 @@ func _censor(key: String, txt: Label, btn: Button) -> void:
 		return
 	phone.censored[key] = true
 	AudioManager.play_sfx("click")
-	GameManager.record_footprint(LevelManager.current_level, "Privasi foto", "Menyensor informasi sensitif sebelum foto dibahas atau dibagikan.", 0)
+	DigitalFootprintManager.record(LevelManager.current_level, "Privasi foto", "Menyensor informasi sensitif sebelum foto dibahas atau dibagikan.", 0)
 	_mask(txt, btn)
 	phone.photo_censored.emit(key)
 

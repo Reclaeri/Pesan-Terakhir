@@ -233,7 +233,7 @@ func type_loop(thread: String, prompt: String, rule: Dictionary, meta: Dictionar
 	var good: bool = int(r.get("score", 0)) >= 60
 	log_choice(String(meta.get("log", "Mengetik pesan sendiri")), good)
 	if good:
-		GameManager.apply_effects(meta)
+		ChoiceManager.apply_effects(meta)
 		GameManager.award_points(2)
 		if meta.has("reaction"):
 			await phone.post_seq(thread, meta["reaction"])
@@ -371,7 +371,7 @@ func reply_loop(thread: String, options: Array, prompt: String = "Pilih balasanm
 		tries += 1
 		var good: bool = int(o.get("quality", 100 if bool(o.get("final", false)) else 0)) >= 60
 		log_choice(String(o.get("log", String(o.get("text", "")).left(70))), good)
-		GameManager.apply_effects(o)
+		ChoiceManager.apply_effects(o)
 		if o.has("reaction"):
 			await phone.post_seq(thread, o["reaction"])
 		if not bool(o.get("retry", false)):
@@ -381,7 +381,7 @@ func reply_loop(thread: String, options: Array, prompt: String = "Pilih balasanm
 
 
 func log_choice(text: String, good: bool) -> void:
-	GameManager.log_decision(level_id, text, good)
+	ChoiceManager.record(level_id, text, good)
 
 
 func finish(score: int, lines: Array, message: String) -> void:

@@ -115,7 +115,7 @@ func _on_reset() -> void:
 		SaveManager.reset_progress()
 		AudioManager.play_sfx("wrong")
 		if in_game:
-			GameManager.go_menu()
+			SceneManager.go_menu()
 		else:
 			closed.emit()
 			queue_free()

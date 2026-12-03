@@ -36,7 +36,7 @@ func _show_list() -> void:
 		nm.position = Vector2(130, 14)
 		nm.size = Vector2(520, 46)
 		row.add_child(nm)
-		var rl := UIKit.label(String(Smartphone.ROLES.get(key, "")), 26, Color("#6B7785"))
+		var rl := UIKit.label(String(DialogueManager.role_of(key)), 26, Color("#6B7785"))
 		rl.position = Vector2(130, 68)
 		rl.size = Vector2(520, 40)
 		row.add_child(rl)
@@ -63,7 +63,7 @@ func _show_profile(key: String) -> void:
 	c.add_child(UIKit.avatar(key, 260))
 	v.add_child(c)
 	v.add_child(UIKit.label(DialogueManager.name_of(key), 52, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER))
-	v.add_child(UIKit.label(String(Smartphone.ROLES.get(key, "")), 30, Color("#6B7785"), HORIZONTAL_ALIGNMENT_CENTER, true))
+	v.add_child(UIKit.label(String(DialogueManager.role_of(key)), 30, Color("#6B7785"), HORIZONTAL_ALIGNMENT_CENTER, true))
 	if key == "raka":
 		v.add_child(UIKit.label("Ini nomor kamu sendiri.", 28, UIKit.BLUE_DARK, HORIZONTAL_ALIGNMENT_CENTER, true))
 	else:
@@ -82,7 +82,7 @@ func _show_profile(key: String) -> void:
 				GameManager.blocked[key] = not bool(GameManager.blocked.get(key, false))
 				AudioManager.play_sfx("click")
 				if bool(GameManager.blocked.get(key, false)):
-					GameManager.record_footprint(LevelManager.current_level, "Blokir", "Memblokir kontak %s." % DialogueManager.name_of(key), 0)
+					DigitalFootprintManager.record(LevelManager.current_level, "Blokir", "Memblokir kontak %s." % DialogueManager.name_of(key), 0)
 					phone.action_done.emit("block_" + key)
 				_update_block_ui(key, blk, info)
 			)

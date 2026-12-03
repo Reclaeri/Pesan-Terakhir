@@ -516,7 +516,7 @@ func _delete_message(msg: Dictionary) -> void:
 	msg["deleted"] = true
 	msg["text"] = ""
 	msg["sticker"] = ""
-	GameManager.record_footprint(LevelManager.current_level, "Pesan dihapus", "Pesan yang dihapus mungkin sudah dibaca, disalin, atau discreenshot oleh penerima.", 1)
+	DigitalFootprintManager.record(LevelManager.current_level, "Pesan dihapus", "Pesan yang dihapus mungkin sudah dibaca, disalin, atau discreenshot oleh penerima.", 1)
 	var th: Dictionary = phone.threads[tid]
 	phone.post(tid, "sistem", "Raka menghapus sebuah pesan.")
 	var who := "naya" if bool(th["group"]) else "bima"

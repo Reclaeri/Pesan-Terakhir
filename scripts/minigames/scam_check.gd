@@ -87,13 +87,13 @@ func _flag(id: String) -> void:
 	for f in FLAGS:
 		if String(f["id"]) == id:
 			show_feedback(String(f["why"]), true)
-	GameManager.record_footprint(1, "Memeriksa akun", "Menemukan tanda bahaya pada akun penawar hadiah.", 0)
+	DigitalFootprintManager.record(1, "Memeriksa akun", "Menemukan tanda bahaya pada akun penawar hadiah.", 0)
 	_update_finish()
 
 
 func _open_link() -> void:
 	_mistakes += 2
-	GameManager.record_footprint(1, "Tautan dibuka", "Hampir membuka tautan hadiah dari orang asing.", 2)
+	DigitalFootprintManager.record(1, "Tautan dibuka", "Hampir membuka tautan hadiah dari orang asing.", 2)
 	show_feedback("Jangan! Tautan dari orang asing bisa mencuri kata sandi. Untung ini hanya latihan.", false)
 
 
@@ -101,7 +101,7 @@ func _block() -> void:
 	_blocked = true
 	_block_btn.text = "Akun diblokir"
 	_block_btn.disabled = true
-	GameManager.record_footprint(1, "Memblokir akun", "Memblokir akun penawar hadiah.", 0)
+	DigitalFootprintManager.record(1, "Memblokir akun", "Memblokir akun penawar hadiah.", 0)
 	show_feedback("Akun diblokir. Ia tidak bisa mengirim pesan lagi kepadamu.", true)
 	_update_finish()
 
@@ -110,7 +110,7 @@ func _report() -> void:
 	_reported = true
 	_report_btn.text = "Akun dilaporkan"
 	_report_btn.disabled = true
-	GameManager.record_footprint(1, "Melaporkan akun", "Melaporkan akun penipuan.", 0)
+	DigitalFootprintManager.record(1, "Melaporkan akun", "Melaporkan akun penipuan.", 0)
 	show_feedback("Laporan terkirim. Kamu ikut melindungi teman-teman lain.", true)
 	_update_finish()
 

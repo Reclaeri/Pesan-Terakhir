@@ -176,7 +176,7 @@ func _rebuild_access() -> void:
 func _cycle_access(id: String) -> void:
 	_access[id] = (int(_access[id]) + 1) % 3
 	if id == "bima" or id == "asing":
-		GameManager.record_footprint(5, "Akses dokumen", "Mengatur akses dokumen untuk %s: %s." % [DialogueManager.name_of(id), String(ACCESS_NAMES[int(_access[id])])], 0)
+		DigitalFootprintManager.record(5, "Akses dokumen", "Mengatur akses dokumen untuk %s: %s." % [DialogueManager.name_of(id), String(ACCESS_NAMES[int(_access[id])])], 0)
 	if int(_access[id]) < 2:
 		for tid in _assign.keys():
 			if String(_assign[tid]) == id:
@@ -255,7 +255,7 @@ func _do_invite(cid: String) -> void:
 	_skills[cid] = String(entry.get("skill", ""))
 	_roles[cid] = String(entry.get("role", "Anggota"))
 	_access[cid] = 1
-	GameManager.record_footprint(5, "Mengundang anggota", "Mengundang %s ke dokumen kelompok." % String(entry.get("name", cid)), 0)
+	DigitalFootprintManager.record(5, "Mengundang anggota", "Mengundang %s ke dokumen kelompok." % String(entry.get("name", cid)), 0)
 	show_feedback("%s sudah diundang. Sekarang atur aksesnya di Kelola Akses supaya ia bisa ikut mengedit." % String(entry.get("name", cid)), true)
 	_rebuild()
 
@@ -310,7 +310,7 @@ func _send_info() -> void:
 	for dt in tasks:
 		doc_tasks.append({"id": String(dt["id"]), "title": String(dt["title"])})
 	GameManager.doc_state = {"project": String(cfg.get("project", "Proyek Kelompok")), "members": _members.duplicate(), "access": _access.duplicate(), "assign": _assign.duplicate(), "tasks": doc_tasks}
-	GameManager.record_footprint(5, "Info tugas", "Mengirim pembagian tugas ke semua anggota, termasuk Bima.", 0)
+	DigitalFootprintManager.record(5, "Info tugas", "Mengirim pembagian tugas ke semua anggota, termasuk Bima.", 0)
 	show_feedback("Semua anggota menerima info tugas dan punya akses yang sesuai. Tidak ada yang tertinggal!", true)
 	await wait_continue("Selesai")
 	var score: int = clampi(64 + 6 * fits - 8 * _mistakes, 40, 100)

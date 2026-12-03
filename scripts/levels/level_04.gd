@@ -37,7 +37,7 @@ func run() -> void:
 	var sc: int = int(rw.get("score", 0))
 	await await_chat(dm_id, "Kembali ke Chat: pesan klarifikasimu akan dikirim ke Dito.", false)
 	phone.post(dm_id, "raka", String(rw.get("text", "")))
-	GameManager.record_footprint(4, "Pesan klarifikasi", String(rw.get("text", "")), 0)
+	DigitalFootprintManager.record(4, "Pesan klarifikasi", String(rw.get("text", "")), 0)
 	await wait(0.9)
 	var resolved: bool = sc >= 60
 	if resolved:

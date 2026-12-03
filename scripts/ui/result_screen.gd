@@ -137,12 +137,12 @@ func _ready() -> void:
 	b4.pressed.connect(func(): _show_reflection(n, r))
 	row.add_child(b4)
 	var b3 := UIKit.button("MENU LEVEL", "primary", 36, Vector2(290, 92))
-	b3.pressed.connect(func(): GameManager.go_select())
+	b3.pressed.connect(func(): SceneManager.go_select())
 	row.add_child(b3)
 	var b2 := UIKit.button("LANJUTKAN", "yellow", 36, Vector2(300, 92))
 	b2.pressed.connect(func():
 		if n >= 6:
-			GameManager.go_to(GameManager.SCENE_ENDING)
+			SceneManager.go_ending()
 		else:
 			GameManager.start_level(n + 1)
 	)
@@ -189,7 +189,7 @@ func _show_reflection(n: int, r: Dictionary) -> void:
 
 	# 2. Tindakan pemain (dari riwayat keputusan level ini)
 	var acts: Array = []
-	for h in GameManager.history:
+	for h in ChoiceManager.history:
 		if int(h.get("level", -1)) == n and acts.size() < 4:
 			var tag := "Tindakan baik: " if bool(h.get("good", false)) else "Pilihan yang bisa diperbaiki: "
 			acts.append(tag + String(h.get("text", "")))

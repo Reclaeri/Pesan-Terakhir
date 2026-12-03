@@ -146,8 +146,8 @@ func _hint_text(step: Dictionary) -> String:
 			return "Petunjuk lebih spesifik: " + h
 		return "Contoh tindakan: buka aplikasi yang ditandai, baca informasinya, lalu ikuti tombol tugas."
 	var a: String = String(step.get("app", ""))
-	if a != "" and Smartphone.APP_INFO.has(a):
-		var app_name := String(Smartphone.APP_INFO[a]["name"])
+	if a != "" and AppManager.APP_INFO.has(a):
+		var app_name := String(AppManager.APP_INFO[a]["name"])
 		if hints_used <= 1:
 			return "Cari ikon aplikasi yang berkedip di layar utama smartphone."
 		if hints_used == 2:

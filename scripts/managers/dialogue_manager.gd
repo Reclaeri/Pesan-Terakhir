@@ -1,7 +1,8 @@
 extends Node
 ## Data karakter + pemutar dialog NPC.
 
-const CHARS := {
+## Data bawaan (cadangan) jika file resources/characters/<kunci>.tres tidak ada.
+const DEFAULT_CHARS := {
 	"raka": {"name": "Raka", "color": Color("#2F6DB5"), "cx": 490},
 	"naya": {"name": "Naya", "color": Color("#E8638B"), "cx": 485},
 	"dito": {"name": "Dito", "color": Color("#E08A00"), "cx": 460},
@@ -12,6 +13,25 @@ const CHARS := {
 	"sistem": {"name": "", "color": Color("#23395B"), "cx": 0},
 }
 const PLAYER_KEYS := ["raka", "naya", "dito", "bima", "caca", "bu_rani"]
+
+## Data aktif: dimuat dari resources/characters/*.tres, jatuh ke DEFAULT_CHARS bila file tidak ada.
+var CHARS: Dictionary = {}
+
+
+func _ready() -> void:
+	CHARS = DEFAULT_CHARS.duplicate(true)
+	for key in DEFAULT_CHARS:
+		var path := "res://resources/characters/%s.tres" % String(key)
+		if not ResourceLoader.exists(path):
+			continue
+		var cd := load(path) as CharacterData
+		if cd == null:
+			continue
+		CHARS[key] = {"name": cd.display_name, "color": cd.color, "cx": cd.avatar_center_x, "role": cd.role}
+
+
+func role_of(key: String) -> String:
+	return String(CHARS[key].get("role", "")) if CHARS.has(key) else ""
 
 
 func name_of(key: String) -> String:

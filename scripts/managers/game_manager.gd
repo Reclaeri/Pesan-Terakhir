@@ -13,15 +13,8 @@ const LEVEL_EXTRA := {
 	4: ["sent_angry_sticker"],
 	5: ["refused_bima", "half_hearted_invite"],
 }
-const SCENE_MENU := "res://scenes/menu/main_menu.tscn"
-const SCENE_SELECT := "res://scenes/menu/level_select.tscn"
-const SCENE_PROLOGUE := "res://scenes/levels/prologue/prologue.tscn"
-const SCENE_RESULT := "res://scenes/levels/level_result.tscn"
-const SCENE_ENDING := "res://scenes/endings/ending_screen.tscn"
-const SCENE_EVALUATION := "res://scenes/endings/final_evaluation.tscn"
 
 var flags: Dictionary = {}
-var history: Array = []
 var prologue_done: bool = false
 var game_completed: bool = false
 var last_result: Dictionary = {}
@@ -30,8 +23,6 @@ var photo_privacy: String = "teman"
 var notes: Array = []
 ## Misi sampingan yang sudah selesai: id -> skor.
 var side_done: Dictionary = {}
-## Jejak Digital: tindakan nyata pemain yang masih bisa berdampak setelah pesan/foto dihapus.
-var digital_footprint: Array = []
 ## Poin tanggung jawab digital: tambahan dari tindakan baik dan misi sampingan.
 var responsibility_points: int = 0
 var final_evaluation: Dictionary = {}
@@ -40,23 +31,11 @@ var doc_state: Dictionary = {}
 ## Kontak yang diblokir pemain: id -> true.
 var blocked: Dictionary = {}
 var _booted: bool = false
-var _busy: bool = false
-var _layer: CanvasLayer
-var _fade: ColorRect
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	reset_state()
-	_layer = CanvasLayer.new()
-	_layer.layer = 100
-	add_child(_layer)
-	_fade = ColorRect.new()
-	_fade.color = Color("#DCEBFA")
-	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_fade.modulate.a = 0.0
-	_layer.add_child(_fade)
 
 
 ## Dipanggil sekali dari Main Menu: memuat pengaturan volume tersimpan.
@@ -73,14 +52,14 @@ func reset_state() -> void:
 		flags[n] = false
 	for n in EXTRA_FLAGS:
 		flags[n] = false
-	history = []
+	ChoiceManager.reset()
 	prologue_done = false
 	game_completed = false
 	last_result = {}
 	photo_privacy = "teman"
 	notes = []
 	side_done = {}
-	digital_footprint = []
+	DigitalFootprintManager.reset()
 	responsibility_points = 0
 	doc_state = {}
 	blocked = {}
@@ -145,84 +124,19 @@ func reset_level_flags(level: int) -> void:
 		flags[String(n)] = false
 
 
-## Terapkan efek pilihan pemain: opt["flag"] (String/Array) dan opt["rel"] ({tokoh: delta}).
-func apply_effects(opt: Dictionary) -> void:
-	var f = opt.get("flag", null)
-	if typeof(f) == TYPE_STRING and String(f) != "":
-		set_flag(String(f), true)
-	elif typeof(f) == TYPE_ARRAY:
-		for x in f:
-			set_flag(String(x), true)
-	var r = opt.get("rel", null)
-	if typeof(r) == TYPE_DICTIONARY:
-		RelationshipManager.apply(r)
-
-
-func log_decision(level: int, text: String, good: bool) -> void:
-	history.append({"level": level, "text": text, "good": good})
-	if history.size() > 80:
-		history = history.slice(history.size() - 80)
-	record_footprint(level, "Keputusan", text, 0 if good else 2)
-
-
-func record_footprint(level: int, kind: String, text: String, risk: int = 0) -> void:
-	digital_footprint.append({"level": level, "kind": kind, "text": text, "risk": clampi(risk, 0, 2)})
-	if digital_footprint.size() > 100:
-		digital_footprint = digital_footprint.slice(digital_footprint.size() - 100)
-
-
 func clear_level_history(level: int) -> void:
-	var keep: Array = []
-	for h in history:
-		if int(h.get("level", -1)) != level:
-			keep.append(h)
-	history = keep
-	var keep_footprint: Array = []
-	for entry in digital_footprint:
-		if int(entry.get("level", -1)) != level:
-			keep_footprint.append(entry)
-	digital_footprint = keep_footprint
-
-
-# ---------------------------------------------------------------- scene
-func go_to(path: String) -> void:
-	if _busy:
-		return
-	_busy = true
-	get_tree().paused = false
-	AudioManager.play_sfx("transition")
-	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
-	var t := create_tween()
-	t.tween_property(_fade, "modulate:a", 1.0, 0.25)
-	await t.finished
-	var err := get_tree().change_scene_to_file(path)
-	if err != OK:
-		push_error("Gagal membuka scene: %s" % path)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var t2 := create_tween()
-	t2.tween_property(_fade, "modulate:a", 0.0, 0.3)
-	await t2.finished
-	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_busy = false
-
-
-func go_menu() -> void:
-	go_to(SCENE_MENU)
-
-
-func go_select() -> void:
-	go_to(SCENE_SELECT)
+	ChoiceManager.clear_level(level)
+	DigitalFootprintManager.clear_level(level)
 
 
 func start_new_game() -> void:
 	SaveManager.reset_progress()
-	go_to(SCENE_PROLOGUE)
+	SceneManager.go_to(SceneManager.SCENE_PROLOGUE)
 
 
 func continue_game() -> void:
 	if SaveManager.load_game():
-		go_to(SCENE_SELECT)
+		SceneManager.go_to(SceneManager.SCENE_SELECT)
 
 
 func start_level(n: int) -> void:
@@ -230,14 +144,14 @@ func start_level(n: int) -> void:
 		return
 	LevelManager.current_level = n
 	LevelManager.last_level = n
-	go_to(String(LevelManager.info(n)["scene"]))
+	SceneManager.go_with_loading(String(LevelManager.info(n)["scene"]))
 
 
 func finish_prologue() -> void:
 	prologue_done = true
 	LevelManager.unlock(1)
 	SaveManager.save_game()
-	go_to(SCENE_SELECT)
+	SceneManager.go_to(SceneManager.SCENE_SELECT)
 
 
 ## Dipanggil level saat selesai. summary: {"lines": Array[String], "message": String}
@@ -257,7 +171,7 @@ func finish_level(n: int, score: int, summary: Dictionary) -> void:
 	var all_lines: Array = (summary.get("lines", []) as Array).duplicate()
 	var good_choices := 0
 	var improve_choices := 0
-	for item in history:
+	for item in ChoiceManager.history:
 		if int(item.get("level", -1)) != n:
 			continue
 		if bool(item.get("good", false)):
@@ -279,11 +193,11 @@ func finish_level(n: int, score: int, summary: Dictionary) -> void:
 		"badges": new_badges,
 		"lines": all_lines,
 		"message": summary.get("message", "Hebat! Kamu menyelesaikan level ini."),
-		"decisions": history.filter(func(item): return int(item.get("level", -1)) == n),
+		"decisions": ChoiceManager.history.filter(func(item): return int(item.get("level", -1)) == n),
 		"relationships": RelationshipManager.level_changes(n),
 	}
 	SaveManager.save_game()
-	go_to(SCENE_RESULT)
+	SceneManager.go_to(SceneManager.SCENE_RESULT)
 
 
 func key_flag_count() -> int:
@@ -307,7 +221,7 @@ func ending_kind() -> String:
 
 
 func to_dict() -> Dictionary:
-	return {"flags": flags, "history": history, "prologue_done": prologue_done, "game_completed": game_completed, "photo_privacy": photo_privacy, "notes": notes, "side_done": side_done, "digital_footprint": digital_footprint, "points": responsibility_points, "final_evaluation": final_evaluation, "doc_state": doc_state, "blocked": blocked}
+	return {"flags": flags, "history": ChoiceManager.history, "prologue_done": prologue_done, "game_completed": game_completed, "photo_privacy": photo_privacy, "notes": notes, "side_done": side_done, "digital_footprint": DigitalFootprintManager.entries, "points": responsibility_points, "final_evaluation": final_evaluation, "doc_state": doc_state, "blocked": blocked}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -315,13 +229,13 @@ func from_dict(d: Dictionary) -> void:
 	var f: Dictionary = d.get("flags", {}) if typeof(d.get("flags", {})) == TYPE_DICTIONARY else {}
 	for k in f:
 		flags[String(k)] = bool(f[k])
-	history = d.get("history", []) if typeof(d.get("history", [])) == TYPE_ARRAY else []
+	ChoiceManager.history = d.get("history", []) if typeof(d.get("history", [])) == TYPE_ARRAY else []
 	prologue_done = bool(d.get("prologue_done", false))
 	game_completed = bool(d.get("game_completed", false))
 	photo_privacy = String(d.get("photo_privacy", "teman"))
 	notes = d.get("notes", []) if typeof(d.get("notes", [])) == TYPE_ARRAY else []
 	side_done = d.get("side_done", {}) if typeof(d.get("side_done", {})) == TYPE_DICTIONARY else {}
-	digital_footprint = d.get("digital_footprint", []) if typeof(d.get("digital_footprint", [])) == TYPE_ARRAY else []
+	DigitalFootprintManager.entries = d.get("digital_footprint", []) if typeof(d.get("digital_footprint", [])) == TYPE_ARRAY else []
 	responsibility_points = int(d.get("points", 0))
 	final_evaluation = d.get("final_evaluation", {}) if typeof(d.get("final_evaluation", {})) == TYPE_DICTIONARY else {}
 	doc_state = d.get("doc_state", {}) if typeof(d.get("doc_state", {})) == TYPE_DICTIONARY else {}

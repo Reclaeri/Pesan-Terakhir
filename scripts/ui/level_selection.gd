@@ -20,7 +20,7 @@ func _ready() -> void:
 	var back: Button = UIKit.icon_text_button("Menu Utama", "ic_home", "primary", 36, Vector2(360, 92))
 	back.position = Vector2(70, 960)
 	back.size = Vector2(360, 92)
-	back.pressed.connect(func(): GameManager.go_menu())
+	back.pressed.connect(func(): SceneManager.go_menu())
 	add_child(back)
 	var bk: Button = UIKit.icon_text_button("Buku Digital", "book", "yellow", 38, Vector2(400, 92))
 	bk.position = Vector2(760, 960)
@@ -34,7 +34,7 @@ func _ready() -> void:
 		var end: Button = UIKit.icon_text_button("Lihat Ending", "trophy", "yellow", 36, Vector2(380, 92))
 		end.position = Vector2(1470, 960)
 		end.size = Vector2(380, 92)
-		end.pressed.connect(func(): GameManager.go_to(GameManager.SCENE_ENDING))
+		end.pressed.connect(func(): SceneManager.go_ending())
 		add_child(end)
 
 
