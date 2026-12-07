@@ -14,6 +14,8 @@ var _remaining: int = 0
 var _total: int = 0
 var _left_label: Label
 var _done: bool = false
+## Kata untuk penghitung sisa kartu (mis. "Notifikasi").
+var left_word: String = "Kartu"
 
 
 ## Override: path JSON.
@@ -34,7 +36,7 @@ func build() -> void:
 	tray_box.size = Vector2(640, 680)
 	tray_box.add_theme_constant_override("separation", 8)
 	content.add_child(tray_box)
-	_left_label = UIKit.label("Kartu tersisa: %d" % _remaining, 30, UIKit.BLUE_DARK)
+	_left_label = UIKit.label("%s tersisa: %d" % [left_word, _remaining], 30, UIKit.BLUE_DARK)
 	tray_box.add_child(_left_label)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -126,7 +128,7 @@ func try_place(card_id: String, cat_id: String) -> void:
 		z.chips.add_child(chip)
 		UIKit.pop_in(chip, 0.2)
 		_remaining -= 1
-		_left_label.text = "Kartu tersisa: %d" % _remaining
+		_left_label.text = "%s tersisa: %d" % [left_word, _remaining]
 		show_feedback("Benar! " + String(c.get("why", "")), true)
 		if _remaining == 0:
 			_finish()
@@ -135,6 +137,9 @@ func try_place(card_id: String, cat_id: String) -> void:
 		UIKit.shake(node)
 		var chosen: Dictionary = _cats.get(cat_id, {})
 		var msg := "Belum tepat. " + String(chosen.get("name", "")) + " berarti: " + String(chosen.get("desc", "")) + " Coba pikirkan lagi kartunya."
+		# Kartu boleh punya penjelasan sendiri mengapa kategori itu salah ("wrong").
+		if String(c.get("wrong", "")) != "":
+			msg = "Belum tepat. " + String(c["wrong"])
 		if int(_fails[card_id]) >= 3:
 			msg += " Petunjuk: kartu ini masuk ke \"" + String(_cats[String(c["cat"])]["name"]) + "\"."
 		show_feedback(msg, false)

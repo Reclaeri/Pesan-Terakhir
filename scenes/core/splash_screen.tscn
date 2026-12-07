@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://je7s7ytrasjh"]
 
-[ext_resource type="Script" path="res://scripts/core/splash_screen.gd" id="1_s"]
+[ext_resource type="Script" uid="uid://bvy7q51m2sk5m" path="res://scripts/core/splash_screen.gd" id="1_s"]
 
-[node name="SplashScreen" type="Control"]
+[node name="SplashScreen" type="Control" unique_id=1814828486]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

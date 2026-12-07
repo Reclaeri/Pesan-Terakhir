@@ -1,0 +1,17 @@
+{
+  "title": "Kenali Perundungan",
+  "mode": "recognize",
+  "instruction": "Ketuk pesan yang merundung Bima, lalu pilih \"Ini perundungan\". Hati-hati, tidak semua pesan di sini merundung.",
+  "need": 2,
+  "messages": [
+    {"id": "m1", "kind": "ok"},
+    {"id": "m2", "kind": "bully", "impact": "Pesan ini menertawakan cara bicara Bima, jadi Bima merasa malu di depan teman-temannya."},
+    {"id": "m3", "kind": "bully", "impact": "Ikut menertawakan membuat Bima merasa makin sendirian dan tidak dihargai."},
+    {"id": "m4", "kind": "ok"},
+    {"id": "m5", "kind": "support"},
+    {"id": "m6", "kind": "hurt"}
+  ],
+  "why_ok": "Ini pesan biasa dan tidak merundung.",
+  "why_support": "Naya justru mengingatkan bahwa candaan itu keterlaluan. Pesan seperti ini membela Bima, bukan merundung.",
+  "why_hurt": "Pesan Bima menunjukkan dampak candaan itu. Bima adalah korban, bukan perundung."
+}

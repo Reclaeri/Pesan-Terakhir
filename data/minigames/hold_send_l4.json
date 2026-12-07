@@ -1,0 +1,52 @@
+{
+ "title": "Tahan Sebelum Kirim",
+ "select_prompt": "Raka punya tiga draf pesan. Pilih draf yang sebaiknya DITAHAN atau DIPERBAIKI dulu sebelum dikirim.",
+ "action_prompt": "Apa yang kamu lakukan dengan draf ini?",
+ "drafts": [
+  {
+   "id": "h1",
+   "text": "Kalian semua nyebelin! Nggak ada yang ngerti aku!",
+   "label": "Pesan marah",
+   "hold": true,
+   "why": "Pesan marah dikirim saat emosi bisa menyakiti banyak orang dan sulit ditarik kembali.",
+   "best": "draf"
+  },
+  {
+   "id": "h2",
+   "text": "Wah hebat ya, yang tugasnya selalu telat. Pantes aja nilainya segitu.",
+   "label": "Pesan menyindir",
+   "hold": true,
+   "why": "Menyindir membuat orang merasa diejek tanpa tahu apa yang kamu inginkan. Lebih baik ditulis jelas dan sopan.",
+   "best": "edit"
+  },
+  {
+   "id": "h3",
+   "text": "Aku kurang nyaman dengan candaan tadi. Boleh kita bicara pelan-pelan?",
+   "label": "Pesan sopan",
+   "hold": false,
+   "why": "Pesan ini jujur, sopan, dan mengajak bicara. Aman dikirim."
+  }
+ ],
+ "actions": {
+  "kirim": "Kirim sekarang",
+  "draf": "Simpan sebagai draf",
+  "edit": "Edit kembali"
+ },
+ "feedback": {
+  "h1": {
+   "kirim": "Jangan dikirim dulu. Pesan marah yang sudah terkirim sulit ditarik dan bisa melukai orang lain.",
+   "draf": "Tepat! Simpan sebagai draf, tenangkan diri, lalu baca ulang sebelum memutuskan.",
+   "edit": "Bagus juga! Menulis ulang menghilangkan kata marah. Menyimpan sebagai draf dulu bahkan lebih aman."
+  },
+  "h2": {
+   "kirim": "Jangan dikirim dulu. Sindiran sering membuat orang makin kesal dan salah paham.",
+   "draf": "Boleh. Tapi sindiran sebaiknya juga ditulis ulang agar maksudmu jelas dan sopan.",
+   "edit": "Tepat! Tulis ulang supaya maksudmu jelas dan tidak menyindir."
+  },
+  "h3": {
+   "kirim": "Tepat! Pesan sopan dan jelas boleh langsung dikirim.",
+   "draf": "Pesan ini sudah baik, jadi tidak perlu ditahan.",
+   "edit": "Pesan ini sudah baik, tidak perlu banyak diubah."
+  }
+ }
+}

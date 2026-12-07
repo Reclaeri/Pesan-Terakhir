@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends Control
-## Menu jeda: Lanjutkan, Pengaturan, Ulangi level, Menu utama (dengan konfirmasi).
+## Menu jeda: nama level, Lanjutkan (besar), Pengaturan | Ulangi Level (berdampingan), Menu utama (merah, dengan konfirmasi).
 
 var level_id: int = 0
 var _panel: Panel
@@ -18,34 +18,57 @@ func _ready() -> void:
 	add_child(dim)
 	_panel = Panel.new()
 	_panel.add_theme_stylebox_override("panel", UIKit.skin_box("card", Color.WHITE, true))
-	_panel.size = Vector2(760, 770)
+	_panel.size = Vector2(760, 660)
 	_panel.position = (Vector2(1920, 1080) - _panel.size) / 2.0
 	add_child(_panel)
 	var head: Panel = UIKit.header_pill("Jeda", 640, 52, "ic_pause")
 	head.position = Vector2(60, -34)
 	_panel.add_child(head)
-	var v := VBoxContainer.new()
-	v.position = Vector2(60, 90)
-	v.size = Vector2(640, 640)
-	v.add_theme_constant_override("separation", 22)
-	_panel.add_child(v)
-	var resume: Button = UIKit.icon_text_button("Lanjutkan", "ic_play", "yellow", 42, Vector2(0, 112))
+	# chip nama level
+	var chip := Panel.new()
+	chip.add_theme_stylebox_override("panel", UIKit.box(Color("#EEF3FF"), 24, Color("#C9D6FF"), 3))
+	chip.position = Vector2(60, 84)
+	chip.size = Vector2(640, 56)
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(chip)
+	var cl := UIKit.label(_level_text(), 26, UIKit.BLUE_DARK, HORIZONTAL_ALIGNMENT_CENTER)
+	cl.size = Vector2(640, 56)
+	cl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cl.clip_text = true
+	chip.add_child(cl)
+	var resume: Button = UIKit.icon_text_button("Lanjutkan", "ic_play", "yellow", 46, Vector2(640, 120))
+	resume.position = Vector2(60, 160)
+	resume.size = Vector2(640, 120)
 	resume.pressed.connect(_resume)
-	v.add_child(resume)
-	var settings: Button = UIKit.icon_text_button("Pengaturan", "ic_gear", "soft", 40, Vector2(0, 102))
+	_panel.add_child(resume)
+	var settings: Button = UIKit.icon_text_button("Pengaturan", "ic_gear", "soft", 30, Vector2(306, 100))
+	settings.position = Vector2(60, 302)
+	settings.size = Vector2(306, 100)
 	settings.pressed.connect(_open_settings)
-	v.add_child(settings)
-	var redo: Button = UIKit.icon_text_button("Ulangi Level", "ic_refresh", "soft", 40, Vector2(0, 102))
+	_panel.add_child(settings)
+	var redo: Button = UIKit.icon_text_button("Ulangi Level", "ic_refresh", "soft", 30, Vector2(306, 100))
+	redo.position = Vector2(394, 302)
+	redo.size = Vector2(306, 100)
 	redo.pressed.connect(_redo)
-	v.add_child(redo)
-	var menu: Button = UIKit.icon_text_button("Kembali ke Menu Utama", "ic_home", "red", 34, Vector2(0, 112))
+	_panel.add_child(redo)
+	var menu: Button = UIKit.icon_text_button("Kembali ke Menu Utama", "ic_home", "red", 34, Vector2(640, 104))
+	menu.position = Vector2(60, 424)
+	menu.size = Vector2(640, 104)
 	menu.pressed.connect(_menu)
-	v.add_child(menu)
-	var star: TextureRect = UIKit.kit_rect("star", Vector2(60, 60))
-	star.position = Vector2(690, 710)
-	_panel.add_child(star)
+	_panel.add_child(menu)
+	var hint := UIKit.label("Tekan Esc untuk melanjutkan", 24, Color("#6B7A99"), HORIZONTAL_ALIGNMENT_CENTER)
+	hint.position = Vector2(60, 552)
+	hint.size = Vector2(640, 40)
+	_panel.add_child(hint)
 	await get_tree().process_frame
 	UIKit.pop_in(_panel)
+
+
+func _level_text() -> String:
+	if level_id <= 0:
+		return "Prolog"
+	var inf: Dictionary = LevelManager.info(level_id)
+	return "Level %d: %s" % [level_id, String(inf.get("title", ""))]
 
 
 func _unhandled_input(ev: InputEvent) -> void:

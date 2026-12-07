@@ -178,7 +178,7 @@ func _refresh_ev() -> void:
 
 # ---------------------------------------------------------------- tab timeline
 func _build_timeline(parent: Control) -> void:
-	var tip := UIKit.label("Susun kejadian dari yang paling awal sampai yang terakhir.", 28, UIKit.PURPLE_DARK)
+	var tip := UIKit.label("Seret kartu ke posisi yang tepat, dari kejadian paling awal sampai terakhir (tombol Naik/Turun juga bisa).", 26, UIKit.PURPLE_DARK)
 	tip.size = Vector2(1050, 40)
 	parent.add_child(tip)
 	_tl_box = VBoxContainer.new()
@@ -213,7 +213,12 @@ func _render_timeline() -> void:
 	UIKit.clear_children(_tl_box)
 	for i in _order.size():
 		var ev: Dictionary = _ev_by_id(String(_order[i]))
-		var row := Panel.new()
+		var row := DragRow.new()
+		row.index = i
+		row.enabled = not _tl_done
+		row.preview_text = "%s  %s" % [String(ev["time"]), String(ev["text"])]
+		row.on_drop = Callable(self, "_move_to")
+		row.mouse_default_cursor_shape = Control.CURSOR_DRAG
 		row.custom_minimum_size = Vector2(1090, 72)
 		row.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 20, Color("#C9CFFF"), 3))
 		var tm := UIKit.label(String(ev["time"]), 28, UIKit.PURPLE_DARK)
@@ -240,6 +245,16 @@ func _render_timeline() -> void:
 		dn.pressed.connect(func(): _move(idx, 1))
 		row.add_child(dn)
 		_tl_box.add_child(row)
+
+
+## Kartu diseret dari posisi `from_i` lalu dijatuhkan di posisi `to_i`.
+func _move_to(from_i: int, to_i: int) -> void:
+	if _tl_done or from_i == to_i or from_i < 0 or to_i < 0 or from_i >= _order.size() or to_i >= _order.size():
+		return
+	var id: Variant = _order[from_i]
+	_order.remove_at(from_i)
+	_order.insert(to_i, id)
+	call_deferred("_render_timeline")
 
 
 func _move(i: int, d: int) -> void:

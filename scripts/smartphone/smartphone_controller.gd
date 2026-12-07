@@ -9,6 +9,12 @@ signal thread_opened(thread_id: String)
 signal reply_chosen(option: Dictionary)
 signal browser_viewed(source_id: String)
 signal browser_picked(source_id: String)
+## Dikirim saat sebuah sumber di Browser sudah cukup diperiksa (minimal beberapa kriteria dibuka).
+signal browser_examined(source_id: String)
+## Dikirim tiap pemain membandingkan dua sumber dan memilih yang lebih tepercaya. correct: pilihannya benar.
+signal browser_compared(a: String, b: String, correct: bool)
+## Dikirim saat jumlah bukti penyelidikan berubah (lihat add_evidence).
+signal evidence_changed(count: int, total: int)
 ## Dikirim tiap pemain menekan Cari di Browser: kata kunci yang diketik dan apakah cukup relevan.
 signal browser_searched(query: String, ok: bool)
 signal photo_opened(photo_id: String)
@@ -49,6 +55,18 @@ var pending_activity: Dictionary = {}
 
 var browser_data: Dictionary = {}
 var browser_viewed_ids: Array = []
+## Kriteria yang sudah diperiksa per sumber: id sumber -> [kunci kriteria].
+var browser_revealed: Dictionary = {}
+## Sumber yang sudah cukup diperiksa (id sumber).
+var browser_examined_ids: Array = []
+## Pasangan sumber yang sudah dibandingkan dengan benar: "idA|idB" (urut abjad).
+var browser_compare_ok: Array = []
+var browser_compare_wrong: int = 0
+## Bukti penyelidikan (Level 1 dan 6): id -> label. evidence_total 0 = penghitung bukti disembunyikan.
+var evidence_total: int = 0
+var evidence_found: Dictionary = {}
+var _evidence_badge: Panel = null
+var _evidence_label: Label = null
 var gallery_data: Dictionary = {}
 ## Informasi foto yang sudah disensor: key "foto_id|label" -> true.
 var censored: Dictionary = {}
@@ -331,6 +349,11 @@ func submit_typed(text: String) -> void:
 		if _chat_showing(th):
 			(current_app as ChatApp).show_typed_feedback("Pesanmu masih sama dengan draf awal. Ubah kata-katanya dulu sebelum dikirim.", false)
 		return
+	if mode == "rewrite" and float(rule.get("max_similarity", 1.0)) < 1.0 and TextCheck.similarity(text, String(pending_typed.get("draft", ""))) > float(rule["max_similarity"]):
+		AudioManager.play_sfx("wrong")
+		if _chat_showing(th):
+			(current_app as ChatApp).show_typed_feedback("Pesanmu masih sangat mirip draf awal. Tulis ulang dengan kalimat baru, jangan hanya menambah satu kata.", false)
+		return
 	var res: Dictionary = TextCheck.evaluate(text, rule)
 	if not bool(res["ok"]):
 		pending_typed["tries"] = int(pending_typed["tries"]) + 1
@@ -357,6 +380,9 @@ func submit_typed(text: String) -> void:
 		res["score"] = 80
 	else:
 		res["score"] = clampi(int(res["score"]) - 20 * (tries - 1), 40, 100)
+	var comp: Variant = pending_typed.get("compose", null)
+	if typeof(comp) == TYPE_DICTIONARY:
+		res["score"] = clampi(int(res["score"]) - 10 * int(comp.get("mistakes", 0)), 40, 100)
 	pending_typed = {}
 	pending_thread = ""
 	drafts[th] = ""
@@ -459,10 +485,96 @@ func _show_toast(title: String, body: String, app_id: String, from_key: String, 
 	)
 
 
+# ------------------------------------------------------------------ penghitung bukti penyelidikan
+## Tampilkan penghitung "Bukti n/total" di bagian atas layar HP dan mulai dari nol.
+func start_evidence(total: int) -> void:
+	evidence_total = total
+	evidence_found = {}
+	_build_evidence_badge()
+	_update_evidence_badge()
+	evidence_changed.emit(0, total)
+
+
+## Sembunyikan penghitung bukti dan hapus daftar bukti.
+func clear_evidence() -> void:
+	evidence_total = 0
+	evidence_found = {}
+	if _evidence_badge != null and is_instance_valid(_evidence_badge):
+		_evidence_badge.queue_free()
+	_evidence_badge = null
+	_evidence_label = null
+
+
+## Tambahkan satu bukti (sekali per id). Memunculkan animasi "+1 Bukti". Mengembalikan true bila bukti baru.
+func add_evidence(id: String, label: String) -> bool:
+	if evidence_total <= 0 or evidence_found.has(id):
+		return false
+	evidence_found[id] = label
+	AudioManager.play_sfx("correct")
+	_update_evidence_badge()
+	_pop_evidence(label)
+	evidence_changed.emit(evidence_found.size(), evidence_total)
+	return true
+
+
+func _build_evidence_badge() -> void:
+	if _evidence_badge != null and is_instance_valid(_evidence_badge):
+		return
+	var p := Panel.new()
+	p.add_theme_stylebox_override("panel", UIKit.box(Color("#FFF3C4"), 30, UIKit.YELLOW_DARK, 4, true))
+	p.size = Vector2(190, 62)
+	p.position = Vector2(525, 70)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.pivot_offset = p.size / 2.0
+	screen.add_child(p)
+	_evidence_label = UIKit.label("", 27, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER)
+	_evidence_label.position = Vector2(0, 8)
+	_evidence_label.size = Vector2(190, 46)
+	p.add_child(_evidence_label)
+	_evidence_badge = p
+	screen.move_child(status_bar, screen.get_child_count() - 1)
+
+
+func _update_evidence_badge() -> void:
+	if _evidence_label == null or not is_instance_valid(_evidence_label):
+		return
+	_evidence_label.text = "Bukti %d/%d" % [evidence_found.size(), evidence_total]
+
+
+func _pop_evidence(label: String) -> void:
+	if _evidence_badge != null and is_instance_valid(_evidence_badge):
+		var tb := _evidence_badge.create_tween()
+		tb.tween_property(_evidence_badge, "scale", Vector2(1.25, 1.25), 0.12)
+		tb.tween_property(_evidence_badge, "scale", Vector2.ONE, 0.18)
+	var pl := Panel.new()
+	pl.add_theme_stylebox_override("panel", UIKit.box(Color("#E6F8EE"), 24, UIKit.GREEN, 4, true))
+	pl.size = Vector2(665, 84)
+	pl.position = Vector2(30, 190)
+	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(pl)
+	var tl := UIKit.label("+1 Bukti: " + label, 26, Color("#1F7A4D"), HORIZONTAL_ALIGNMENT_LEFT, true)
+	tl.position = Vector2(20, 8)
+	tl.size = Vector2(625, 70)
+	pl.add_child(tl)
+	screen.move_child(status_bar, screen.get_child_count() - 1)
+	var t := pl.create_tween()
+	t.tween_property(pl, "position:y", 170.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_interval(1.8)
+	t.tween_property(pl, "modulate:a", 0.0, 0.3)
+	t.tween_callback(func():
+		if is_instance_valid(pl):
+			pl.queue_free()
+	)
+
+
 # ------------------------------------------------------------------ konfigurasi konten
 func configure_browser(data: Dictionary) -> void:
 	browser_data = data
 	browser_viewed_ids = []
+	browser_revealed = {}
+	browser_examined_ids = []
+	browser_compare_ok = []
+	browser_compare_wrong = 0
 
 
 func configure_gallery(data: Dictionary) -> void:

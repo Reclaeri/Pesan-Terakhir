@@ -1,11 +1,12 @@
 class_name SettingsMenu
 extends Control
-## Pengaturan: volume musik, SFX, reset progres, kembali.
+## Pengaturan: kartu volume (musik, SFX), layar penuh, reset progres (merah, terpisah), kembali. Esc menutup.
 
 signal closed
 
 var in_game: bool = false
 var _panel: Panel
+var _busy: bool = false
 
 
 func _ready() -> void:
@@ -19,7 +20,7 @@ func _ready() -> void:
 	add_child(dim)
 	_panel = Panel.new()
 	_panel.add_theme_stylebox_override("panel", UIKit.skin_box("card", Color.WHITE, true))
-	_panel.size = Vector2(860, 800)
+	_panel.size = Vector2(860, 840)
 	_panel.position = (Vector2(1920, 1080) - _panel.size) / 2.0
 	add_child(_panel)
 	var head: Panel = UIKit.header_pill("Pengaturan", 640, 50, "ic_gear")
@@ -29,28 +30,71 @@ func _ready() -> void:
 	close.position = Vector2(740, -52)
 	close.pressed.connect(_close)
 	_panel.add_child(close)
-	var v := VBoxContainer.new()
-	v.position = Vector2(70, 96)
-	v.size = Vector2(720, 680)
-	v.add_theme_constant_override("separation", 22)
-	_panel.add_child(v)
-	v.add_child(_slider("Musik", "ic_music", AudioManager.music_volume, func(x: float):
+	# kartu suara: dua slider
+	var audio := Panel.new()
+	audio.add_theme_stylebox_override("panel", UIKit.box(Color("#F3F6FF"), 30, Color("#C9D6FF"), 3))
+	audio.position = Vector2(70, 100)
+	audio.size = Vector2(720, 332)
+	audio.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(audio)
+	var av := VBoxContainer.new()
+	av.position = Vector2(30, 26)
+	av.size = Vector2(660, 280)
+	av.add_theme_constant_override("separation", 28)
+	audio.add_child(av)
+	av.add_child(_slider("Musik", "ic_music", AudioManager.music_volume, func(x: float):
 		AudioManager.set_music_volume(x)
 		SaveManager.save_settings_only()
 	))
-	v.add_child(_slider("Efek Suara (SFX)", "ic_sound", AudioManager.sfx_volume, func(x: float):
+	av.add_child(_slider("Efek Suara (SFX)", "ic_sound", AudioManager.sfx_volume, func(x: float):
 		AudioManager.set_sfx_volume(x)
 		SaveManager.save_settings_only()
 		AudioManager.play_sfx("correct")
 	))
-	var reset: Button = UIKit.icon_text_button("Reset Progres", "ic_refresh", "primary", 36, Vector2(0, 96))
+	# baris layar penuh
+	var fsrow := Panel.new()
+	fsrow.add_theme_stylebox_override("panel", UIKit.box(Color("#F3F6FF"), 30, Color("#C9D6FF"), 3))
+	fsrow.position = Vector2(70, 452)
+	fsrow.size = Vector2(720, 100)
+	fsrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(fsrow)
+	var fic: TextureRect = UIKit.kit_rect("ic_fullscreen", Vector2(64, 64))
+	fic.position = Vector2(30, 18)
+	fsrow.add_child(fic)
+	var fl := UIKit.label("Layar Penuh", 36, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT)
+	fl.position = Vector2(112, 0)
+	fl.size = Vector2(380, 100)
+	fl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	fsrow.add_child(fl)
+	var sw := ToggleSwitch.new()
+	sw.position = Vector2(570, 18)
+	sw.size = Vector2(120, 64)
+	var full: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	sw.set_on(full)
+	sw.toggled.connect(func(on: bool):
+		AudioManager.play_sfx("click")
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+	)
+	fsrow.add_child(sw)
+	# reset: kecil dan merah, terpisah dari tombol utama agar tidak terpencet
+	var reset: Button = UIKit.icon_text_button("Reset Progres", "ic_refresh", "red", 30, Vector2(0, 84))
+	reset.position = Vector2(70, 590)
+	reset.size = Vector2(720, 84)
 	reset.pressed.connect(_on_reset)
-	v.add_child(reset)
-	var back: Button = UIKit.icon_text_button("Kembali", "arrow_left", "yellow", 40, Vector2(0, 104))
+	_panel.add_child(reset)
+	var back: Button = UIKit.icon_text_button("Kembali", "arrow_left", "yellow", 42, Vector2(0, 108))
+	back.position = Vector2(70, 696)
+	back.size = Vector2(720, 108)
 	back.pressed.connect(_close)
-	v.add_child(back)
+	_panel.add_child(back)
 	await get_tree().process_frame
 	UIKit.pop_in(_panel)
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE and not _busy:
+		get_viewport().set_input_as_handled()
+		_close()
 
 
 func _close() -> void:
@@ -110,7 +154,9 @@ func _slider(title: String, icon: String, value: float, on_change: Callable) -> 
 
 
 func _on_reset() -> void:
+	_busy = true
 	var ok: bool = await ConfirmPopup.ask(self, "Semua progres (level, skor, badge) akan dihapus. Yakin ingin mereset?", "Ya, reset", "Batal")
+	_busy = false
 	if ok:
 		SaveManager.reset_progress()
 		AudioManager.play_sfx("wrong")

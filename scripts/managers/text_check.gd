@@ -7,7 +7,13 @@ extends RefCounted
 ##   need: jumlah grup yang wajib terpenuhi (default semua)
 ##   forbidden: kata yang tidak boleh muncul
 ##   example: contoh kalimat yang baik (ditampilkan setelah 3 kali gagal)
+##   strict: true = pemeriksaan lebih ketat: minimal `min_words` kata (default 4), tidak boleh mengulang kata yang sama,
+##           tidak boleh huruf besar semua, dan kata kunci yang disangkal ("tidak minta maaf") tidak dihitung.
 ## Kata boleh diberi tanda * di awal/akhir untuk pencocokan sebagian, mis. "*periksa*".
+
+
+## Kata penyangkal: dalam mode strict, kata kunci yang langsung didahului kata ini (maks. 2 kata sebelumnya) tidak dihitung.
+const NEGATORS := ["tidak", "jangan", "bukan", "belum", "tanpa"]
 
 
 static func normalize(t: String) -> String:
@@ -45,6 +51,48 @@ static func has_word(norm: String, w: String) -> bool:
 	return norm.contains(" " + word + " ")
 
 
+static func _starts_negated(word: String) -> bool:
+	return NEGATORS.has(word.split(" ")[0])
+
+
+static func _is_shouting(t: String) -> bool:
+	var letters: int = 0
+	var upper: int = 0
+	for i in t.length():
+		var ch: String = t.substr(i, 1)
+		if ch.to_lower() != ch.to_upper():
+			letters += 1
+			if ch == ch.to_upper():
+				upper += 1
+	return letters >= 12 and float(upper) / float(letters) > 0.7
+
+
+## Kata kunci grup ada di teks? Kata kunci ikut dinormalkan (nggak = tidak, dst). Mode strict: abaikan yang disangkal.
+static func _group_has(norm: String, w: String, strict: bool) -> bool:
+	if w.begins_with("*") or w.ends_with("*"):
+		return has_word(norm, w)
+	var word: String = _normalize_with_aliases(w).strip_edges()
+	var needle: String = " " + word + " "
+	if not norm.contains(needle):
+		return false
+	if not strict or _starts_negated(word):
+		return true
+	var from: int = 0
+	while from < norm.length():
+		var idx: int = norm.find(needle, from)
+		if idx < 0:
+			return false
+		var before: PackedStringArray = norm.substr(0, idx).strip_edges().split(" ", false)
+		var negated: bool = false
+		for k in range(maxi(0, before.size() - 2), before.size()):
+			if NEGATORS.has(before[k]):
+				negated = true
+		if not negated:
+			return true
+		from = idx + 1
+	return false
+
+
 ## Hasil: {ok, bad: Array, missing: Array, hits, total, score, short}
 static func evaluate(text: String, rule: Dictionary) -> Dictionary:
 	var out := {"ok": false, "bad": [], "missing": [], "hits": 0, "total": 0, "score": 0, "short": false}
@@ -53,9 +101,30 @@ static func evaluate(text: String, rule: Dictionary) -> Dictionary:
 		out["short"] = true
 		return out
 	var norm: String = _normalize_with_aliases(clean)
+	var strict: bool = bool(rule.get("strict", false))
+	if strict:
+		var toks: PackedStringArray = norm.strip_edges().split(" ", false)
+		if toks.size() < int(rule.get("min_words", 4)):
+			out["short"] = true
+			return out
+		var uniq: Dictionary = {}
+		for tk in toks:
+			uniq[tk] = true
+		if toks.size() >= 6 and float(uniq.size()) / float(toks.size()) < 0.5:
+			out["spam"] = true
+			return out
+		if _is_shouting(clean):
+			out["shout"] = true
+			return out
+		var max_ex: int = int(rule.get("max_exclaim", -1))
+		if max_ex >= 0 and clean.count("!") > max_ex:
+			out["exclaim"] = true
+			return out
 	var bad: Array = []
 	for w in rule.get("forbidden", []):
-		if has_word(norm, String(w)):
+		# Mode strict: kata terlarang yang disangkal ("tidak harus kembali") tidak dianggap pelanggaran.
+		var hit: bool = _group_has(norm, String(w), true) if strict else has_word(norm, String(w))
+		if hit:
 			bad.append(String(w))
 	out["bad"] = bad
 	var groups: Array = rule.get("groups", [])
@@ -64,7 +133,7 @@ static func evaluate(text: String, rule: Dictionary) -> Dictionary:
 	for g in groups:
 		var found: bool = false
 		for w in g.get("words", []):
-			if has_word(norm, String(w)):
+			if _group_has(norm, String(w), strict):
 				found = true
 				break
 		if found:
@@ -81,10 +150,35 @@ static func evaluate(text: String, rule: Dictionary) -> Dictionary:
 	return out
 
 
+## Kemiripan dua teks (0-1) berdasarkan kata yang sama. Dipakai untuk mendeteksi pesan yang hanya menempel kata maaf pada draf lama.
+static func similarity(a: String, b: String) -> float:
+	var ta: PackedStringArray = normalize(a).strip_edges().split(" ", false)
+	var tb: PackedStringArray = normalize(b).strip_edges().split(" ", false)
+	if ta.is_empty() or tb.is_empty():
+		return 0.0
+	var sa: Dictionary = {}
+	var sb: Dictionary = {}
+	for t in ta:
+		sa[t] = true
+	for t in tb:
+		sb[t] = true
+	var inter: int = 0
+	for k in sa:
+		if sb.has(k):
+			inter += 1
+	return float(inter) / float(sa.size() + sb.size() - inter)
+
+
 ## Kalimat umpan balik ramah anak dari hasil evaluate().
 static func feedback(res: Dictionary) -> String:
 	if bool(res.get("short", false)):
 		return "Pesanmu masih terlalu singkat. Tulis dengan kalimatmu sendiri ya."
+	if bool(res.get("spam", false)):
+		return "Tulis kalimat yang lengkap, jangan mengulang kata yang sama ya."
+	if bool(res.get("shout", false)):
+		return "Jangan menulis dengan huruf besar semua. Tulis dengan tenang ya."
+	if bool(res.get("exclaim", false)):
+		return "Terlalu banyak tanda seru. Pesan yang tenang lebih mudah dipahami."
 	var bad: Array = res.get("bad", [])
 	if not bad.is_empty():
 		return "Hindari kata yang menyakiti, misalnya \"%s\". Coba kata yang lebih sopan." % String(bad[0])

@@ -1,0 +1,33 @@
+{
+ "title": "Tenangkan Raka",
+ "level": 4,
+ "start_meter": 90,
+ "instruction": "Raka masih sangat kesal. Ikuti tiga langkah singkat ini sebelum membalas.",
+ "done_text": "Kamu sudah tenang. Sekarang saatnya menulis balasan.",
+ "steps": [
+  {
+   "label": "Tarik napas",
+   "busy": "Tarik napas pelan...",
+   "seconds": 3,
+   "meter": 65,
+   "after": "Napasmu mulai pelan. Dada terasa lebih ringan."
+  },
+  {
+   "label": "Tunggu beberapa detik",
+   "busy": "Menunggu...",
+   "seconds": 3,
+   "meter": 40,
+   "after": "Menunggu sebentar membuat kepala lebih dingin."
+  },
+  {
+   "label": "Baca ulang pesan Dito",
+   "busy": "Membaca ulang...",
+   "seconds": 2,
+   "meter": 15,
+   "after": "Oh, Dito tersinggung karena candaanmu tidak jelas. Ia tidak berniat membuat masalah."
+  }
+ ],
+ "final": {
+  "label": "Mulai menulis balasan"
+ }
+}

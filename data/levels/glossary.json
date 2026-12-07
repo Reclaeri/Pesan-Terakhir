@@ -1,11 +1,39 @@
 {
-  "terms": [
-    {"term": "Hoaks", "definition": "Kabar yang tidak benar atau menyesatkan. Periksa sumbernya sebelum percaya atau membagikannya."},
-    {"term": "Cyberbullying", "definition": "Perkataan atau tindakan di dunia digital yang berulang dan membuat orang lain takut, malu, atau sedih."},
-    {"term": "Privasi", "definition": "Hak untuk mengatur informasi pribadi, foto, dan cerita tentang diri kita."},
-    {"term": "Jejak digital", "definition": "Catatan yang tertinggal dari kegiatan kita di internet, seperti pesan, foto, atau komentar."},
-    {"term": "Screenshot", "definition": "Gambar yang diambil dari tampilan layar. Screenshot percakapan pribadi tidak boleh disebarkan tanpa izin."},
-    {"term": "Verifikasi", "definition": "Memeriksa apakah informasi benar dengan membandingkan sumber, tanggal, dan bukti."},
-    {"term": "Persetujuan digital", "definition": "Izin yang jelas sebelum foto, pesan, atau informasi seseorang dibagikan secara digital."}
-  ]
+	"terms": [
+		{
+			"term": "Hoaks",
+			"definition": "Kabar yang tidak benar atau menyesatkan. Periksa sumbernya sebelum percaya atau membagikannya.",
+			"tip": "Cek sumber resmi sebelum membagikan!"
+		},
+		{
+			"term": "Cyberbullying",
+			"definition": "Perkataan atau tindakan di dunia digital yang berulang dan membuat orang lain takut, malu, atau sedih.",
+			"tip": "Jangan balas. Simpan bukti dan cerita ke orang dewasa."
+		},
+		{
+			"term": "Privasi",
+			"definition": "Hak untuk mengatur informasi pribadi, foto, dan cerita tentang diri kita.",
+			"tip": "Data pribadi bukan untuk dibagikan sembarangan."
+		},
+		{
+			"term": "Jejak digital",
+			"definition": "Catatan yang tertinggal dari kegiatan kita di internet, seperti pesan, foto, atau komentar.",
+			"tip": "Apa yang kamu unggah bisa bertahan sangat lama."
+		},
+		{
+			"term": "Screenshot",
+			"definition": "Gambar yang diambil dari tampilan layar. Screenshot percakapan pribadi tidak boleh disebarkan tanpa izin.",
+			"tip": "Minta izin dulu sebelum menyebarkan tangkapan layar."
+		},
+		{
+			"term": "Verifikasi",
+			"definition": "Memeriksa apakah informasi benar dengan membandingkan sumber, tanggal, dan bukti.",
+			"tip": "Bandingkan minimal dua sumber tepercaya."
+		},
+		{
+			"term": "Persetujuan digital",
+			"definition": "Izin yang jelas sebelum foto, pesan, atau informasi seseorang dibagikan secara digital.",
+			"tip": "Selalu minta izin sebelum mengunggah foto teman."
+		}
+	]
 }

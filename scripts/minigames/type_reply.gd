@@ -30,6 +30,7 @@ func build() -> void:
 	bubble.add_child(msg)
 
 	_input = LineEdit.new()
+	UIKit.style_input(_input)
 	_input.placeholder_text = "Ketik balasanmu di sini..."
 	_input.max_length = 240
 	_input.position = Vector2(0, 260)

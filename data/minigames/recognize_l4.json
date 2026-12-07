@@ -1,0 +1,37 @@
+{
+ "title": "Baca Pesan, Rasakan Dampaknya",
+ "mode": "recognize",
+ "target_kind": "key",
+ "level": 4,
+ "action_label": "Lihat dampak pesan ini",
+ "action_kind": "primary",
+ "tag_label": "Dampak sudah dipelajari",
+ "progress_label": "Pesan yang sudah kamu periksa",
+ "record_title": "Memahami dampak pesan",
+ "record_text": "Memeriksa dampak pesan %s terhadap perasaan Dito.",
+ "done_text": "Sekarang kamu paham: candaan tanpa penjelasan bisa terbaca sebagai ejekan.",
+ "instruction": "Ketuk pesan di percakapan ini, lalu pilih \"Lihat dampak pesan ini\". Periksa tiga pesan yang memengaruhi perasaan Dito.",
+ "need": 3,
+ "messages": [
+  {
+   "id": "m0",
+   "kind": "ok"
+  },
+  {
+   "id": "m1",
+   "kind": "key",
+   "impact": "Kata \"kayak gambar anak TK\" bisa terbaca sebagai ejekan. Di chat tidak ada nada suara dan wajah, jadi Dito tidak tahu kamu bercanda."
+  },
+  {
+   "id": "m2",
+   "kind": "key",
+   "impact": "Dito mulai bingung. Ia bertanya karena tidak yakin ini pujian atau ejekan. Ini kesempatan untuk menjelaskan, bukan untuk marah."
+  },
+  {
+   "id": "m3",
+   "kind": "key",
+   "impact": "Dito merasa diejek, lalu membalas dengan kesal. Pesan marah biasanya muncul karena ia terluka, bukan karena malas bekerja."
+  }
+ ],
+ "why_ok": "Pesan ini biasa saja dan tidak menyinggung Dito. Periksa pesan lain yang memengaruhi perasaannya."
+}

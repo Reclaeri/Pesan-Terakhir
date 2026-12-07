@@ -1,19 +1,52 @@
 {
- "title": "Hubungkan Bukti Digital",
- "instruction": "Pilih bukti di kiri, lalu pilih informasi di kanan yang berhubungan. Hubungkan ketiga bukti.",
+ "title": "Hubungkan Jalur Penyebaran",
+ "instruction": "Pilih satu orang atau grup di kiri, lalu pilih ke mana screenshot itu dikirim di kanan. Hubungkan seluruh jalurnya.",
  "left": [
-  {"id": "l1", "text": "Screenshot tanpa tanggal dan jam", "hint": "Screenshot yang tidak punya tanggal bisa lama, atau sudah diedit. Cek sumbernya."},
-  {"id": "l2", "text": "Bagian awal percakapan terpotong", "hint": "Percakapan yang terpotong bisa membuat artinya salah. Jangan menilai dari potongan."},
-  {"id": "l3", "text": "Nomor HP dan alamat Bima terlihat", "hint": "Data pribadi tidak boleh disebarkan lagi. Lindungi Bima."}
+  {
+   "id": "l1",
+   "text": "Caca (menyimpan screenshot pukul 14.20)",
+   "hint": "Caca mengirimnya lewat pesan pribadi kepada satu orang."
+  },
+  {
+   "id": "l2",
+   "text": "Dito (menerima, lalu meneruskan pukul 14.40)",
+   "hint": "Dito meneruskannya ke tempat yang banyak anggotanya."
+  },
+  {
+   "id": "l3",
+   "text": "Grup KELAS 5 CERIA (pukul 14.55)",
+   "hint": "Dari grup kelas, anggota lain meneruskannya lagi."
+  }
  ],
  "right": [
-  {"id": "r1", "text": "Ciri screenshot yang mencurigakan: tidak ada jam dan tanggal"},
-  {"id": "r2", "text": "Konteks: bagian awal percakapan menentukan artinya"},
-  {"id": "r3", "text": "Data pribadi tidak boleh disebarkan tanpa izin"}
+  {
+   "id": "r1",
+   "text": "Dikirim ke Dito lewat pesan pribadi"
+  },
+  {
+   "id": "r2",
+   "text": "Diteruskan ke grup KELAS 5 CERIA"
+  },
+  {
+   "id": "r3",
+   "text": "Diteruskan lagi ke grup lain oleh anggota"
+  }
  ],
  "pairs": [
-  {"a": "l1", "b": "r1", "why": "Screenshot tanpa jam dan tanggal bisa saja lama atau diedit."},
-  {"a": "l2", "b": "r2", "why": "Potongan percakapan bisa menyesatkan. Cari konteks lengkapnya."},
-  {"a": "l3", "b": "r3", "why": "Data pribadi harus dilindungi, apa pun isi percakapannya."}
+  {
+   "a": "l1",
+   "b": "r1",
+   "why": "Caca terhubung dengan Dito: dari sinilah penyebaran dimulai."
+  },
+  {
+   "a": "l2",
+   "b": "r2",
+   "why": "Dito terhubung dengan grup kelas: satu orang berubah menjadi puluhan penerima."
+  },
+  {
+   "a": "l3",
+   "b": "r3",
+   "why": "Grup kelas terhubung dengan grup lain: makin jauh makin sulit dihentikan."
+  }
  ]
 }

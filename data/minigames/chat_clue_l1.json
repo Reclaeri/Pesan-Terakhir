@@ -1,0 +1,34 @@
+{
+  "title": "Cari Kejanggalan",
+  "instruction": "Ketuk bagian pesan Caca yang membuat kabar ini mencurigakan.",
+  "rid": "caca_libur",
+  "required": 3,
+  "hint": "Perhatikan huruf besar dan tanda seru, ajakan di akhir pesan, dan siapa sumber kabarnya.",
+  "clues": {
+    "k1": {
+      "label": "Huruf kapital dan tanda seru berlebihan",
+      "note": "Kejanggalan di pesan Caca: huruf kapital dan tanda seru berlebihan.",
+      "why": "Tepat! Huruf kapital dan tanda seru berlebihan dipakai untuk membuat orang panik lalu langsung percaya."
+    },
+    "k2": {
+      "label": "Ajakan segera menyebarkan",
+      "note": "Kejanggalan di pesan Caca: ajakan segera menyebarkan.",
+      "why": "Tepat! Ajakan menyebarkan adalah ciri pesan berantai. Periksa dulu sebelum membagikan."
+    },
+    "k3": {
+      "label": "Tidak ada sumber resmi",
+      "note": "Kejanggalan di pesan Caca: tidak ada sumber atau pengumuman resmi.",
+      "why": "Tepat! Kabar tanpa nama sumber atau pengumuman resmi belum bisa dipercaya."
+    }
+  },
+  "segments": [
+    {"id": "s1", "text": "BERITA PENTING!!", "clue": "k1"},
+    {"id": "s2", "text": " Sekolah LIBUR 5 hari mulai besok", "clue": "", "why": "Ini isi kabarnya. Yang perlu dicurigai adalah cara menyampaikannya dan sumbernya, bukan isinya saja."},
+    {"id": "s3", "text": "!!!", "clue": "k1"},
+    {"id": "s4", "text": " Sebarkan ya!!", "clue": "k2"}
+  ],
+  "extras": [
+    {"id": "s5", "text": "Sumber / pengumuman resmi: (tidak ada)", "clue": "k3"},
+    {"id": "s6", "text": "Pengirim: Caca, teman sekelas", "clue": "", "why": "Dikirim teman sendiri tidak otomatis berarti benar. Temanmu bisa saja ikut tertipu."}
+  ]
+}

@@ -1,12 +1,12 @@
 {
  "title": "Rewrite the Message",
- "instruction": "Pesan balasanmu belum dikirim dan masih penuh emosi. Ketik ulang dengan kalimat yang lebih sopan dan mudah dipahami, lalu kirim.",
+ "instruction": "Pesan balasanmu belum dikirim dan masih penuh emosi. Tulis ulang supaya: tidak kasar, menjelaskan maksudmu, meminta maaf jika salah paham, dan mengajak bicara baik-baik.",
  "original_label": "Pesan Raka:",
  "original": "Ahh, dasar kamu... bercanda aja nyebelin!",
  "edit_label": "Edit Pesan:",
  "suggest": "Coba gunakan bahasa yang lebih sopan dan tidak menyinggung. Jelaskan maksudmu dan ajak Dito bicara baik-baik.",
  "rule": {
-  "min_len": 15,
+  "min_len": 25,
   "groups": [
    {
     "words": [
@@ -67,22 +67,56 @@
    }
   ],
   "forbidden": [
-   "dasar",
-   "bodoh",
-   "goblok",
-   "tolol",
+   "baper",
    "bego",
-   "nyebelin",
-   "menyebalkan",
-   "payah",
-   "kamu jelek",
-   "gambarmu jelek",
-   "jelek banget",
    "benci",
+   "bodoh",
+   "cengeng",
+   "dasar",
+   "gambarmu jelek",
+   "gara gara kamu",
+   "goblok",
+   "jelek banget",
+   "kamu jelek",
    "kamu selalu",
-   "sebel"
+   "kamu yang salah",
+   "lebay",
+   "menyebalkan",
+   "ngambek",
+   "ngapain",
+   "nyebelin",
+   "payah",
+   "percuma",
+   "salah kamu",
+   "sebel",
+   "sensi",
+   "sok",
+   "terserah",
+   "tolol"
   ],
   "example": "Maaf ya Dito, kita sepertinya salah paham. Maksudku tadi bercanda, bukan menyindir. Yuk kita bicarakan baik-baik.",
-  "need": 2
- }
+  "need": 3,
+  "strict": true,
+  "min_words": 7,
+  "max_exclaim": 1,
+  "max_similarity": 0.5
+ },
+ "criteria": [
+  {
+   "label": "Tidak memakai kata kasar",
+   "kind": "forbidden"
+  },
+  {
+   "label": "Menjelaskan maksud sebenarnya",
+   "group": 1
+  },
+  {
+   "label": "Meminta maaf atau mengakui salah paham",
+   "group": 0
+  },
+  {
+   "label": "Mengajak bicara baik-baik",
+   "group": 2
+  }
+ ]
 }

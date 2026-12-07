@@ -36,13 +36,17 @@ func _build() -> void:
 	card.size = Vector2(645, 150)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(card)
+	var av := UIKit.avatar("raka", 104)
+	av.position = Vector2(24, 23)
+	card.add_child(av)
 	var hi := UIKit.label("Halo, Raka!", 46, UIKit.BLUE_DARK)
-	hi.position = Vector2(30, 14)
-	hi.size = Vector2(580, 60)
+	hi.position = Vector2(148, 14)
+	hi.size = Vector2(480, 60)
 	card.add_child(hi)
-	var sub := UIKit.label("Grup: KELAS 5 CERIA", 30, UIKit.INK)
-	sub.position = Vector2(30, 82)
-	sub.size = Vector2(580, 50)
+	var sub := UIKit.label("Grup: KELAS 7 CERIA", 28, UIKit.INK)
+	sub.position = Vector2(148, 82)
+	sub.size = Vector2(480, 50)
+	sub.clip_text = true
 	card.add_child(sub)
 	var grid := GridContainer.new()
 	grid.columns = 3

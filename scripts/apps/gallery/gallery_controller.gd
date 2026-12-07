@@ -21,9 +21,17 @@ static func make_privacy_state() -> Dictionary:
 	return {"tool": "", "applied": {}, "mistakes": 0, "done": false, "feedback": {}}
 
 
+const TOOL_NAMES := {"blur": "Blur", "pixel": "Pixelate", "sensor": "Sensor", "hapus": "Hapus info"}
+
+var _canvas: PhotoCanvas = null
+
+
 func build() -> void:
-	set_title("Gallery")
+	set_title("Gallery", "app_gallery")
 	_show_grid()
+	# Aktivitas privasi sudah menunggu: langsung buka foto yang harus diperiksa.
+	if _activity_photo() != "":
+		_show_detail(_activity_photo())
 
 
 func on_back() -> bool:
@@ -36,11 +44,20 @@ func on_back() -> bool:
 func refresh_activity() -> void:
 	if _mode == "detail" and _cur_id != "":
 		_show_detail(_cur_id, false)
+	elif _activity_photo() != "":
+		_show_detail(_activity_photo())
 
 
 ## Aktivitas privasi (Level 3) berjalan untuk foto ini?
 func _privacy_here(photo_id: String) -> bool:
-	return phone.is_activity("privacy") and String(phone.pending_activity["cfg"].get("photo", "")) == photo_id
+	return _activity_photo() == photo_id and photo_id != ""
+
+
+## Foto yang sedang menjadi sasaran aktivitas privasi/periksa ("privacy" Level 3, "inspect" Level 6), atau "".
+func _activity_photo() -> String:
+	if phone.is_activity("privacy") or phone.is_activity("inspect"):
+		return String(phone.pending_activity["cfg"].get("photo", ""))
+	return ""
 
 
 func _show_grid() -> void:
@@ -49,10 +66,10 @@ func _show_grid() -> void:
 	UIKit.clear_children(content)
 	var photos: Array = phone.gallery_data.get("photos", [])
 	if photos.is_empty():
-		var l := UIKit.label("Belum ada foto.", 32, Color("#8A96A3"), HORIZONTAL_ALIGNMENT_CENTER, true)
-		l.position = Vector2(20, 40)
-		l.size = Vector2(685, 60)
-		content.add_child(l)
+		var ev := PhoneUI.empty("app_gallery", "Belum ada foto", "Foto akan muncul di sini.")
+		ev.position = Vector2(20, 120)
+		ev.size = Vector2(685, 500)
+		content.add_child(ev)
 		return
 	var sb := scroll_box()
 	var sc: ScrollContainer = sb[0]
@@ -62,6 +79,7 @@ func _show_grid() -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 16)
+	sb[1].add_child(PhoneUI.hero("app_gallery", "Galeri Foto", "%d foto  |  ketuk untuk melihat" % photos.size(), Color("#D9487A")))
 	sb[1].add_child(grid)
 	for p in photos:
 		var cell := Panel.new()
@@ -103,6 +121,10 @@ func _show_detail(id: String, announce: bool = true) -> void:
 	_fb_label = null
 	_save_btn = null
 	UIKit.clear_children(content)
+	# Foto dengan bagian interaktif (Level 3): periksa -> samarkan -> bandingkan, tanpa daftar teks info.
+	if p.has("regions"):
+		_show_region_detail(p, announce)
+		return
 	var editing: bool = _privacy_here(id)
 	var sb := scroll_box()
 	var sc: ScrollContainer = sb[0]
@@ -379,3 +401,237 @@ func _save_privacy(p: Dictionary) -> void:
 	_show_fb("Foto sudah aman untuk dibagikan. Selalu minta izin sebelum mengunggah foto orang lain!", true)
 	if _save_btn != null and is_instance_valid(_save_btn):
 		_save_btn.text = "Selesai"
+
+
+# ------------------------------------------------------------------ foto interaktif (Level 3)
+func _show_region_detail(p: Dictionary, announce: bool) -> void:
+	var id: String = String(p["id"])
+	var active: bool = _privacy_here(id)
+	var st: Dictionary = _pstate() if active else {}
+	var phase: String = String(st.get("phase", "view")) if active else "view"
+	var sb := scroll_box()
+	var sc: ScrollContainer = sb[0]
+	UIKit.full_rect(sc)
+	content.add_child(sc)
+	var v: VBoxContainer = sb[1]
+	v.add_child(UIKit.label(String(p["title"]), 30, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
+	_canvas = PhotoCanvas.new()
+	_canvas.mode = "edit" if phase == "edit" else ("inspect" if phase == "inspect" else "view")
+	if p.has("canvas_bg"):
+		_canvas.setup(null, p["regions"], Color(String(p["canvas_bg"])))
+	else:
+		_canvas.setup(UIKit.load_tex(String(p["image"])), p["regions"])
+	_canvas.region_tapped.connect(func(rid: String): _on_region_tapped(p, rid))
+	_canvas.region_dropped.connect(func(rid: String, tool: String): _on_region_dropped(p, rid, tool))
+	v.add_child(_canvas)
+	# Efek dan penanda yang sudah ada (foto "berubah" setelah diedit).
+	for r in p["regions"]:
+		var rid: String = String(r["id"])
+		if active and (st["applied"] as Dictionary).has(rid):
+			_canvas.apply_effect(rid, String(st["applied"][rid]))
+		elif not active and phone.censored.has("%s|%s" % [id, rid]):
+			_canvas.apply_effect(rid, String(phone.censored["%s|%s" % [id, rid]]))
+		elif phase == "inspect" and (st["found"] as Dictionary).has(rid):
+			_canvas.set_mark(rid, "found")
+	if phase == "compare":
+		_canvas.show_effects(bool(st.get("after", true)))
+	v.add_child(_build_indicator(p, active, st, phase))
+	_fb_label = UIKit.label("", 26, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	v.add_child(_fb_label)
+	if active and not (st["feedback"] as Dictionary).is_empty():
+		_show_fb(String(st["feedback"]["text"]), bool(st["feedback"]["good"]), false)
+	else:
+		_fb_label.text = String(phone.pending_activity["cfg"].get("hint", _phase_hint(phase, active))) if (active and phase == "inspect") else _phase_hint(phase, active)
+	if active:
+		match phase:
+			"inspect":
+				_build_inspect_controls(p, st, v)
+			"edit":
+				_build_edit_controls(p, st, v)
+			"compare":
+				_build_compare_controls(p, st, v)
+	if announce:
+		phone.photo_opened.emit(id)
+
+
+func _phase_hint(phase: String, active: bool) -> String:
+	if not active:
+		return "Foto ini sudah ada di galeri."
+	match phase:
+		"inspect":
+			return "Ketuk bagian foto yang menunjukkan informasi pribadi. Ada 4 yang harus ditemukan!"
+		"edit":
+			return "Seret alat ke bagian foto, atau pilih alat lalu ketuk bagian foto. Jangan samarkan yang aman."
+	return "Bandingkan foto sebelum dan sesudah diedit."
+
+
+## Indikator 4 informasi pribadi: belum ketemu, ditemukan, atau terlindungi.
+func _build_indicator(p: Dictionary, active: bool, st: Dictionary, phase: String) -> Control:
+	var id: String = String(p["id"])
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	for r in p["regions"]:
+		if not bool(r.get("sensitive", false)):
+			continue
+		var rid: String = String(r["id"])
+		var is_prot: bool = (active and (st["protected"] as Dictionary).has(rid)) or (not active and phone.censored.has("%s|%s" % [id, rid]))
+		var is_found: bool = active and (st["found"] as Dictionary).has(rid)
+		var fill: Color = Color("#F1F3F6")
+		var edge: Color = UIKit.GRAY
+		var status: String = "Belum ketemu"
+		if is_prot:
+			fill = Color("#E6F8EE")
+			edge = UIKit.GREEN
+			status = "Terlindungi"
+		elif is_found:
+			fill = Color("#FFF3C4")
+			edge = UIKit.YELLOW_DARK
+			status = "Ditemukan"
+		var chip := PanelContainer.new()
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.add_theme_stylebox_override("panel", UIKit.box(fill, 14, edge, 3))
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 0)
+		chip.add_child(cv)
+		var shown: String = String(r.get("label", "")) if (is_found or is_prot or phase != "inspect" or not active) else "???"
+		cv.add_child(UIKit.label(shown, 20, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER, true))
+		cv.add_child(UIKit.label(status, 18, Color("#55657A"), HORIZONTAL_ALIGNMENT_CENTER))
+		row.add_child(chip)
+	return row
+
+
+func _build_inspect_controls(p: Dictionary, st: Dictionary, v: VBoxContainer) -> void:
+	if PrivacyLogic.all_found(p, st):
+		if bool(phone.pending_activity["cfg"].get("inspect_only", false)):
+			var fin := UIKit.button("Lanjut", "yellow", 32, Vector2(0, 80))
+			fin.pressed.connect(func(): phone.finish_activity(PrivacyLogic.result(p, st)))
+			v.add_child(fin)
+			return
+		var go := UIKit.button("Lanjut: samarkan di editor", "yellow", 30, Vector2(0, 80))
+		go.pressed.connect(func():
+			st["phase"] = "edit"
+			st["feedback"] = {}
+			_show_detail(_cur_id, false)
+		)
+		v.add_child(go)
+
+
+func _build_edit_controls(p: Dictionary, st: Dictionary, v: VBoxContainer) -> void:
+	var cfg: Dictionary = phone.pending_activity["cfg"]
+	v.add_child(UIKit.label("Alat penyamar (seret ke foto):", 26, UIKit.PURPLE_DARK))
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 8)
+	v.add_child(tools)
+	_tool_btns = {}
+	for t in cfg.get("tools", []):
+		var tid: String = String(t["id"])
+		var chip := ToolChip.new()
+		chip.tool_id = tid
+		chip.text = String(t["name"])
+		chip.custom_minimum_size = Vector2(0, 74)
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.add_theme_font_size_override("font_size", 24)
+		chip.focus_mode = Control.FOCUS_NONE
+		chip.mouse_default_cursor_shape = Control.CURSOR_DRAG
+		UIKit.style_button(chip, "yellow" if String(st.get("tool", "")) == tid else "soft")
+		chip.pressed.connect(func(): _select_tool(tid))
+		tools.add_child(chip)
+		_tool_btns[tid] = chip
+	var btns := HBoxContainer.new()
+	btns.add_theme_constant_override("separation", 10)
+	v.add_child(btns)
+	var reset := UIKit.button("Reset", "white", 26, Vector2(0, 70))
+	reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reset.pressed.connect(func():
+		PrivacyLogic.reset(st)
+		for r in p["regions"]:
+			phone.censored.erase("%s|%s" % [String(p["id"]), String(r["id"])])
+		_show_detail(_cur_id, false)
+	)
+	btns.add_child(reset)
+	var save := UIKit.button("Simpan foto aman", "yellow", 26, Vector2(0, 70))
+	save.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	save.pressed.connect(func(): _save_region_edit(p, st))
+	btns.add_child(save)
+
+
+func _build_compare_controls(p: Dictionary, st: Dictionary, v: VBoxContainer) -> void:
+	var after: bool = bool(st.get("after", true))
+	var tg := HBoxContainer.new()
+	tg.add_theme_constant_override("separation", 10)
+	v.add_child(tg)
+	var b_before := UIKit.button("Sebelum", "yellow" if not after else "soft", 28, Vector2(0, 70))
+	b_before.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b_before.pressed.connect(func():
+		st["after"] = false
+		_show_detail(_cur_id, false)
+	)
+	tg.add_child(b_before)
+	var b_after := UIKit.button("Sesudah", "yellow" if after else "soft", 28, Vector2(0, 70))
+	b_after.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b_after.pressed.connect(func():
+		st["after"] = true
+		_show_detail(_cur_id, false)
+	)
+	tg.add_child(b_after)
+	for r in p["regions"]:
+		if not bool(r.get("sensitive", false)):
+			continue
+		var rid: String = String(r["id"])
+		var tool: String = String((st["protected"] as Dictionary).get(rid, ""))
+		var line := "%s: %s" % [String(r.get("label", "")), ("disamarkan dengan %s" % String(TOOL_NAMES.get(tool, tool))) if tool != "" else "masih terlihat"]
+		v.add_child(UIKit.label(line, 24, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var go := UIKit.button("Lanjut", "yellow", 32, Vector2(0, 80))
+	go.pressed.connect(func(): phone.finish_activity(PrivacyLogic.result(p, st)))
+	v.add_child(go)
+
+
+func _on_region_tapped(p: Dictionary, rid: String) -> void:
+	if not _privacy_here(String(p["id"])):
+		return
+	var st: Dictionary = _pstate()
+	match String(st["phase"]):
+		"inspect":
+			var cfg: Dictionary = phone.pending_activity["cfg"]
+			var fresh: bool = PrivacyLogic.inspect_tap(p, st, rid, String(cfg.get("done_text", "Semua informasi pribadi sudah ketemu!")))
+			if fresh:
+				# Setiap petunjuk yang ditemukan masuk ke penghitung bukti (bila level memakainya).
+				phone.add_evidence("shot_" + rid, String(PrivacyLogic.region(p, rid).get("label", "Petunjuk")))
+			else:
+				AudioManager.play_sfx("correct" if bool((st["feedback"] as Dictionary).get("good", true)) else "wrong")
+			call_deferred("_show_detail", _cur_id, false)
+		"edit":
+			_apply_region(p, rid, String(st.get("tool", "")))
+
+
+func _on_region_dropped(p: Dictionary, rid: String, tool: String) -> void:
+	if not _privacy_here(String(p["id"])) or String(_pstate()["phase"]) != "edit":
+		return
+	_select_tool(tool)
+	_apply_region(p, rid, tool)
+
+
+func _apply_region(p: Dictionary, rid: String, tool: String) -> void:
+	var st: Dictionary = _pstate()
+	var ok: bool = PrivacyLogic.apply_tool(p, st, rid, tool)
+	AudioManager.play_sfx("correct" if bool((st["feedback"] as Dictionary).get("good", true)) else "wrong")
+	if ok:
+		var key: String = "%s|%s" % [String(p["id"]), rid]
+		phone.censored[key] = tool
+		phone.photo_censored.emit(key)
+	else:
+		phone.censored.erase("%s|%s" % [String(p["id"]), rid])
+	call_deferred("_show_detail", _cur_id, false)
+
+
+func _save_region_edit(p: Dictionary, st: Dictionary) -> void:
+	if not PrivacyLogic.all_protected(p, st):
+		st["mistakes"] = int(st["mistakes"]) + 1
+		st["feedback"] = {"text": "Masih ada informasi pribadi yang terlihat. Cek indikator di atas foto.", "good": false}
+		AudioManager.play_sfx("wrong")
+	else:
+		st["phase"] = "compare"
+		st["after"] = true
+		st["feedback"] = {"text": "Foto sudah aman untuk dibagikan. Selalu minta izin sebelum mengunggah foto orang lain!", "good": true}
+		AudioManager.play_sfx("correct")
+	_show_detail(_cur_id, false)

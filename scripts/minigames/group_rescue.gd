@@ -26,7 +26,7 @@ func build() -> void:
 	chat.position = Vector2(0, 0)
 	chat.size = Vector2(1100, 680)
 	content.add_child(chat)
-	var head := UIKit.label("KELAS 5 CERIA (12)", 30, UIKit.PURPLE_DARK)
+	var head := UIKit.label("KELAS 7 CERIA (12)", 30, UIKit.PURPLE_DARK)
 	head.position = Vector2(26, 10)
 	head.size = Vector2(700, 44)
 	chat.add_child(head)

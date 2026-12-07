@@ -7,7 +7,7 @@ const LINES := [
 	["Game edukasi literasi digital untuk kelas 4-6 SD", 34, false],
 	["", 20, false],
 	["Konsep dan cerita", 36, true],
-	["Raka dan teman-teman KELAS 5 CERIA belajar bijak di dunia digital", 30, false],
+	["Raka dan teman-teman KELAS 7 CERIA belajar bijak di dunia digital", 30, false],
 	["", 20, false],
 	["Materi yang dipelajari", 36, true],
 	["Berita palsu, cyberbullying, privasi, emosi saat chatting,", 30, false],

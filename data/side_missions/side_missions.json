@@ -27,20 +27,6 @@
     "reward_score_divisor": 10,
     "note": "Mengenali permintaan data pribadi, rahasia, hadiah palsu, dan tautan mencurigakan."
   },
-  "sq_bima_keluar": {
-    "title": "Ajak Bima Kembali",
-    "offer": "Bima keluar dari grup karena masih sedih. Mau mengajaknya kembali tanpa memaksa?",
-    "scene": "res://scenes/minigames/group_rescue.tscn",
-    "data": "res://data/minigames/group_rescue.json",
-    "level": 2,
-    "mode": "reference_only",
-    "trigger": "Setelah Bima keluar dari grup pada alur Level 2.",
-    "completion": "Selesai setelah pesan ajakan diketik dan dinilai; skor terbaik disimpan di side_done.",
-    "mechanic_reference": "Scene ini adalah referensi mekanik Level 2 untuk menyimpan bukti dan melaporkan perundungan. Misi sampingan memakai alur ketikan agar tujuan mengajak Bima kembali tetap tepat.",
-    "reward_base": 10,
-    "reward_score_divisor": 10,
-    "note": "Mengajak Bima kembali ke grup dengan memberi pilihan dan tanpa memaksa."
-  },
   "sq_foto_lokasi": {
     "title": "Foto Lain Masih Menampilkan Lokasi",
     "offer": "Kamu menemukan foto lain yang masih memperlihatkan lokasi dan nama. Mau menyamarkannya sebelum dibagikan?",
@@ -59,13 +45,13 @@
   },
   "sq_hampir_terkirim": {
     "title": "Jeda Sebelum Mengirim",
-    "offer": "Draf pesan marah hampir terkirim. Mau berlatih berhenti sejenak dan membaca ulang?",
+    "offer": "Raka punya tiga draf pesan yang belum terkirim. Mau berlatih memilih mana yang perlu ditahan?",
     "scene": "res://scenes/minigames/hold_send.tscn",
     "data": "",
     "level": 4,
     "mode": "inline",
-    "trigger": "Setelah draf pesan marah hampir terkirim pada alur Level 4.",
-    "completion": "Selesai setelah pemain menahan tombol dan memilih tindakan setelah membaca ulang pesan.",
+    "trigger": "Setelah Raka mengirim balasan klarifikasi pada alur Level 4.",
+    "completion": "Selesai setelah pemain memilih draf yang harus ditahan dan memilih tindakan (kirim/simpan draf/edit) untuk tiap draf.",
     "reward_base": 10,
     "reward_score_divisor": 10,
     "note": "Menahan diri dan membaca ulang pesan sebelum mengirim."

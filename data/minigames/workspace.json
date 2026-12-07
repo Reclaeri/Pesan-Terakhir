@@ -1,25 +1,24 @@
 {
- "title": "Collaborative Workspace",
- "project": "Proyek Kelompok: Festival Sekolah",
- "instruction": "Bima belum ada di dokumen kelompok. Undang Bima, beri akses edit, lalu bagi semua tugas supaya setiap anggota kebagian peran.",
- "start_msg": "Langkah: 1) Undang Bima, 2) Atur akses di Kelola Akses, 3) Pilih pemegang tiap tugas, 4) Kirim info tugas.",
- "max_load": 2,
+ "title": "Dokumen Kelompok",
+ "project": "Festival Sekolah",
+ "instruction": "Buka Dokumen. Undang Bima, atur aksesnya, lalu bagi 5 tugas.",
+ "start_msg": "Seret kontak Bima ke kotak Anggota Kelompok.",
+ "max_load": 1,
  "members": [
-  {"id": "raka", "role": "Admin", "skill": "Rajin menulis dan merapikan"},
-  {"id": "naya", "role": "Anggota", "skill": "Pandai menggambar"},
-  {"id": "dito", "role": "Anggota", "skill": "Berani bicara di depan kelas"},
-  {"id": "caca", "role": "Anggota", "skill": "Cepat mencari informasi"}
+  {"id": "raka", "role": "Admin", "skill": "Pandai menulis dan merapikan", "ok_line": "Siap, aku tulis laporannya.", "bad_line": "Hmm, ini kurang pas buatku."},
+  {"id": "naya", "role": "Editor", "skill": "Pandai menggambar", "ok_line": "Yay, aku suka menggambar!", "bad_line": "Aku nggak jago ini..."},
+  {"id": "dito", "role": "Editor", "skill": "Berani berbicara", "ok_line": "Presentasi? Serahkan padaku!", "bad_line": "Aduh, aku kurang cocok di sini."},
+  {"id": "caca", "role": "Editor", "skill": "Cepat mencari informasi", "ok_line": "Oke, aku carikan bahannya!", "bad_line": "Hmm, bukan keahlianku nih."}
  ],
  "invite": [
-  {"id": "bima", "name": "Bima", "ok": true, "role": "Anggota", "skill": "Teliti dan rapi, jago mengecek"},
-  {"id": "asing", "name": "Akun tidak dikenal", "ok": false, "why": "Jangan mengundang akun yang tidak kamu kenal ke dokumen kelompok. Dokumen bisa dibaca atau diubah orang asing."}
+  {"id": "bima", "name": "Bima", "ok": true, "role": "Editor", "skill": "Teliti dan rapi", "ok_line": "Aku teliti, aku cek semuanya!", "bad_line": "Aku kurang yakin soal ini..."},
+  {"id": "asing", "name": "Akun tidak dikenal (user_8841)", "ok": false, "why": "Akun tidak dikenal tidak boleh masuk dokumen kelompok. Orang asing bisa melihat atau mengubah pekerjaan kita."}
  ],
  "tasks": [
-  {"id": "t1", "title": "Mencari bahan tentang festival", "fit": ["caca"]},
-  {"id": "t2", "title": "Menggambar poster", "fit": ["naya"]},
-  {"id": "t3", "title": "Presentasi di depan kelas", "fit": ["dito"]},
-  {"id": "t4", "title": "Menulis laporan", "fit": ["raka"]},
-  {"id": "t5", "title": "Mengecek ejaan dan data", "fit": ["bima"]},
-  {"id": "t6", "title": "Merapikan dokumen akhir", "fit": ["raka", "bima"]}
+  {"id": "t1", "title": "Mencari bahan festival", "fit": ["caca"], "progress": 2, "why": "Caca cepat mencari informasi. Tugas mencari bahan lebih cocok untuknya."},
+  {"id": "t2", "title": "Menggambar poster", "fit": ["naya"], "progress": 1, "why": "Naya pandai menggambar. Poster lebih cocok dikerjakan olehnya."},
+  {"id": "t3", "title": "Melakukan presentasi", "fit": ["dito"], "progress": 0, "why": "Dito cukup percaya diri saat presentasi. Mungkin tugas ini lebih cocok untuknya."},
+  {"id": "t4", "title": "Menulis laporan", "fit": ["raka"], "progress": 2, "why": "Raka pandai menulis dan merapikan. Laporan lebih cocok untuknya."},
+  {"id": "t5", "title": "Memeriksa ejaan dan data", "fit": ["bima"], "progress": 1, "why": "Bima teliti dan rapi. Memeriksa ejaan dan data lebih cocok untuknya."}
  ]
 }

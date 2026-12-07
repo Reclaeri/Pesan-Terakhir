@@ -1,6 +1,41 @@
 class_name ResultScreen
 extends Control
-## Hasil level: skor, bintang, badge, ringkasan belajar, tombol.
+## Hasil level: pita judul, bintang, skor, evaluasi, badge, tombol. Aset: res://assets/ui/result/.
+
+const TEX := "res://assets/ui/result/"
+## Badge permainan -> gambar perisai.
+const BADGE_ICON := {
+	"detektif_fakta": "badge_tanggung", "sahabat_digital": "badge_empati", "penjaga_privasi": "badge_keamanan",
+	"komunikator_hebat": "badge_komunikasi", "teman_peduli": "badge_empati", "warga_digital_bijak": "badge_tanggung",
+}
+const NAVY := Color("#1B2F6B")
+const BLUE_EDGE := Color("#2F6FE0")
+## Layout panel (koordinat relatif panel). Kolom kiri & kanan selesai di SECTION_BOTTOM.
+const PANEL_W := 1500.0
+const PANEL_H := 970.0
+const SECTION_TOP := 470.0
+const SECTION_BOTTOM := 840.0
+const BTN_TOP := 864.0
+const BTN_H := 80.0
+
+
+func _tex(name: String, size: Vector2, pos: Vector2 = Vector2.ZERO) -> TextureRect:
+	var t := UIKit.tex_rect(UIKit.load_tex(TEX + name + ".png"), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.position = pos
+	t.size = size
+	return t
+
+
+func _pill(parent: Control, pos: Vector2, size: Vector2, fill: Color, edge: Color, radius: int = 30) -> Panel:
+	var p := Panel.new()
+	p.add_theme_stylebox_override("panel", UIKit.box(fill, radius, edge, 4))
+	p.position = pos
+	p.size = size
+	parent.add_child(p)
+	return p
 
 
 func _ready() -> void:
@@ -9,144 +44,335 @@ func _ready() -> void:
 	if r.is_empty():
 		r = {"level": 1, "score": 0, "stars": 1, "badges": [], "lines": [], "message": ""}
 	var n: int = int(r["level"])
+	var sc: int = int(r["score"])
+	var st: int = int(r["stars"])
 	UIKit.full_rect(self)
 	add_child(UIKit.background("res://assets/backgrounds/bg_sekolah.png"))
 	var dim := ColorRect.new()
-	dim.color = Color(0.1, 0.2, 0.4, 0.45)
+	dim.color = Color(0.75, 0.88, 1.0, 0.35)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.full_rect(dim)
 	add_child(dim)
+	_sparkles()
+	# ---- panel utama (kolom isi: x 50..1450, margin kiri = kanan = 50)
 	var p := Panel.new()
-	p.add_theme_stylebox_override("panel", UIKit.skin_box("card", Color.WHITE, true))
-	p.position = Vector2(260, 50)
-	p.size = Vector2(1400, 980)
+	p.add_theme_stylebox_override("panel", UIKit.box(Color("#F6F9FF"), 64, Color("#4A8BEA"), 12, true))
+	p.position = Vector2(210, 70)
+	p.size = Vector2(PANEL_W, PANEL_H)
 	add_child(p)
-	var head := UIKit.label("Level %d selesai!" % n, 60, UIKit.BLUE_DARK, HORIZONTAL_ALIGNMENT_CENTER)
-	head.position = Vector2(0, 24)
-	head.size = Vector2(1400, 76)
-	p.add_child(head)
-	var tl := UIKit.label(String(LevelManager.info(n).get("title", "")), 38, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER, true)
-	tl.position = Vector2(60, 104)
-	tl.size = Vector2(1280, 52)
+	# ---- pita judul
+	var tail := Panel.new()
+	tail.add_theme_stylebox_override("panel", UIKit.box(Color("#1F55B8"), 34, Color("#143C8C"), 4))
+	tail.position = Vector2(110, -8)
+	tail.size = Vector2(1280, 110)
+	p.add_child(tail)
+	var rib := Panel.new()
+	rib.add_theme_stylebox_override("panel", UIKit.box(BLUE_EDGE, 40, Color("#143C8C"), 5, true))
+	rib.position = Vector2(200, -42)
+	rib.size = Vector2(1100, 130)
+	p.add_child(rib)
+	var head := UIKit.label("Level %d selesai!" % n, 78, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	head.add_theme_color_override("font_outline_color", Color("#143C8C"))
+	head.add_theme_constant_override("outline_size", 14)
+	head.position = Vector2(0, 0)
+	head.size = Vector2(1100, 130)
+	head.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rib.add_child(head)
+	# Bintang pita: cermin kiri/kanan, pivot di tengah, seluruhnya di dalam layar (y abs >= 14).
+	var star_sz := Vector2(120, 120)
+	var sl := _tex("star_full", star_sz, Vector2(-50, -14))
+	sl.pivot_offset = star_sz / 2.0
+	sl.rotation = deg_to_rad(-12)
+	rib.add_child(sl)
+	var sr := _tex("star_full", star_sz, Vector2(1100 + 50 - star_sz.x, -14))
+	sr.pivot_offset = star_sz / 2.0
+	sr.rotation = deg_to_rad(12)
+	rib.add_child(sr)
+	var tl := UIKit.label(String(LevelManager.info(n).get("title", "")), 46, NAVY, HORIZONTAL_ALIGNMENT_CENTER, true)
+	tl.position = Vector2(100, 100)
+	tl.size = Vector2(1300, 60)
 	p.add_child(tl)
-	var msg_color := UIKit.GREEN if int(r.get("score", 0)) >= 60 else UIKit.YELLOW_DARK
-	var msg := UIKit.label(String(r.get("message", "")), 32, msg_color, HORIZONTAL_ALIGNMENT_CENTER, true)
-	msg.position = Vector2(60, 160)
-	msg.size = Vector2(1280, 90)
-	p.add_child(msg)
-	var stars := UIKit.stars_row(0, 3, 110)
-	stars.position = Vector2(465, 250)
-	p.add_child(stars)
-	var score_label := UIKit.label("Skor: 0", 56, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER)
-	score_label.position = Vector2(0, 380)
-	score_label.size = Vector2(1400, 72)
-	p.add_child(score_label)
-	var sc: int = int(r["score"])
-	var st: int = int(r["stars"])
+	# ---- pesan hasil (teks simetris: margin kiri = kanan = 86, ikon di margin kiri)
+	var good_msg: bool = sc >= 60
+	var mp := _pill(p, Vector2(150, 168), Vector2(1200, 76), Color("#E3F0FF") if good_msg else Color("#FFF1D6"), Color("#9CC4F5") if good_msg else UIKit.YELLOW_DARK, 38)
+	mp.add_child(_tex("check", Vector2(58, 58), Vector2(18, 9)))
+	var msg_text: String = String(r.get("message", ""))
+	var msg_font: int = 32 if msg_text.length() <= 52 else (28 if msg_text.length() <= 64 else 24)
+	var msg := UIKit.label(msg_text, msg_font, NAVY, HORIZONTAL_ALIGNMENT_CENTER, true)
+	msg.position = Vector2(86, 0)
+	msg.size = Vector2(1200 - 86 * 2, 76)
+	msg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	mp.add_child(msg)
+	# ---- bintang + skor (3 bintang di tengah pil: margin kiri = kanan)
+	var sp := _pill(p, Vector2(540, 256), Vector2(420, 116), Color("#FFEFC0"), Color("#F2B84B"), 36)
+	var star_w: float = 96.0
+	var star_gap: float = 28.0
+	var star_x0: float = (420.0 - (3.0 * star_w + 2.0 * star_gap)) / 2.0
+	var star_y: float = (116.0 - star_w) / 2.0
+	var stars: Array = []
+	for i in 3:
+		var sx: float = star_x0 + float(i) * (star_w + star_gap)
+		sp.add_child(_tex("star_empty", Vector2(star_w, star_w), Vector2(sx, star_y)))
+		var fill := _tex("star_full", Vector2(star_w, star_w), Vector2(sx, star_y))
+		fill.visible = false
+		sp.add_child(fill)
+		stars.append(fill)
+	var scp := _pill(p, Vector2(540, 380), Vector2(420, 76), Color("#FFF8E6"), Color("#9CC4F5"), 30)
+	var score_label := UIKit.label("Skor: 0", 58, NAVY, HORIZONTAL_ALIGNMENT_CENTER)
+	score_label.size = Vector2(420, 76)
+	score_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	scp.add_child(score_label)
 	var tw := create_tween()
 	tw.tween_method(func(v: float): score_label.text = "Skor: %d" % int(v), 0.0, float(sc), 1.0)
 	for i in st:
 		var idx: int = i
 		tw.tween_callback(func():
-			var s: UIKit.StarIcon = stars.get_child(idx)
-			s.filled = true
-			s.queue_redraw()
-			UIKit.pop_in(s, 0.25)
+			var s: TextureRect = stars[idx]
+			s.visible = true
+			s.pivot_offset = s.size / 2.0
+			UIKit.pop_in(s, 0.3)
 			AudioManager.play_sfx("reward")
 		)
 		tw.tween_interval(0.35)
-	var lines: Array = r.get("lines", [])
-	var ring := UIKit.label("Evaluasi & pelajaran:", 32, UIKit.BLUE_DARK)
-	ring.position = Vector2(80, 470)
-	ring.size = Vector2(600, 44)
-	p.add_child(ring)
-	var review_scroll := ScrollContainer.new()
-	review_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	review_scroll.position = Vector2(80, 520)
-	review_scroll.size = Vector2(760, 300)
-	p.add_child(review_scroll)
+	# ---- evaluasi & pelajaran (kolom kiri: x 50..910, y 470..840)
+	var box := _pill(p, Vector2(50, SECTION_TOP + 48), Vector2(860, SECTION_BOTTOM - SECTION_TOP - 48), Color.WHITE, Color("#BFD6F7"), 30)
+	var review := ScrollContainer.new()
+	review.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	review.position = Vector2(26, 28)
+	review.size = Vector2(808, box.size.y - 28 - 14)
+	box.add_child(review)
 	var lv := VBoxContainer.new()
-	lv.custom_minimum_size = Vector2(720, 0)
-	lv.add_theme_constant_override("separation", 10)
-	review_scroll.add_child(lv)
+	lv.custom_minimum_size = Vector2(764, 0)
+	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lv.add_theme_constant_override("separation", 8)
+	review.add_child(lv)
 	var decisions: Array = r.get("decisions", [])
+	var changes: Array = r.get("relationships", [])
 	if not decisions.is_empty():
-		lv.add_child(UIKit.label("Keputusanmu:", 27, UIKit.BLUE_DARK))
+		lv.add_child(UIKit.label("Keputusanmu:", 30, NAVY))
 		for decision in decisions:
 			var good: bool = bool(decision.get("good", false))
-			lv.add_child(UIKit.label(("✓ " if good else "↻ ") + String(decision.get("text", "")), 25, UIKit.GREEN if good else UIKit.YELLOW_DARK, HORIZONTAL_ALIGNMENT_LEFT, true))
-	var changes: Array = r.get("relationships", [])
+			lv.add_child(_check_row(String(decision.get("text", "")), good))
+		if not changes.is_empty():
+			lv.add_child(HSeparator.new())
 	if not changes.is_empty():
-		lv.add_child(UIKit.label("Dampak hubungan:", 27, UIKit.BLUE_DARK))
+		lv.add_child(UIKit.label("Dampak hubungan:", 30, NAVY))
 		for change in changes:
-			var delta: int = int(change.get("delta", 0))
-			lv.add_child(UIKit.label("%s %s%d • %s" % [String(change.get("name", "")), "+" if delta > 0 else "", delta, String(change.get("status", ""))], 24, UIKit.GREEN if delta > 0 else UIKit.RED, HORIZONTAL_ALIGNMENT_LEFT, true))
-	for ln in lines:
+			lv.add_child(_relation_row(change))
+	for ln in r.get("lines", []):
 		lv.add_child(UIKit.label("• " + String(ln), 26, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
+	# Chip digambar setelah kotak supaya tidak terpotong tepi kotak.
+	var chip := _pill(p, Vector2(50, SECTION_TOP), Vector2(430, 56), BLUE_EDGE, Color("#143C8C"), 28)
+	chip.add_child(_tex("trophy", Vector2(44, 44), Vector2(14, 6)))
+	var cl := UIKit.label("Evaluasi & Pelajaran:", 30, Color.WHITE)
+	cl.position = Vector2(68, 0)
+	cl.size = Vector2(350, 56)
+	cl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	chip.add_child(cl)
+	_fit_review(review, lv)
+	# ---- badge (kolom kanan: x 950..1450, y 470..760)
 	var badges: Array = r.get("badges", [])
-	var bp := Panel.new()
-	bp.position = Vector2(880, 480)
-	bp.size = Vector2(440, 300)
-	var bcol: Color = UIKit.GRAY
-	if not badges.is_empty():
-		bcol = AchievementManager.BADGES[String(badges[0])]["color"]
-	bp.add_theme_stylebox_override("panel", UIKit.box(bcol.lightened(0.6) if not badges.is_empty() else Color("#E3E8ED"), 30, bcol, 5))
-	p.add_child(bp)
-	if badges.is_empty():
-		var nb := UIKit.label("Raih skor 60+ untuk mendapatkan badge level ini!", 28, Color("#6B7785"), HORIZONTAL_ALIGNMENT_CENTER, true)
-		nb.position = Vector2(20, 90)
-		nb.size = Vector2(400, 120)
-		bp.add_child(nb)
-	else:
-		var bi: Dictionary = AchievementManager.BADGES[String(badges[0])]
-		var l1 := UIKit.label("Badge baru!", 30, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER)
-		l1.position = Vector2(0, 30)
-		l1.size = Vector2(440, 40)
-		bp.add_child(l1)
-		var l2 := UIKit.label(String(bi["name"]), 42, bcol.darkened(0.3), HORIZONTAL_ALIGNMENT_CENTER, true)
-		l2.position = Vector2(20, 100)
-		l2.size = Vector2(400, 100)
-		bp.add_child(l2)
-		var l3 := UIKit.label(String(bi["desc"]), 24, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER, true)
-		l3.position = Vector2(20, 200)
-		l3.size = Vector2(400, 80)
-		bp.add_child(l3)
+	var earned: bool = not badges.is_empty()
+	var bp := _pill(p, Vector2(950, SECTION_TOP), Vector2(500, 290), Color("#FFF3D2"), Color("#F2D18A"), 34)
+	bp.clip_contents = true
+	var bid: String = String(badges[0]) if earned else String(LevelManager.info(n).get("badge", ""))
+	var icon_name: String = String(BADGE_ICON.get(bid, "badge_empati"))
+	var shield := _tex(icon_name, Vector2(160, 160), Vector2(170, 14))
+	if not earned:
+		shield.modulate = Color(0.78, 0.78, 0.8, 0.85)
+	bp.add_child(shield)
+	if earned:
+		var bi: Dictionary = AchievementManager.BADGES[bid]
+		var tv := VBoxContainer.new()
+		tv.position = Vector2(30, 178)
+		tv.size = Vector2(440, 100)
+		tv.add_theme_constant_override("separation", 4)
+		bp.add_child(tv)
+		tv.add_child(UIKit.label("Badge baru: " + String(bi["name"]), 26, NAVY, HORIZONTAL_ALIGNMENT_CENTER, true))
+		tv.add_child(UIKit.label(String(bi["desc"]), 22, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER, true))
+		# Kilau dicerminkan kiri/kanan di sekitar perisai (pusat x = 250).
+		for k in 2:
+			var gy: float = 30.0 + float(k) * 100.0
+			bp.add_child(_tex("star_glow", Vector2(40, 40), Vector2(70.0 + float(k) * 10.0, gy)))
+			bp.add_child(_tex("star_glow", Vector2(40, 40), Vector2(500.0 - 70.0 - float(k) * 10.0 - 40.0, gy)))
 		UIKit.pop_in(bp, 0.5)
-	var skills := Panel.new()
-	skills.add_theme_stylebox_override("panel", UIKit.box(Color("#F2F8FF"), 22, UIKit.BLUE_LIGHT, 3))
-	skills.position = Vector2(880, 795)
-	skills.size = Vector2(440, 48)
-	p.add_child(skills)
+		AudioManager.play_sfx("reward")
+	else:
+		var nb := UIKit.label("Raih skor 60+ untuk mendapatkan badge level ini!", 28, NAVY, HORIZONTAL_ALIGNMENT_CENTER, true)
+		nb.position = Vector2(30, 186)
+		nb.size = Vector2(440, 90)
+		bp.add_child(nb)
+	# ---- kemampuan utama: ikon + 2 baris teks, satu grup di tengah pil
+	var pp := _pill(p, Vector2(950, SECTION_BOTTOM - 68), Vector2(500, 68), Color("#EAF3FF"), Color("#9CC4F5"), 28)
 	var pillars := "Literasi" if n == 1 else ("Empati" if n == 2 or n == 5 else "Tanggung jawab")
-	var skill_text := "Kemampuan utama: " + pillars
 	if n == 6:
-		skill_text = "Kemampuan utama: Literasi • Empati • Tanggung jawab"
-	var skill_label := UIKit.label(skill_text, 22, UIKit.BLUE_DARK, HORIZONTAL_ALIGNMENT_CENTER, true)
-	skill_label.size = skills.size
-	skills.add_child(skill_label)
+		pillars = "Literasi • Empati • Tanggung jawab"
+	var grp := HBoxContainer.new()
+	grp.alignment = BoxContainer.ALIGNMENT_CENTER
+	grp.add_theme_constant_override("separation", 14)
+	grp.position = Vector2(0, 0)
+	grp.size = Vector2(500, 68)
+	grp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pp.add_child(grp)
+	var heart := _tex("heart", Vector2(40, 40))
+	heart.custom_minimum_size = Vector2(40, 40)
+	heart.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	grp.add_child(heart)
+	var sk := VBoxContainer.new()
+	sk.add_theme_constant_override("separation", 0)
+	sk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grp.add_child(sk)
+	sk.add_child(UIKit.label("Kemampuan utama", 20, Color("#55657A")))
+	sk.add_child(UIKit.label(pillars, 24, BLUE_EDGE))
+	# ---- tombol: 4 lebar sama, mengisi x 50..1450
 	var row := HBoxContainer.new()
-	row.position = Vector2(60, 850)
-	row.size = Vector2(1280, 96)
-	row.add_theme_constant_override("separation", 30)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.position = Vector2(50, BTN_TOP)
+	row.size = Vector2(1400, BTN_H)
+	row.add_theme_constant_override("separation", 24)
 	p.add_child(row)
-	var b1 := UIKit.button("ULANGI", "soft", 36, Vector2(270, 92))
-	b1.pressed.connect(func(): GameManager.start_level(n))
-	row.add_child(b1)
-	var b4 := UIKit.button("REFLEKSI", "primary", 36, Vector2(290, 92))
-	b4.pressed.connect(func(): _show_reflection(n, r))
-	row.add_child(b4)
-	var b3 := UIKit.button("MENU LEVEL", "primary", 36, Vector2(290, 92))
-	b3.pressed.connect(func(): SceneManager.go_select())
-	row.add_child(b3)
-	var b2 := UIKit.button("LANJUTKAN", "yellow", 36, Vector2(300, 92))
-	b2.pressed.connect(func():
-		if n >= 6:
-			SceneManager.go_ending()
-		else:
-			GameManager.start_level(n + 1)
-	)
-	row.add_child(b2)
+	var defs := [
+		["ULANGI", "soft", "home", func(): GameManager.start_level(n)],
+		["REFLEKSI", "primary", "refresh", func(): _show_reflection(n, r)],
+		["MENU LEVEL", "primary", "menu", func(): SceneManager.go_select()],
+		["LANJUTKAN", "yellow", "forward", func():
+			if n >= 6:
+				SceneManager.go_ending()
+			else:
+				GameManager.start_level(n + 1)],
+	]
+	for d in defs:
+		var b := _icon_button(String(d[0]), String(d[1]), String(d[2]))
+		b.pressed.connect(d[3])
+		row.add_child(b)
+	UIKit.pop_in(p, 0.35)
+
+
+## Tombol lebar seragam; ikon + teks satu grup, selalu di tengah.
+func _icon_button(text: String, kind: String, icon_kind: String) -> Button:
+	var b := UIKit.button("", kind, 36, Vector2(0, BTN_H))
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_stretch_ratio = 1.0
+	var col: Color = Color.WHITE
+	match kind:
+		"soft":
+			col = Color("#1F4FB0")
+		"yellow":
+			col = Color("#5A3A00")
+	var g := HBoxContainer.new()
+	g.alignment = BoxContainer.ALIGNMENT_CENTER
+	g.add_theme_constant_override("separation", 14)
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.full_rect(g)
+	b.add_child(g)
+	var ic := ResultIcon.new()
+	ic.kind = icon_kind
+	ic.tint = col
+	ic.custom_minimum_size = Vector2(40, 40)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	g.add_child(ic)
+	var l := UIKit.label(text, 34, col)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	g.add_child(l)
+	return b
+
+
+## Kalau isi evaluasi lebih tinggi dari kotak, kecilkan huruf bertahap (min 18) sebelum jatuh ke scroll.
+func _fit_review(review: ScrollContainer, lv: VBoxContainer) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var tries: int = 0
+	while lv.get_combined_minimum_size().y > review.size.y and tries < 5:
+		tries += 1
+		for c in lv.find_children("*", "Label", true, false):
+			var l := c as Label
+			l.add_theme_font_size_override("font_size", maxi(UIKit.MIN_FONT, l.get_theme_font_size("font_size") - 2))
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+
+func _check_row(text: String, good: bool) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	var ic := _tex("check", Vector2(40, 40))
+	ic.custom_minimum_size = Vector2(40, 40)
+	if not good:
+		ic.modulate = Color(1.0, 0.75, 0.3)
+	h.add_child(ic)
+	var l := UIKit.label(text, 26, UIKit.INK if good else Color("#8A5A00"), HORIZONTAL_ALIGNMENT_LEFT, true)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(l)
+	return h
+
+
+func _relation_row(change: Dictionary) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	var key: String = String(change.get("who", String(change.get("name", "")).to_lower()))
+	h.add_child(UIKit.avatar(key, 40))
+	var nm := UIKit.label(String(change.get("name", "")), 26, UIKit.INK)
+	nm.custom_minimum_size = Vector2(110, 0)
+	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(nm)
+	var delta: int = int(change.get("delta", 0))
+	var dl := UIKit.label("%s%d" % ["+" if delta > 0 else "", delta], 28, UIKit.GREEN if delta >= 0 else UIKit.RED)
+	dl.custom_minimum_size = Vector2(70, 0)
+	dl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(dl)
+	var stl := UIKit.label("• " + String(change.get("status", "")), 24, Color("#55657A"), HORIZONTAL_ALIGNMENT_LEFT, true)
+	stl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(stl)
+	return h
+
+
+## Bintang kecil berkelip di latar belakang. Posisi kiri dicerminkan ke kanan.
+func _sparkles() -> void:
+	var left_spots := [Vector2(90, 140), Vector2(60, 560), Vector2(130, 920)]
+	var spots: Array = []
+	for s in left_spots:
+		spots.append(s)
+		spots.append(Vector2(1920.0 - s.x - 54.0, s.y))
+	var i: int = 0
+	for s in spots:
+		var t := _tex("star_full", Vector2(54, 54), s)
+		t.modulate.a = 0.0
+		add_child(t)
+		var tw := t.create_tween().set_loops()
+		tw.tween_interval(0.4 * float(i))
+		tw.tween_property(t, "modulate:a", 0.9, 0.8)
+		tw.tween_property(t, "modulate:a", 0.15, 0.8)
+		i += 1
+
+
+## Ikon tombol digambar dengan kode: home memakai gambar, sisanya garis sederhana.
+class ResultIcon extends Control:
+	var kind: String = ""
+	var tint: Color = Color.WHITE
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c: Vector2 = size / 2.0
+		var r: float = size.x / 2.0
+		match kind:
+			"home":
+				var pts := PackedVector2Array([Vector2(c.x, 2), Vector2(size.x - 2, c.y), Vector2(size.x - 8, c.y), Vector2(size.x - 8, size.y - 4), Vector2(8, size.y - 4), Vector2(8, c.y), Vector2(2, c.y)])
+				draw_colored_polygon(pts, tint)
+			"refresh":
+				draw_arc(c, r - 6, deg_to_rad(-40), deg_to_rad(200), 24, tint, 6.0, true)
+				draw_arc(c, r - 6, deg_to_rad(140), deg_to_rad(380), 24, tint, 6.0, true)
+				draw_colored_polygon(PackedVector2Array([Vector2(size.x - 2, 2), Vector2(size.x - 2, 20), Vector2(size.x - 20, 14)]), tint)
+				draw_colored_polygon(PackedVector2Array([Vector2(2, size.y - 2), Vector2(2, size.y - 20), Vector2(20, size.y - 14)]), tint)
+			"menu":
+				for k in 3:
+					draw_rect(Rect2(4, 8 + k * 13, size.x - 8, 6), tint)
+			"forward":
+				draw_colored_polygon(PackedVector2Array([Vector2(2, 6), Vector2(c.x, c.y), Vector2(2, size.y - 6)]), tint)
+				draw_colored_polygon(PackedVector2Array([Vector2(c.x, 6), Vector2(size.x - 2, c.y), Vector2(c.x, size.y - 6)]), tint)
 
 
 ## Refleksi edukasi 5 bagian: masalah, tindakan pemain, dampak, pelajaran, pertanyaan.

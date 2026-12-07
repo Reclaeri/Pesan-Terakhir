@@ -1,0 +1,103 @@
+<!-- Tempel isi file ini ke: Project > Export > Web > HTML > Head Include -->
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #101820; /* samakan dengan default_clear_color di Project Settings */
+    overscroll-behavior: none;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+  #rotate-gate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: #DCEBFA;
+    color: #1F3A5F;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    text-align: center;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    touch-action: manipulation;
+  }
+  #rotate-gate.show { display: flex; }
+  #rotate-gate .rg-phone {
+    width: 54px;
+    height: 94px;
+    border: 6px solid #2F6FB5;
+    border-radius: 14px;
+    margin-bottom: 32px;
+    animation: rg-rotate 2.4s ease-in-out infinite;
+  }
+  @keyframes rg-rotate {
+    0%, 20% { transform: rotate(0deg); }
+    60%, 100% { transform: rotate(-90deg); }
+  }
+  #rotate-gate h1 { font-size: 26px; margin: 0 0 10px; }
+  #rotate-gate p { font-size: 17px; line-height: 1.5; margin: 0 0 8px; max-width: 420px; }
+  #rotate-gate button {
+    margin-top: 18px;
+    padding: 14px 28px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    background: #2F6FB5;
+    border: 0;
+    border-radius: 14px;
+  }
+</style>
+<script>
+(function () {
+  function isPhone() {
+    // layar sentuh sebagai input utama (HP/tablet). Laptop layar sentuh tidak ikut.
+    return window.matchMedia("(pointer: coarse)").matches;
+  }
+  function isPortrait() {
+    return window.innerHeight > window.innerWidth;
+  }
+  var gate = null;
+  function update() {
+    if (!gate) return;
+    gate.classList.toggle("show", isPhone() && isPortrait());
+  }
+  function build() {
+    gate = document.createElement("div");
+    gate.id = "rotate-gate";
+    gate.innerHTML =
+      '<div class="rg-phone"></div>' +
+      "<h1>Putar HP kamu dulu ya</h1>" +
+      "<p>Game ini dimainkan dalam posisi <b>landscape</b> (mendatar).</p>" +
+      "<p>Kalau layar tidak mau berputar, nyalakan <b>Putar otomatis</b> (Android) atau matikan <b>Kunci Rotasi Layar</b> (iPhone/iPad).</p>" +
+      '<button type="button" id="rg-btn">Coba putar otomatis</button>';
+    document.body.appendChild(gate);
+    document.getElementById("rg-btn").addEventListener("click", function () {
+      // Android Chrome: butuh fullscreen dulu baru bisa kunci orientasi. iOS tidak mendukung.
+      var el = document.documentElement;
+      var req = el.requestFullscreen ? el.requestFullscreen() : Promise.reject();
+      Promise.resolve(req)
+        .then(function () {
+          if (screen.orientation && screen.orientation.lock) {
+            return screen.orientation.lock("landscape");
+          }
+        })
+        .catch(function () {});
+    });
+    update();
+  }
+  window.addEventListener("resize", update);
+  window.addEventListener("orientationchange", update);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", update);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", build);
+  } else {
+    build();
+  }
+})();
+</script>

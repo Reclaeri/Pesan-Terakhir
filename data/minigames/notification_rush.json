@@ -1,13 +1,29 @@
 {
  "title": "Notification Rush",
- "instruction": "Notifikasi masuk bertubi-tubi! Pilih tindakan yang tepat untuk tiap notifikasi: Baca dulu, Nanti saja, atau Abaikan.",
- "start_msg": "Pikirkan dulu mana yang penting, mana yang bisa menunggu, dan mana yang berbahaya.",
- "items": [
-  {"id": "n1", "from": "bu_rani", "title": "Bu Rani", "body": "Besok bawa buku IPS dan alat tulis ya, anak-anak.", "answer": "now", "why": "Pesan dari guru tentang sekolah penting dan harus dibaca lebih dulu.", "wrong": "Pesan dari guru adalah informasi sekolah yang penting. Baca dulu."},
-  {"id": "n2", "from": "naya", "title": "Naya", "body": "Raka, kamu sudah masuk grup kelas. Cek ya!", "answer": "now", "why": "Teman yang menunggu kabarmu perlu dibalas segera.", "wrong": "Naya menunggu jawabanmu soal grup kelas. Ini perlu dibaca dulu."},
-  {"id": "n3", "from": "dito", "title": "Dito", "body": "Lihat meme lucu ini wkwk!", "answer": "later", "why": "Meme boleh dibaca nanti, setelah urusan penting selesai.", "wrong": "Meme tidak mendesak. Urusan penting dulu, meme bisa nanti."},
-  {"id": "n4", "from": "asing", "title": "Akun tidak dikenal", "body": "SELAMAT! Kamu menang hadiah gratis. Klik tautan ini sekarang!", "answer": "ignore", "why": "Hadiah gratis dari orang asing biasanya penipuan. Jangan dibuka.", "wrong": "Pesan hadiah gratis dari orang asing berbahaya. Jangan dibuka atau dibalas."},
-  {"id": "n5", "from": "asing", "title": "Promo Game Online", "body": "Top up diamond diskon 90 persen! Masukkan kata sandimu.", "answer": "ignore", "why": "Jangan pernah memasukkan kata sandi lewat tautan dari pesan.", "wrong": "Permintaan kata sandi lewat pesan adalah tanda bahaya. Abaikan."},
-  {"id": "n6", "from": "caca", "title": "Caca", "body": "Aku punya stiker baru, nanti kukirim ya!", "answer": "later", "why": "Stiker bukan hal mendesak, bisa dibalas nanti.", "wrong": "Stiker bukan urusan darurat dan bukan bahaya. Cukup dibalas nanti."}
+ "instruction": "Notifikasi masuk bertubi-tubi! Seret tiap notifikasi ke kategori yang tepat.",
+ "categories": [
+  {"id": "penting", "name": "Penting", "desc": "Perlu dibaca sekarang: dari guru, tugas, atau teman yang menunggu.", "color": "#2FB67C"},
+  {"id": "nanti", "name": "Bisa nanti", "desc": "Tidak mendesak, aman dibaca setelah urusan penting.", "color": "#4A90D9"},
+  {"id": "curiga", "name": "Mencurigakan", "desc": "Dari orang asing atau meminta data pribadi. Jangan dibuka.", "color": "#E5534B"}
+ ],
+ "cards": [
+  {"id": "n1", "cat": "penting", "text": "Bu Rani: Besok bawa buku IPS dan alat tulis ya, anak-anak.", "short": "Pesan dari Bu Rani",
+   "why": "Pesan dari guru tentang sekolah penting dan harus dibaca lebih dulu.",
+   "wrong": "Pesan dari guru adalah informasi sekolah. Itu penting dan harus dibaca lebih dulu."},
+  {"id": "n2", "cat": "penting", "text": "Undangan tugas kelas: Raka diundang ke dokumen kelompok IPS.", "short": "Undangan tugas kelas",
+   "why": "Undangan tugas berkaitan dengan kewajiban sekolah, jadi perlu dilihat segera.",
+   "wrong": "Undangan tugas kelas berkaitan dengan pekerjaan sekolah. Jangan ditunda atau diabaikan."},
+  {"id": "n3", "cat": "nanti", "text": "Dito: Lihat meme lucu ini wkwk!", "short": "Meme dari Dito",
+   "why": "Meme dari teman boleh dibaca nanti, setelah urusan penting selesai.",
+   "wrong": "Meme dari teman tidak berbahaya dan tidak mendesak. Cukup dibaca nanti."},
+  {"id": "n4", "cat": "curiga", "text": "Akun tidak dikenal: SELAMAT! Kamu menang hadiah gratis. Klik tautan ini sekarang!", "short": "Hadiah gratis orang asing",
+   "why": "Hadiah gratis dari orang asing biasanya penipuan. Jangan dibuka.",
+   "wrong": "Hadiah gratis dari orang asing itu berbahaya, bukan kabar baik. Tandai sebagai mencurigakan."},
+  {"id": "n5", "cat": "curiga", "text": "Promo Game Online: Top up diamond diskon 90 persen! Masukkan kata sandimu.", "short": "Permintaan kata sandi",
+   "why": "Jangan pernah memasukkan kata sandi lewat tautan dari pesan.",
+   "wrong": "Permintaan kata sandi lewat pesan adalah tanda bahaya. Tandai sebagai mencurigakan."},
+  {"id": "n6", "cat": "nanti", "text": "Caca: Aku punya stiker baru, nanti kukirim ya!", "short": "Stiker dari Caca",
+   "why": "Stiker bukan hal mendesak, bisa dibalas nanti.",
+   "wrong": "Stiker dari teman bukan urusan darurat dan bukan bahaya. Cukup dibaca nanti."}
  ]
 }

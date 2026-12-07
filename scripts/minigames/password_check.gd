@@ -24,6 +24,7 @@ var _finished := false
 func build() -> void:
 	set_header("Kata Sandi Rahasia", "Buat kata sandi baru untuk akun Raka. Jangan pakai nama, tanggal lahir, atau angka urut!")
 	_edit = LineEdit.new()
+	UIKit.style_input(_edit)
 	_edit.placeholder_text = "Ketik kata sandi barumu"
 	_edit.secret = false
 	_edit.add_theme_font_size_override("font_size", 40)

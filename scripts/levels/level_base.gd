@@ -72,6 +72,13 @@ func _build_scene() -> void:
 	task_panel = tracker
 	_build_relationship_panel()
 	RelationshipManager.changed.connect(_on_relationship_changed)
+	# Tombol Jeda: sengaja dipasang SEBELUM dialog & overlay (dan tanpa z_index) supaya
+	# otomatis tertimpa jendela apa pun yang terbuka (intro level, minigame, pilihan, dsb.).
+	var pb: Button = UIKit.icon_text_button("Jeda", "ic_pause", "yellow", 32, Vector2(170, 80))
+	pb.position = Vector2(1060, 24)
+	pb.size = Vector2(160, 80)
+	pb.pressed.connect(open_pause)
+	add_child(pb)
 	dlg = DialogueBox.new()
 	dlg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dlg)
@@ -80,12 +87,6 @@ func _build_scene() -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.full_rect(overlay)
 	add_child(overlay)
-	var pb: Button = UIKit.icon_text_button("Jeda", "ic_pause", "yellow", 32, Vector2(170, 80))
-	pb.position = Vector2(1060, 24)
-	pb.size = Vector2(160, 80)
-	pb.z_index = 60
-	pb.pressed.connect(open_pause)
-	add_child(pb)
 
 
 func _build_relationship_panel() -> void:
@@ -227,9 +228,9 @@ func side_config(id: String) -> Dictionary:
 
 
 ## Minta pemain MENGETIK pesan sendiri di Chat dan menilainya. meta: log, flag, rel, reaction (jika bagus), reaction_bad.
-func type_loop(thread: String, prompt: String, rule: Dictionary, meta: Dictionary = {}) -> Dictionary:
+func type_loop(thread: String, prompt: String, rule: Dictionary, meta: Dictionary = {}, extra: Dictionary = {}) -> Dictionary:
 	set_task(prompt, "chat")
-	var r: Dictionary = await phone.request_typed(thread, prompt, rule)
+	var r: Dictionary = await phone.request_typed(thread, prompt, rule, extra)
 	var good: bool = int(r.get("score", 0)) >= 60
 	log_choice(String(meta.get("log", "Mengetik pesan sendiri")), good)
 	if good:

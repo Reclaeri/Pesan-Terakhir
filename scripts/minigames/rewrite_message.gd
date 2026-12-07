@@ -34,6 +34,7 @@ func build() -> void:
 	l2.size = Vector2(600, 44)
 	content.add_child(l2)
 	_edit = LineEdit.new()
+	UIKit.style_input(_edit)
 	_edit.text = String(cfg.get("original", ""))
 	_edit.max_length = 240
 	_edit.position = Vector2(0, 230)

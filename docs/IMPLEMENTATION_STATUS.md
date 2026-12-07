@@ -35,3 +35,10 @@ Level 6 kini memakai Dokumen dan Buku.
 - Tata letak 10 ikon di home screen dan posisi bilah navigasi.
 - Posisi area sensor di misi Foto Lama.
 - Layar loading: scene tujuan dimuat dua kali (cache), seharusnya cepat.
+
+## Penyesuaian konsep baru (cabang `konsep-baru`)
+- Level 1 selesai disesuaikan (lihat docs/PERUBAHAN_v7_KONSEP_L1.md). Belum diuji di Godot.
+- Level 2 selesai disesuaikan (docs/PERUBAHAN_v8_KONSEP_L2.md). Belum diuji di Godot.
+- Level 3 selesai disesuaikan (docs/PERUBAHAN_v9_KONSEP_L3.md); judul Level 1 dan 2 diselaraskan dengan konsep. Belum diuji di Godot.
+- Level 6 selesai disesuaikan (docs/PERUBAHAN_v10_KONSEP_L6.md). Belum diuji di Godot.
+- Berikutnya: Level 5 -> Level 4 -> Prolog -> perbaikan global.

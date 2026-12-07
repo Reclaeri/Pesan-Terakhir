@@ -1,6 +1,6 @@
 {
- "title": "DETEKTIF FAKTA",
- "instruction": "Kelompokkan kartu informasi ke kategori yang tepat. Perhatikan siapa penulisnya dan kapan terbit!",
+ "title": "PAPAN BUKTI",
+ "instruction": "Susun bukti penyelidikanmu: seret setiap kartu ke kategori yang tepat. Perhatikan siapa penulisnya dan kapan terbitnya!",
  "categories": [
   {
    "id": "resmi",
