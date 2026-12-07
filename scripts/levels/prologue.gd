@@ -1,4 +1,3 @@
-class_name Prologue
 extends LevelBase
 ## PROLOG - Mengenal Dunia Digital: tutorial smartphone, tiap fitur dikenalkan lewat aktivitas singkat:
 ## Chat (pilih respons lalu ketik sendiri) -> Notification Rush (seret ke 3 kategori) -> Contacts (cari kontak) -> Settings (geser sakelar privasi).

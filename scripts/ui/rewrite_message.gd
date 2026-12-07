@@ -1,4 +1,3 @@
-class_name RewriteMessage
 extends MiniGameBase
 ## REWRITE THE MESSAGE (Level 4): pemain mengedit draf pesan emosional menjadi kalimat yang
 ## sopan dan jelas, lalu menekan Kirim. Penilaian memakai TextCheck (kata kunci, bukan pilihan jadi).

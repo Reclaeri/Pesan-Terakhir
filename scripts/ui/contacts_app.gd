@@ -1,4 +1,3 @@
-class_name ContactsApp
 extends PhoneApp
 ## Contacts: daftar 6 kontak dengan kolom pencarian, profil singkat, dan tombol kirim pesan.
 

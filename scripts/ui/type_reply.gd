@@ -1,4 +1,3 @@
-class_name TypeReply
 extends MiniGameBase
 ## Ketik Balasanmu: pemain menulis balasan dengan kata-katanya sendiri.
 ## Sistem memeriksa kata kunci (bukan memilih jawaban yang sudah disediakan).

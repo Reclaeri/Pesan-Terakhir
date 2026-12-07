@@ -1,4 +1,3 @@
-class_name PasswordCheck
 extends MiniGameBase
 ## Kata Sandi Rahasia: pemain mengetik kata sandi simulasi dan melihat indikator kekuatannya.
 
