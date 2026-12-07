@@ -24,10 +24,19 @@ func app_name(id: String) -> String:
 	return String(APP_INFO[id]["name"]) if APP_INFO.has(id) else id
 
 
-## Dokumen terbuka mulai Level 5, Buku mulai Level 2; aplikasi lain selalu terbuka.
+## Aplikasi dibuka bertahap mengikuti cerita agar anak tidak kewalahan:
+## Chat, Contacts, Settings, Notes, Report: sejak awal (dipakai di prolog dan aktivitas chat).
+## Browser: Level 1. Buku: Level 2. Galeri dan Jejak: Level 3. Dokumen: Level 5.
+## Setelah sebuah level selesai, aplikasinya tetap terbuka walau pemain mengulang level awal.
 func is_unlocked(id: String) -> bool:
-	if id == "docs":
-		return LevelManager.current_level >= 5 or LevelManager.is_completed(5)
-	if id == "book":
-		return LevelManager.current_level >= 2 or LevelManager.is_completed(1)
+	var cur: int = LevelManager.current_level
+	match id:
+		"browser":
+			return cur >= 1 or LevelManager.is_completed(1)
+		"book":
+			return cur >= 2 or LevelManager.is_completed(1)
+		"gallery", "footprint":
+			return cur >= 3 or LevelManager.is_completed(3)
+		"docs":
+			return cur >= 5 or LevelManager.is_completed(5)
 	return true

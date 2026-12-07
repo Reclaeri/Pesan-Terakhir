@@ -344,6 +344,12 @@ func submit_typed(text: String) -> void:
 	var th: String = String(pending_typed["thread"])
 	var rule: Dictionary = pending_typed["rule"]
 	var mode: String = String(pending_typed.get("mode", ""))
+	# Kata kasar ditolak tanpa mengurangi skor/percobaan.
+	if ProfanityFilter.contains(text):
+		AudioManager.play_sfx("wrong")
+		if _chat_showing(th):
+			(current_app as ChatApp).show_typed_feedback(ProfanityFilter.PESAN, false)
+		return
 	if mode == "rewrite" and TextCheck.normalize(text) == TextCheck.normalize(String(pending_typed.get("draft", ""))):
 		AudioManager.play_sfx("wrong")
 		if _chat_showing(th):

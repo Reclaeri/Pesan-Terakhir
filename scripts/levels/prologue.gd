@@ -19,23 +19,23 @@ func get_level_id() -> int:
 
 func run() -> void:
 	phone.reset_chat()
-	phone.add_thread("grup", "KELAS 7 CERIA", "naya", true)
+	phone.add_thread("grup", "KELAS 5 CERIA", "naya", true)
 	GameManager.photo_privacy = "semua"  # awalnya Publik; pemain mengubahnya di Settings
 	stage.show_char("raka", "left")
 	set_side("Cari tahu cara mengatur privasi akun.")
 	await say([
-		["narator", "Sore hari di kamar Raka. Raka baru pindah ke kelas 7 dan menunggu kabar dari teman-teman barunya."],
+		["narator", "Sore hari di kamar Raka. Raka baru pindah ke kelas 5 dan menunggu kabar dari teman-teman barunya."],
 		["raka", "Katanya aku akan dimasukkan ke grup chat kelas. Semoga teman-temannya baik."],
 		["raka", "Eh, smartphone-ku berbunyi! Ayo kita lihat."],
 	])
 	set_task("Smartphone-mu berbunyi! Ketuk notifikasi atau ikon Chat.", "chat")
 	phone.highlight_app("chat")
 	await phone.post_seq("grup", [
-		["sistem", "Raka bergabung ke grup KELAS 7 CERIA"],
-		["naya", "Hai Raka! Selamat datang di grup Kelas 7 Ceria!"],
+		["sistem", "Raka bergabung ke grup KELAS 5 CERIA"],
+		["naya", "Hai Raka! Selamat datang di grup Kelas 5 Ceria!"],
 		["dito", "Haiii anak baru! Aku Dito, tukang bercanda kelas ini."],
 	], 0.8)
-	await await_chat("grup", "Ketuk percakapan KELAS 7 CERIA di dalam Chat.")
+	await await_chat("grup", "Ketuk percakapan KELAS 5 CERIA di dalam Chat.")
 	await say([[ "raka", "Pesan masuk muncul di sebelah kiri. Pesanku nanti muncul di sebelah kanan." ]])
 	await phone.post_seq("grup", [
 		["caca", "Aku Caca! Kalau ada kabar penting, aku langsung kabari ya."],

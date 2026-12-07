@@ -96,6 +96,10 @@ static func _group_has(norm: String, w: String, strict: bool) -> bool:
 ## Hasil: {ok, bad: Array, missing: Array, hits, total, score, short}
 static func evaluate(text: String, rule: Dictionary) -> Dictionary:
 	var out := {"ok": false, "bad": [], "missing": [], "hits": 0, "total": 0, "score": 0, "short": false}
+	# Kata kasar/makian selalu ditolak, apa pun aturan levelnya.
+	if ProfanityFilter.contains(text):
+		out["profane"] = true
+		return out
 	var clean: String = text.strip_edges()
 	if clean.length() < int(rule.get("min_len", 8)):
 		out["short"] = true
@@ -171,6 +175,8 @@ static func similarity(a: String, b: String) -> float:
 
 ## Kalimat umpan balik ramah anak dari hasil evaluate().
 static func feedback(res: Dictionary) -> String:
+	if bool(res.get("profane", false)):
+		return ProfanityFilter.PESAN
 	if bool(res.get("short", false)):
 		return "Pesanmu masih terlalu singkat. Tulis dengan kalimatmu sendiri ya."
 	if bool(res.get("spam", false)):

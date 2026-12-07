@@ -17,11 +17,11 @@ const BROWSER := {
 	"compare_need": 2,
 	"results": [
 		{"id": "r1", "short": "Situs resmi sekolah", "title": "Pengumuman: Kegiatan Belajar Tetap Berjalan Normal", "url": "sdceria.sch.id/pengumuman", "domain_ok": true,
-			"source": "Situs Resmi SMP Ceria", "author": "Kepala Sekolah SMP Ceria", "date": "Kemarin",
+			"source": "Situs Resmi SD Ceria", "author": "Kepala Sekolah SD Ceria", "date": "Kemarin",
 			"snippet": "Seluruh kegiatan belajar minggu ini berlangsung seperti biasa.",
-			"body": "Diumumkan oleh Kepala Sekolah SMP Ceria: seluruh kegiatan belajar mengajar minggu ini tetap berjalan normal. Tidak ada libur tambahan. Informasi perubahan jadwal hanya disampaikan melalui situs ini dan wali kelas.",
+			"body": "Diumumkan oleh Kepala Sekolah SD Ceria: seluruh kegiatan belajar mengajar minggu ini tetap berjalan normal. Tidak ada libur tambahan. Informasi perubahan jadwal hanya disampaikan melalui situs ini dan wali kelas.",
 			"content_note": "Menyebut jadwal belajar tetap dan jalur informasi resmi.",
-			"evidence": "Situs resmi SMP Ceria: sekolah tetap masuk",
+			"evidence": "Situs resmi SD Ceria: sekolah tetap masuk",
 			"checks": {"source": true, "author": true, "date": true, "url": true, "content": true},
 			"why": {"source": "Situs milik sekolah sendiri.", "author": "Nama pejabat sekolah tertulis jelas.", "date": "Terbit kemarin, masih baru.", "url": "Alamat sdceria.sch.id milik sekolah.", "content": "Isinya jelas dan menyebut jalur resmi."}},
 		{"id": "r2", "short": "Pesan viral", "title": "SEKOLAH LIBUR 5 HARI!!! BACA SAMPAI HABIS", "url": "info-viral123.example", "domain_ok": false,
@@ -33,7 +33,7 @@ const BROWSER := {
 			"checks": {"source": false, "author": false, "date": false, "url": false, "content": false},
 			"why": {"source": "Tidak ada nama sumber.", "author": "Tidak ada nama penulis.", "date": "Tidak ada tanggal terbit.", "url": "Alamat info-viral123.example tidak dikenal.", "content": "Menakut-nakuti dan menyuruh menyebarkan."}},
 		{"id": "r3", "short": "Arsip sekolah lama", "title": "Pengumuman Libur Akhir Tahun Ajaran", "url": "sdceria.sch.id/arsip/libur", "domain_ok": true,
-			"source": "Arsip Situs SMP Ceria", "author": "Tim situs SMP Ceria", "date": "14 bulan yang lalu",
+			"source": "Arsip Situs SD Ceria", "author": "Tim situs SD Ceria", "date": "14 bulan yang lalu",
 			"snippet": "Siswa libur selama 5 hari pada akhir tahun ajaran.",
 			"body": "Pengumuman lama dari arsip: libur akhir tahun ajaran selama 5 hari. Berlaku untuk tahun ajaran sebelumnya.",
 			"content_note": "Libur akhir tahun ajaran sebelumnya.",
@@ -61,7 +61,7 @@ const NOTE_WRONG := {
 
 func run() -> void:
 	phone.reset_chat()
-	phone.add_thread("grup", "KELAS 7 CERIA", "naya", true)
+	phone.add_thread("grup", "KELAS 5 CERIA", "naya", true)
 	phone.configure_browser(BROWSER)
 	phone.start_evidence(TOTAL_EVIDENCE)
 	stage.show_char("raka", "left")
@@ -102,7 +102,7 @@ func run() -> void:
 		var picked: String = await phone.browser_picked
 		if picked == "r1":
 			log_choice("Memilih situs resmi sekolah sebagai sumber tepercaya", true)
-			GameManager.add_note(1, "Situs resmi SMP Ceria: tidak ada libur tambahan.", "Browser")
+			GameManager.add_note(1, "Situs resmi SD Ceria: tidak ada libur tambahan.", "Browser")
 			GameManager.set_flag("checked_fake_news", true)
 			AudioManager.play_sfx("correct")
 			break

@@ -175,6 +175,7 @@ func build() -> void:
 		_update_preview(t)
 	)
 	_draft_edit.text_submitted.connect(func(_t: String): _on_send_pressed())
+	ProfanityFilter.attach(_draft_edit, _on_profanity_live)
 	_input_row.add_child(_draft_edit)
 	_send_btn = UIKit.button("Kirim", "yellow", 28, Vector2(150, 72))
 	_send_btn.pressed.connect(_on_send_pressed)
@@ -700,6 +701,18 @@ func _focus_edit() -> void:
 		_draft_edit.grab_focus()
 
 
+## Peringatan langsung saat pemain mengetik kata terlarang; hilang sendiri setelah kata itu dihapus.
+func _on_profanity_live(bad: String) -> void:
+	if _typed_feedback == null:
+		return
+	if bad != "":
+		_typed_feedback.text = ProfanityFilter.message(bad)
+		_typed_feedback.add_theme_color_override("font_color", UIKit.RED)
+		_typed_feedback.visible = true
+	elif _typed_feedback.text.begins_with(ProfanityFilter.MSG_PREFIX):
+		_typed_feedback.visible = false
+
+
 func _on_send_pressed() -> void:
 	if not _typed_here():
 		return
@@ -915,9 +928,19 @@ func _edit_dialog(msg: Dictionary) -> void:
 	le.add_theme_font_size_override("font_size", 28)
 	le.custom_minimum_size = Vector2(0, 80)
 	v.add_child(le)
+	var warn := UIKit.label("", 22, UIKit.RED, HORIZONTAL_ALIGNMENT_LEFT, true)
+	warn.visible = false
+	v.add_child(warn)
+	ProfanityFilter.attach(le, func(bad: String):
+		warn.visible = bad != ""
+		warn.text = ProfanityFilter.message(bad) if bad != "" else ""
+	)
 	var save := UIKit.button("Simpan", "yellow", 30, Vector2(0, 70))
 	save.pressed.connect(func():
 		var t := le.text.strip_edges()
+		if ProfanityFilter.contains(t):
+			AudioManager.play_sfx("wrong")
+			return
 		if t != "":
 			msg["text"] = t
 			msg["edited"] = true

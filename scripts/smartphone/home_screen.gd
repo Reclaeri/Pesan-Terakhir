@@ -43,7 +43,7 @@ func _build() -> void:
 	hi.position = Vector2(148, 14)
 	hi.size = Vector2(480, 60)
 	card.add_child(hi)
-	var sub := UIKit.label("Grup: KELAS 7 CERIA", 28, UIKit.INK)
+	var sub := UIKit.label("Grup: KELAS 5 CERIA", 28, UIKit.INK)
 	sub.position = Vector2(148, 82)
 	sub.size = Vector2(480, 50)
 	sub.clip_text = true

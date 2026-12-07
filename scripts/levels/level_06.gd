@@ -124,7 +124,7 @@ func _support_compose() -> Dictionary:
 
 func run() -> void:
 	phone.reset_chat()
-	phone.add_thread("grup", "KELAS 7 CERIA", "naya", true)
+	phone.add_thread("grup", "KELAS 5 CERIA", "naya", true)
 	phone.configure_gallery(GALLERY)
 	phone.configure_browser(BROWSER)
 	phone.set_report_actions([
@@ -135,7 +135,7 @@ func run() -> void:
 	stage.show_char("naya", "center")
 	stage.show_char("bima", "right")
 	set_side("Laporkan akun penyebar di grup lain.")
-	await say([["narator", "Pagi yang tegang. Tangkapan layar percakapan pribadi Bima tersebar di grup KELAS 7 CERIA."]])
+	await say([["narator", "Pagi yang tegang. Tangkapan layar percakapan pribadi Bima tersebar di grup KELAS 5 CERIA."]])
 	await phone.post_seq("grup", [
 		["dito", "Nih screenshot chat Bima! Dapat dari Caca wkwk"],
 		["naya", "Jadi Bima bilang aku sombong?? Aku sedih..."],

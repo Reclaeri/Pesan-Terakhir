@@ -74,6 +74,9 @@ func _on_send() -> void:
 	if reply.length() < 8:
 		show_feedback("Balasanmu masih terlalu singkat. Tulis dengan kalimatmu sendiri ya.", false)
 		return
+	if ProfanityFilter.contains(reply):
+		show_feedback(ProfanityFilter.PESAN, false)
+		return
 	_tries += 1
 	var norm := _normalize(reply)
 

@@ -33,7 +33,7 @@ func _bima_compose(bima_task: String) -> Dictionary:
 
 func run() -> void:
 	phone.reset_chat()
-	phone.add_thread("grup", "KELAS 7 CERIA", "naya", true)
+	phone.add_thread("grup", "KELAS 5 CERIA", "naya", true)
 	stage.show_char("raka", "left")
 	stage.show_char("naya", "center")
 	stage.show_char("bima", "right")

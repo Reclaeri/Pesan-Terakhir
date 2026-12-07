@@ -74,6 +74,42 @@ func _click() -> void:
 		_advance.emit()
 
 
+## Kalimat dialog yang panjang dipecah per kalimat menjadi beberapa kotak pendek (maks. sekitar MAX_LINE_CHARS huruf),
+## supaya anak tidak harus membaca satu blok teks yang panjang.
+const MAX_LINE_CHARS := 110
+
+
+static func split_text(text: String) -> Array:
+	if text.length() <= MAX_LINE_CHARS:
+		return [text]
+	var sentences: Array = []
+	var cur := ""
+	var n: int = text.length()
+	for i in n:
+		var ch: String = text.substr(i, 1)
+		cur += ch
+		if (ch == "." or ch == "!" or ch == "?") and i + 2 < n and text.substr(i + 1, 1) == " ":
+			var nxt: String = text.substr(i + 2, 1)
+			if nxt != nxt.to_lower():
+				sentences.append(cur.strip_edges())
+				cur = ""
+	if cur.strip_edges() != "":
+		sentences.append(cur.strip_edges())
+	var out: Array = []
+	var buf := ""
+	for s in sentences:
+		if buf == "":
+			buf = String(s)
+		elif (buf + " " + String(s)).length() <= MAX_LINE_CHARS:
+			buf += " " + String(s)
+		else:
+			out.append(buf)
+			buf = String(s)
+	if buf != "":
+		out.append(buf)
+	return out if not out.is_empty() else [text]
+
+
 func play(lines: Array) -> void:
 	_open = true
 	_panel.visible = true
@@ -89,8 +125,9 @@ func play(lines: Array) -> void:
 			text = String(item.get("text", ""))
 		else:
 			text = String(item)
-		_show_line(who, text)
-		await _advance
+		for chunk in split_text(text):
+			_show_line(who, String(chunk))
+			await _advance
 	_open = false
 	_panel.visible = false
 	finished.emit()

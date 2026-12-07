@@ -77,6 +77,9 @@ func _on_send() -> void:
 	if _sent:
 		return
 	var text: String = _edit.text.strip_edges()
+	if ProfanityFilter.contains(text):
+		show_feedback(ProfanityFilter.PESAN, false)
+		return
 	var original: String = String(cfg.get("original", ""))
 	if TextCheck.normalize(text) == TextCheck.normalize(original):
 		show_feedback("Pesanmu masih sama dengan draf awal. Ubah kata-katanya dulu sebelum dikirim.", false)

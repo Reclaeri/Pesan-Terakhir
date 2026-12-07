@@ -32,7 +32,7 @@ func _show_draft(thread: String, text: String) -> void:
 
 func run() -> void:
 	phone.reset_chat()
-	phone.add_thread("grup", "KELAS 7 CERIA", "naya", true)
+	phone.add_thread("grup", "KELAS 5 CERIA", "naya", true)
 	var dm_id: String = phone.ensure_dm("dito")
 	phone.action_done.connect(_on_phone_action)
 	stage.show_char("raka", "left")

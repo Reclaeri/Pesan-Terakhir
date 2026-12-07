@@ -100,7 +100,7 @@ func _group_compose() -> Dictionary:
 
 func run() -> void:
 	phone.reset_chat()
-	phone.add_thread("grup", "KELAS 7 CERIA", "naya", true)
+	phone.add_thread("grup", "KELAS 5 CERIA", "naya", true)
 	var pe: Dictionary = UIKit.read_json("res://data/minigames/privacy_editor_l3.json")
 	phone.configure_gallery(_gallery_data(pe))
 	phone.set_report_actions([{"id": "lapor_foto", "label": "Laporkan foto Bima ke Bu Rani"}])

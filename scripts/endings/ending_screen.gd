@@ -57,7 +57,7 @@ func _lines(kind: String) -> Array:
 	match kind:
 		"good":
 			return [
-				["narator", "Pagi berikutnya, grup KELAS 7 CERIA kembali ramai, tetapi kali ini dengan tawa yang menyenangkan semua orang."],
+				["narator", "Pagi berikutnya, grup KELAS 5 CERIA kembali ramai, tetapi kali ini dengan tawa yang menyenangkan semua orang."],
 				["bu_rani", "Ibu bangga pada kalian. Kalian memeriksa informasi, melindungi privasi, dan saling peduli."],
 				["bima", "Terima kasih, Raka. Sekarang aku merasa punya banyak teman."],
 				["raka", "Satu pesan bisa mengubah segalanya. Ayo kita pakai untuk kebaikan!"],

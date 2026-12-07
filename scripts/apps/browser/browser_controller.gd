@@ -190,6 +190,11 @@ func _do_search() -> void:
 	if q.length() < 3:
 		_home_msg.text = "Ketik minimal beberapa huruf dulu ya."
 		return
+	if ProfanityFilter.contains(q):
+		_home_msg.add_theme_color_override("font_color", UIKit.RED)
+		_home_msg.text = ProfanityFilter.PESAN
+		AudioManager.play_sfx("wrong")
+		return
 	var d := _data()
 	var norm: String = TextCheck.normalize(q)
 	var hits: int = 0

@@ -69,7 +69,7 @@ func _on_phone_action(id: String) -> void:
 
 func run() -> void:
 	phone.reset_chat()
-	phone.add_thread("grup", "KELAS 7 CERIA", "naya", true)
+	phone.add_thread("grup", "KELAS 5 CERIA", "naya", true)
 	phone.action_done.connect(_on_phone_action)
 	stage.show_char("raka", "left")
 	stage.show_char("dito", "center")
@@ -102,7 +102,7 @@ func run() -> void:
 	# ---- Bima keluar dari grup SEBELUM ada yang meminta maaf
 	await perspective("Bima", "ia malu dan sedih. Ia merasa lebih baik tidak berada di grup itu.")
 	await phone.post_seq("grup", [["sistem", "Bima keluar dari grup"]], 0.5)
-	event_notify("Bima keluar dari grup", "Bima keluar dari KELAS 7 CERIA.", "chat")
+	event_notify("Bima keluar dari grup", "Bima keluar dari KELAS 5 CERIA.", "chat")
 	await say([["raka", "Bima keluar dari grup! Ia korban perundungan. Aku harus menyimpan bukti dan melaporkannya."]])
 	# ---- B. Save the Evidence: simpan bukti dan laporkan (penghitung bukti di layar HP)
 	var rescue_cfg: Dictionary = UIKit.read_json("res://data/minigames/group_rescue.json")
@@ -124,7 +124,7 @@ func run() -> void:
 	}, {"compose": _support_compose()})
 	# ---- D. Stop the Bullying: pilih respons di grup, boleh tambah penjelasan sendiri
 	await say([["raka", "Aku juga harus mengingatkan Dito dengan sopan."]])
-	await await_chat("grup", "Kembali ke grup KELAS 7 CERIA dan pilih cara mengingatkan Dito.")
+	await await_chat("grup", "Kembali ke grup KELAS 5 CERIA dan pilih cara mengingatkan Dito.")
 	var stop: Dictionary = await reply_loop("grup", [
 		{"text": "Kamu keterlaluan!", "quality": 30, "retry": true, "rel": {"dito": -4},
 			"log": "Membalas Dito dengan marah",
