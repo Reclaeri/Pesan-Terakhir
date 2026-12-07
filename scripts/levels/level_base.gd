@@ -15,7 +15,7 @@ var task_panel: Control
 var _pause: Control = null
 var _finished: bool = false
 var _relationship_panel: Panel
-var _relationship_labels: Dictionary = {}
+var _relationship_rows: Dictionary = {}
 
 
 func get_level_id() -> int:
@@ -89,6 +89,26 @@ func _build_scene() -> void:
 	add_child(overlay)
 
 
+const REL_W := 182.0
+const REL_ROW_H := 90.0
+const REL_BAR_W := 158.0
+const REL_ORANGE := Color("#F29A3C")
+
+
+func _rel_color(v: int) -> Color:
+	if v >= 75:
+		return UIKit.GREEN
+	if v >= 60:
+		return UIKit.BLUE
+	if v >= 40:
+		return UIKit.YELLOW
+	if v >= 25:
+		return REL_ORANGE
+	return UIKit.RED
+
+
+## Panel Hubungan: tiap tokoh satu kartu (nama, angka, bar berwarna, status).
+## Warna bar: hijau = sangat akrab, biru = akrab, kuning = biasa, oranye = agak jauh, merah = perlu didekati.
 func _build_relationship_panel() -> void:
 	_relationship_panel = Panel.new()
 	_relationship_panel.add_theme_stylebox_override("panel", UIKit.box(Color("#F5F3FF"), 26, Color("#8F9BF2"), 4, true))
@@ -97,45 +117,91 @@ func _build_relationship_panel() -> void:
 	_relationship_panel.size = Vector2(206, 560)
 	_relationship_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_relationship_panel)
-	var title := UIKit.label("Hubungan", 26, UIKit.BLUE_DARK, HORIZONTAL_ALIGNMENT_CENTER)
-	title.position = Vector2(0, 10)
-	title.size = Vector2(206, 34)
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var title := UIKit.label("Hubungan", 28, UIKit.BLUE_DARK, HORIZONTAL_ALIGNMENT_CENTER)
+	title.position = Vector2(0, 8)
+	title.size = Vector2(206, 40)
 	_relationship_panel.add_child(title)
-	var col := VBoxContainer.new()
-	col.position = Vector2(12, 52)
-	col.size = Vector2(182, 496)
-	col.add_theme_constant_override("separation", 8)
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_relationship_panel.add_child(col)
+	var y := 54.0
 	for who in RelationshipManager.CHARS:
-		var cell := PanelContainer.new()
-		cell.custom_minimum_size = Vector2(182, 84)
-		cell.add_theme_stylebox_override("panel", UIKit.box(Color("#FFFFFF"), 16, Color("#C9CFFF"), 2))
-		var line := UIKit.label("", 20, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER, true)
-		cell.add_child(line)
-		col.add_child(cell)
-		_relationship_labels[String(who)] = line
-	_refresh_relationships()
+		var row := Panel.new()
+		row.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 16, Color("#C9CFFF"), 2))
+		row.position = Vector2(12, y)
+		row.size = Vector2(REL_W, REL_ROW_H)
+		row.pivot_offset = row.size / 2.0
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_relationship_panel.add_child(row)
+		var nm := UIKit.label(String(RelationshipManager.NAMES[who]), 28, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT)
+		nm.position = Vector2(12, 4)
+		nm.size = Vector2(112, 36)
+		row.add_child(nm)
+		var val := UIKit.label("", 28, UIKit.BLUE_DARK, HORIZONTAL_ALIGNMENT_RIGHT)
+		val.position = Vector2(112, 4)
+		val.size = Vector2(58, 36)
+		row.add_child(val)
+		var track := Panel.new()
+		track.add_theme_stylebox_override("panel", UIKit.box(Color("#E6E9FB"), 7))
+		track.position = Vector2(12, 42)
+		track.size = Vector2(REL_BAR_W, 14)
+		track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(track)
+		var fill := Panel.new()
+		fill.position = Vector2(12, 42)
+		fill.size = Vector2(14, 14)
+		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(fill)
+		var st := Label.new()
+		st.add_theme_font_size_override("font_size", 22)
+		st.add_theme_color_override("font_color", UIKit.INK)
+		st.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		st.position = Vector2(12, 58)
+		st.size = Vector2(REL_BAR_W, 28)
+		st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(st)
+		_relationship_rows[String(who)] = {"row": row, "value": val, "fill": fill, "status": st}
+		y += REL_ROW_H + 8.0
+	_refresh_relationships(false)
 
 
-func _refresh_relationships() -> void:
-	for who in _relationship_labels:
-		var value := RelationshipManager.value_of(String(who))
-		var label: Label = _relationship_labels[who]
-		label.text = "%s\n%d • %s" % [RelationshipManager.NAMES[who], value, RelationshipManager.label_of(String(who))]
+func _refresh_relationships(animate: bool = false) -> void:
+	for who in _relationship_rows:
+		var r: Dictionary = _relationship_rows[who]
+		var v: int = RelationshipManager.value_of(String(who))
+		var val_label: Label = r["value"]
+		var status_label: Label = r["status"]
+		var fill: Panel = r["fill"]
+		val_label.text = str(v)
+		status_label.text = RelationshipManager.label_of(String(who))
+		fill.add_theme_stylebox_override("panel", UIKit.box(_rel_color(v), 7))
+		var w: float = maxf(REL_BAR_W * float(v) / 100.0, 14.0)
+		if animate:
+			var t := fill.create_tween()
+			t.tween_property(fill, "size:x", w, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		else:
+			fill.size.x = w
 
 
-func _on_relationship_changed(who: String, value: int, delta: int) -> void:
-	_refresh_relationships()
-	if not _relationship_labels.has(who):
+func _on_relationship_changed(who: String, _value: int, delta: int) -> void:
+	_refresh_relationships(true)
+	if not _relationship_rows.has(who) or delta == 0:
 		return
-	var label: Label = _relationship_labels[who]
-	label.add_theme_color_override("font_color", UIKit.GREEN if delta > 0 else UIKit.RED)
-	var tween := label.create_tween()
-	tween.tween_property(label, "scale", Vector2(1.15, 1.15), 0.14)
-	tween.tween_property(label, "scale", Vector2.ONE, 0.18)
-	tween.tween_callback(func(): label.add_theme_color_override("font_color", UIKit.INK))
+	var r: Dictionary = _relationship_rows[who]
+	var row: Panel = r["row"]
+	var up: bool = delta > 0
+	var flash: Color = UIKit.GREEN if up else UIKit.RED
+	row.add_theme_stylebox_override("panel", UIKit.box(Color("#F0FFF6") if up else Color("#FFF1F0"), 16, flash, 3))
+	var tween := row.create_tween()
+	tween.tween_property(row, "scale", Vector2(1.06, 1.06), 0.14)
+	tween.tween_property(row, "scale", Vector2.ONE, 0.18)
+	tween.tween_interval(0.6)
+	tween.tween_callback(func(): row.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 16, Color("#C9CFFF"), 2)))
+	var pop := UIKit.label("%+d" % delta, 30, flash, HORIZONTAL_ALIGNMENT_RIGHT)
+	pop.position = Vector2(row.position.x + REL_W - 72, row.position.y + 50)
+	pop.size = Vector2(72, 36)
+	_relationship_panel.add_child(pop)
+	var pt := pop.create_tween().set_parallel(true)
+	pt.tween_property(pop, "position:y", pop.position.y - 28.0, 0.9)
+	pt.tween_property(pop, "modulate:a", 0.0, 0.5).set_delay(0.5)
+	pt.chain().tween_callback(pop.queue_free)
 
 
 func _unhandled_input(ev: InputEvent) -> void:
