@@ -1,4 +1,5 @@
 extends Control
+const DisplayHelper = preload("res://scripts/managers/display_helper.gd")
 ## Menu utama InvestaKidz: Pesan Terakhir (1920x1080).
 ## Kolom kiri: logo "InvestaKidz - Pesan Terakhir", lalu tombol Mulai, Lanjutkan, Pengaturan.
 ## Kolom kanan: lima tokoh. Pojok kanan atas: suara, layar penuh, keluar.
@@ -409,11 +410,7 @@ func _toggle_sound() -> void:
 
 
 func _toggle_fullscreen() -> void:
-	var mode: int = DisplayServer.window_get_mode()
-	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	DisplayHelper.toggle(get_tree())
 
 
 func _on_quit() -> void:

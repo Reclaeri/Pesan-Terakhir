@@ -1,5 +1,6 @@
 class_name TextCheck
 extends RefCounted
+const ProfanityFilter = preload("res://scripts/managers/profanity_filter.gd")
 ## Pemeriksa kalimat ketikan pemain (tanpa pilihan jawaban jadi).
 ## Aturan (rule) berbentuk Dictionary:
 ##   min_len: panjang minimal (default 8)
@@ -14,6 +15,16 @@ extends RefCounted
 
 ## Kata penyangkal: dalam mode strict, kata kunci yang langsung didahului kata ini (maks. 2 kata sebelumnya) tidak dihitung.
 const NEGATORS := ["tidak", "jangan", "bukan", "belum", "tanpa"]
+
+
+## Contoh kalimat baru muncul setelah beberapa kali gagal. Semakin tinggi levelnya, semakin lama bantuan itu muncul
+## (level awal lebih banyak dibantu, level akhir pemain diharapkan bisa sendiri).
+## Indeks = nomor level (0 = prolog).
+const EXAMPLE_AFTER := [2, 2, 3, 3, 4, 5, 6]
+
+
+static func example_after() -> int:
+	return int(EXAMPLE_AFTER[clampi(LevelManager.current_level, 0, EXAMPLE_AFTER.size() - 1)])
 
 
 static func normalize(t: String) -> String:

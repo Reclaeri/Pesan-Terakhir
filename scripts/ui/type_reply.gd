@@ -1,4 +1,5 @@
 extends MiniGameBase
+const ProfanityFilter = preload("res://scripts/managers/profanity_filter.gd")
 ## Ketik Balasanmu: pemain menulis balasan dengan kata-katanya sendiri.
 ## Sistem memeriksa kata kunci (bukan memilih jawaban yang sudah disediakan).
 ## Data: res://data/minigames/<nama>.json (lihat type_reply_l1.json).

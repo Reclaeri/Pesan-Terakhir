@@ -1,5 +1,5 @@
-class_name ProfanityFilter
 extends RefCounted
+## Dipakai lewat: const ProfanityFilter = preload("res://scripts/managers/profanity_filter.gd")
 ## Penyaring kata kasar/makian untuk semua kolom ketik pemain.
 ## Cara kerja:
 ##  1. Teks dinormalkan: huruf kecil, angka/simbol pengecoh diubah (4=a, 3=e, 1=i, 0=o, 5=s, 7=t, $=s).
@@ -9,6 +9,8 @@ extends RefCounted
 ## Daftar bisa ditambah di dua konstanta di bawah. Gunakan huruf kecil.
 
 const PESAN := "Kata kasar tidak boleh dipakai ya. Coba tulis dengan kata yang lebih sopan."
+## Awalan pesan peringatan (dipakai pemanggil untuk mengenali pesan filter ini).
+const MSG_PREFIX := "Kata kasar"
 
 ## Kata yang cukup khas sehingga aman dicari sebagai potongan teks.
 const KATA_SEBAGIAN := [
@@ -58,8 +60,26 @@ static func _letters_only(s: String) -> String:
 
 ## Mengembalikan true bila teks memuat kata kasar.
 static func contains(text: String) -> bool:
+	return find(text) != ""
+
+
+## Teks peringatan untuk pemain. Kata kasarnya sengaja tidak ditampilkan ulang.
+static func message(_bad: String = "") -> String:
+	return PESAN
+
+
+## Pasang pemeriksaan langsung pada kolom ketik. callback(bad: String) dipanggil setiap teks berubah:
+## bad = "" bila teks bersih, tidak kosong bila ada kata kasar.
+static func attach(edit: LineEdit, callback: Callable) -> void:
+	if edit == null or not callback.is_valid():
+		return
+	edit.text_changed.connect(func(t: String): callback.call(find(t)))
+
+
+## Mengembalikan kata terlarang yang terdeteksi ("" bila teks bersih).
+static func find(text: String) -> String:
 	if text.strip_edges() == "":
-		return false
+		return ""
 	var leet: String = _leet(text)
 	# 1) Kata utuh: pisahkan per kata (tanda baca dianggap pemisah).
 	var tokens: PackedStringArray = PackedStringArray()
@@ -78,18 +98,18 @@ static func contains(text: String) -> bool:
 		var c: String = _collapse(String(tk))
 		for w in KATA_UTUH:
 			if c == _collapse(String(w)):
-				return true
+				return String(w)
 	# 2) Kata khas: cari di teks yang dirapatkan (menangkap "a n j i n g", "an-jing").
 	var squashed: String = _collapse(_letters_only(leet))
 	for w in KATA_SEBAGIAN:
 		if squashed.contains(_collapse(String(w))):
-			return true
+			return String(w)
 	# 3) Kata yang dipisah spasi satu huruf-satu huruf ("b o d o h") untuk kata utuh.
 	for w in KATA_UTUH:
 		var cw: String = _collapse(String(w))
 		if cw.length() >= 4 and squashed.contains(cw) and _spaced_out(leet):
-			return true
-	return false
+			return String(w)
+	return ""
 
 
 ## Benar bila ada banyak huruf tunggal berurutan (pola "b o d o h").

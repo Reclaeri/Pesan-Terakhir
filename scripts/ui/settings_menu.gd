@@ -1,5 +1,6 @@
 class_name SettingsMenu
 extends Control
+const DisplayHelper = preload("res://scripts/managers/display_helper.gd")
 ## Pengaturan: kartu volume (musik, SFX), layar penuh, reset progres (merah, terpisah), kembali. Esc menutup.
 
 signal closed
@@ -69,11 +70,11 @@ func _ready() -> void:
 	var sw := ToggleSwitch.new()
 	sw.position = Vector2(570, 18)
 	sw.size = Vector2(120, 64)
-	var full: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	var full: bool = DisplayHelper.is_full()
 	sw.set_on(full)
 	sw.toggled.connect(func(on: bool):
 		AudioManager.play_sfx("click")
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayHelper.set_full(on, get_tree())
 	)
 	fsrow.add_child(sw)
 	# reset: kecil dan merah, terpisah dari tombol utama agar tidak terpencet

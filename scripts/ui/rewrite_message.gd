@@ -1,4 +1,5 @@
 extends MiniGameBase
+const ProfanityFilter = preload("res://scripts/managers/profanity_filter.gd")
 ## REWRITE THE MESSAGE (Level 4): pemain mengedit draf pesan emosional menjadi kalimat yang
 ## sopan dan jelas, lalu menekan Kirim. Penilaian memakai TextCheck (kata kunci, bukan pilihan jadi).
 
@@ -89,7 +90,7 @@ func _on_send() -> void:
 	if not bool(res["ok"]):
 		_tries += 1
 		var msg: String = TextCheck.feedback(res)
-		if _tries >= 3 and String(rule.get("example", "")) != "":
+		if _tries >= TextCheck.example_after() and String(rule.get("example", "")) != "":
 			_edit.text = String(rule["example"])
 			_edit.caret_column = _edit.text.length()
 			msg += " Contoh kalimat sudah dimasukkan ke kolom. Kamu boleh mengubahnya."

@@ -1,5 +1,6 @@
 class_name BrowserApp
 extends PhoneApp
+const ProfanityFilter = preload("res://scripts/managers/profanity_filter.gd")
 ## Browser simulasi (tanpa internet): beranda cari -> hasil -> halaman sumber.
 
 var _mode: String = "home"

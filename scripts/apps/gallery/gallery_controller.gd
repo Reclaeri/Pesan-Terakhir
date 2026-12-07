@@ -489,8 +489,12 @@ func _phase_hint(phase: String, active: bool) -> String:
 ## Indikator 4 informasi pribadi: belum ketemu, ditemukan, atau terlindungi.
 func _build_indicator(p: Dictionary, active: bool, st: Dictionary, phase: String) -> Control:
 	var id: String = String(p["id"])
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	# Grid 2 kolom: 4 kotak dalam satu baris lebarnya melebihi layar HP (teks minimal 28 px) dan terpotong.
+	var row := GridContainer.new()
+	row.columns = 2
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 10)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for r in p["regions"]:
 		if not bool(r.get("sensitive", false)):
 			continue
@@ -510,6 +514,7 @@ func _build_indicator(p: Dictionary, active: bool, st: Dictionary, phase: String
 			status = "Ditemukan"
 		var chip := PanelContainer.new()
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.custom_minimum_size = Vector2(0, 84)
 		chip.add_theme_stylebox_override("panel", UIKit.box(fill, 14, edge, 3))
 		var cv := VBoxContainer.new()
 		cv.add_theme_constant_override("separation", 0)

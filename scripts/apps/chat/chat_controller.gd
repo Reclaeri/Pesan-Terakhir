@@ -1,5 +1,6 @@
 class_name ChatApp
 extends PhoneApp
+const ProfanityFilter = preload("res://scripts/managers/profanity_filter.gd")
 ## Aplikasi Chat: daftar percakapan, bubble, stiker, indikator mengetik, pilihan balasan.
 
 var current_thread: String = ""

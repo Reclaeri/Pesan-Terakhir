@@ -1,5 +1,6 @@
 class_name Smartphone
 extends Control
+const ProfanityFilter = preload("res://scripts/managers/profanity_filter.gd")
 ## Smartphone virtual: layar home, 6 aplikasi, notifikasi, dan data chat.
 
 signal app_opened(app_id: String)
@@ -365,7 +366,7 @@ func submit_typed(text: String) -> void:
 		pending_typed["tries"] = int(pending_typed["tries"]) + 1
 		var msg: String = TextCheck.feedback(res)
 		var example: String = String(rule.get("example", ""))
-		var give_example: bool = int(pending_typed["tries"]) >= 3 and example != ""
+		var give_example: bool = int(pending_typed["tries"]) >= TextCheck.example_after() and example != ""
 		if give_example:
 			msg += " Contoh kalimat sudah dimasukkan ke kolom ketik. Kamu boleh mengubahnya."
 		AudioManager.play_sfx("wrong")
@@ -375,7 +376,7 @@ func submit_typed(text: String) -> void:
 	var tries: int = int(pending_typed["tries"]) + 1
 	res["text"] = text.strip_edges()
 	res["tries"] = tries
-	var used_example := tries > 3
+	var used_example := tries > TextCheck.example_after()
 	res["used_example"] = used_example
 	if mode == "rewrite":
 		# Penilaian sama dengan Rewrite Message lama: 100 dikurangi 15 per percobaan yang belum lolos.
