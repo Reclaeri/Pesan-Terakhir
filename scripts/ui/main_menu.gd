@@ -1,7 +1,7 @@
 extends Control
 ## Menu utama InvestaKidz: Pesan Terakhir (1920x1080).
 ## Kolom kiri: logo "InvestaKidz - Pesan Terakhir", lalu tombol Mulai, Lanjutkan, Pengaturan.
-## Kolom kanan: lima tokoh. Pojok kanan atas: keterangan usia, suara, layar penuh, keluar.
+## Kolom kanan: lima tokoh. Pojok kanan atas: suara, layar penuh, keluar.
 
 const TIPS := [
 	"Periksa sumber sebelum membagikan kabar.",
@@ -50,18 +50,6 @@ func _ready() -> void:
 		slogan.position = Vector2(300, 380)
 		add_child(slogan)
 		UIKit.stagger_in([slogan], 0.4, 0.0, Vector2(0, 30), 0.5)
-	# keterangan usia (kanan atas, di kiri ikon suara)
-	var cap_pill := Panel.new()
-	cap_pill.add_theme_stylebox_override("panel", UIKit.box(Color("#1E4FC4"), 31, Color("#8FB4FF"), 3, true))
-	cap_pill.position = Vector2(1284, 44)
-	cap_pill.size = Vector2(300, 62)
-	cap_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(cap_pill)
-	var cap := UIKit.label("Untuk usia 10–12 tahun", 24, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	cap.size = Vector2(300, 62)
-	cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	cap_pill.add_child(cap)
-	UIKit.fade_in(cap_pill, 1.2)
 	_build_sky_decor()
 	_build_characters()
 	_build_buttons()
