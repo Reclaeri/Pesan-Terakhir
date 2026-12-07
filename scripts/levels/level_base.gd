@@ -276,7 +276,7 @@ func offer_side_quest(id: String) -> void:
 	if not ok:
 		set_side("")
 		return
-	var extra: Dictionary = {}
+	var extra: Dictionary = {"side": true}
 	if String(cfg.get("data", "")) != "":
 		extra["data"] = String(cfg.get("data", ""))
 	var res: Dictionary = await run_minigame(String(cfg.get("scene", "")), extra)

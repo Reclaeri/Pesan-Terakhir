@@ -83,18 +83,26 @@ func _show_grid() -> void:
 	sb[1].add_child(grid)
 	for p in photos:
 		var cell := Panel.new()
-		cell.custom_minimum_size = Vector2(320, 300)
+		cell.custom_minimum_size = Vector2(320, 332)
 		cell.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 22, UIKit.BLUE_LIGHT, 3, true))
 		cell.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var tr := UIKit.tex_rect(UIKit.load_tex(String(p["image"])), TextureRect.STRETCH_KEEP_ASPECT_COVERED)
-		tr.position = Vector2(8, 8)
-		tr.size = Vector2(304, 230)
-		tr.clip_contents = true
+		# Latar pucat + foto utuh (tidak dipotong): foto berbentuk tinggi/lebar tetap terlihat seluruhnya.
+		var thumb_bg := Panel.new()
+		thumb_bg.add_theme_stylebox_override("panel", UIKit.box(UIKit.BLUE_PALE, 16))
+		thumb_bg.position = Vector2(8, 8)
+		thumb_bg.size = Vector2(304, 230)
+		thumb_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(thumb_bg)
+		var tr := UIKit.tex_rect(UIKit.load_tex(String(p["image"])), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		tr.position = Vector2(12, 12)
+		tr.size = Vector2(296, 222)
 		cell.add_child(tr)
-		var t := UIKit.label(String(p["title"]), 24, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER)
-		t.position = Vector2(8, 246)
-		t.size = Vector2(304, 40)
-		t.clip_text = true
+		# Judul boleh dua baris (tidak dipotong).
+		var t := UIKit.label(String(p["title"]), 24, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER, true)
+		t.position = Vector2(8, 244)
+		t.size = Vector2(304, 80)
+		t.max_lines_visible = 2
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(t)
 		var pid := String(p["id"])
 		cell.gui_input.connect(func(ev: InputEvent):
@@ -105,6 +113,22 @@ func _show_grid() -> void:
 		cell.mouse_entered.connect(func(): cell.modulate = Color(1.04, 1.04, 1.08))
 		cell.mouse_exited.connect(func(): cell.modulate = Color.WHITE)
 		grid.add_child(cell)
+
+
+## Foto utuh untuk layar detail: tinggi mengikuti rasio asli foto (dibatasi), tidak ada bagian yang terpotong.
+func _photo_view(path: String, width: float = 685.0) -> Control:
+	var tex: Texture2D = UIKit.load_tex(path)
+	var h: float = 400.0
+	if tex != null and tex.get_width() > 0:
+		h = clampf(width * float(tex.get_height()) / float(tex.get_width()), 240.0, 820.0)
+	var frame := Panel.new()
+	frame.add_theme_stylebox_override("panel", UIKit.box(UIKit.BLUE_PALE, 20, UIKit.BLUE_LIGHT, 3))
+	frame.custom_minimum_size = Vector2(width, h)
+	var img := UIKit.tex_rect(tex, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	img.position = Vector2(4, 4)
+	img.size = Vector2(width - 8.0, h - 8.0)
+	frame.add_child(img)
+	return frame
 
 
 func _show_detail(id: String, announce: bool = true) -> void:
@@ -133,10 +157,7 @@ func _show_detail(id: String, announce: bool = true) -> void:
 		sc.offset_bottom = -float(PRIV_BAR_H)
 	content.add_child(sc)
 	var v: VBoxContainer = sb[1]
-	var img := UIKit.tex_rect(UIKit.load_tex(String(p["image"])), TextureRect.STRETCH_KEEP_ASPECT_COVERED)
-	img.custom_minimum_size = Vector2(685, 400)
-	img.clip_contents = true
-	v.add_child(img)
+	v.add_child(_photo_view(String(p["image"])))
 	v.add_child(UIKit.label(String(p["title"]), 36, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
 	v.add_child(UIKit.label(String(p.get("date", "")), 26, Color("#6B7785")))
 	var perm := PanelContainer.new()

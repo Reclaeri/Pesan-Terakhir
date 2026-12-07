@@ -15,20 +15,54 @@ var feedback_panel: Panel
 var feedback_label: Label
 var feedback_icon: TextureRect
 var continue_btn: Button
+## Misi sampingan (dari offer_side_quest) memakai lencana kuning; tugas lain memakai lencana ungu.
+var is_side: bool = false
+
+
+## Hiasan latar: lingkaran lembut, titik-titik, dan kilau bintang. Digambar sekali, lalu melayang pelan.
+class Decor extends Control:
+	const CIRCLES := [
+		[Vector2(110, 150), 210.0, 0.10], [Vector2(1810, 110), 170.0, 0.10],
+		[Vector2(1760, 990), 250.0, 0.09], [Vector2(80, 970), 180.0, 0.12],
+		[Vector2(960, 1150), 330.0, 0.07],
+	]
+	const SPARKLES := [
+		[Vector2(44, 430), 22.0], [Vector2(1878, 560), 26.0], [Vector2(58, 790), 16.0],
+		[Vector2(1872, 300), 18.0], [Vector2(310, 26), 14.0], [Vector2(1620, 1054), 18.0],
+		[Vector2(1200, 24), 12.0],
+	]
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		for c in CIRCLES:
+			draw_circle(c[0], c[1], Color(1, 1, 1, c[2]))
+		for ix in 25:
+			for iy in 14:
+				draw_circle(Vector2(30 + ix * 80, 20 + iy * 80), 2.5, Color(1, 1, 1, 0.12))
+		for sp in SPARKLES:
+			var ctr: Vector2 = sp[0]
+			var r: float = sp[1]
+			var pts := PackedVector2Array([
+				ctr + Vector2(0, -r), ctr + Vector2(r * 0.25, -r * 0.25), ctr + Vector2(r, 0), ctr + Vector2(r * 0.25, r * 0.25),
+				ctr + Vector2(0, r), ctr + Vector2(-r * 0.25, r * 0.25), ctr + Vector2(-r, 0), ctr + Vector2(-r * 0.25, -r * 0.25),
+			])
+			draw_colored_polygon(pts, Color(1.0, 0.89, 0.48, 0.9))
 
 
 func _ready() -> void:
 	UIKit.full_rect(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var dim := ColorRect.new()
-	dim.color = Color(0.12, 0.13, 0.38, 0.6)
-	UIKit.full_rect(dim)
-	add_child(dim)
+	var extra: Variant = get_meta("extra", {})
+	is_side = typeof(extra) == TYPE_DICTIONARY and bool((extra as Dictionary).get("side", false))
+	_build_backdrop()
 	panel = Panel.new()
 	panel.add_theme_stylebox_override("panel", UIKit.skin_box("card", Color.WHITE, true))
 	panel.position = Vector2(80, 50)
 	panel.size = Vector2(1760, 980)
 	add_child(panel)
+	_build_header_band()
 	title_label = UIKit.label(game_title, 52, UIKit.PURPLE_DARK)
 	title_label.position = Vector2(50, 22)
 	title_label.size = Vector2(1660, 66)
@@ -62,7 +96,67 @@ func _ready() -> void:
 	continue_btn.visible = false
 	panel.add_child(continue_btn)
 	UIKit.pop_in(panel, 0.25)
+	_build_badge()
 	build()
+
+
+## Latar layar penuh: gradasi ungu-biru + hiasan, supaya kartu tugas tidak tampil polos.
+func _build_backdrop() -> void:
+	var top := Color("#6A5CE8") if is_side else Color("#4F6FE0")
+	var bottom := Color("#2E86E6") if is_side else Color("#3A52C4")
+	var bg := UIKit.gradient_bg(top, bottom)
+	bg.modulate.a = 0.97
+	add_child(bg)
+	var deco := Decor.new()
+	UIKit.full_rect(deco)
+	add_child(deco)
+	var t := deco.create_tween().set_loops()
+	t.tween_property(deco, "position:y", 12.0, 3.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(deco, "position:y", -6.0, 3.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Pita judul di dalam kartu: krem hangat untuk misi sampingan, lavender untuk tugas lain.
+func _build_header_band() -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#FFF4D6") if is_side else Color("#EEEAFF")
+	sb.border_color = Color("#FFC93C") if is_side else Color("#C9C2FF")
+	sb.border_width_bottom = 5
+	sb.corner_radius_top_left = 40
+	sb.corner_radius_top_right = 40
+	var band := Panel.new()
+	band.add_theme_stylebox_override("panel", sb)
+	band.position = Vector2(26, 26)
+	band.size = Vector2(1708, 150)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(band)
+
+
+## Lencana di tepi atas kartu: "MISI SAMPINGAN" (bintang kuning) atau "TANTANGAN" (target ungu).
+func _build_badge() -> void:
+	var badge := Panel.new()
+	var fill := UIKit.YELLOW if is_side else UIKit.PURPLE
+	var edge := Color("#C98A00") if is_side else UIKit.PURPLE_DARK
+	badge.add_theme_stylebox_override("panel", UIKit.box(fill, 30, edge, 5, true))
+	badge.size = Vector2(500, 60)
+	badge.position = Vector2(960.0 - 250.0, 4.0)
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(badge)
+	var icon: Control
+	if is_side:
+		icon = MissionTracker.SideStar.new()
+	else:
+		icon = MissionTracker.TargetIcon.new()
+	icon.position = Vector2(26, 3)
+	icon.size = Vector2(54, 54)
+	badge.add_child(icon)
+	var txt := UIKit.label("MISI SAMPINGAN" if is_side else "TANTANGAN", 32, Color("#5A3200") if is_side else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	txt.position = Vector2(86, 0)
+	txt.size = Vector2(390, 60)
+	txt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	badge.add_child(txt)
+	badge.position.y = -70.0
+	var t := badge.create_tween()
+	t.tween_property(badge, "position:y", 4.0, 0.45).set_delay(0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Override.

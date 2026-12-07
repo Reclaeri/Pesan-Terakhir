@@ -23,8 +23,23 @@ var _layer: CanvasLayer
 var _fade: ColorRect
 
 
+## Seluruh UI dirancang di kanvas 1920x1080. Mode KEEP menampilkan kanvas utuh di layar apa pun
+## (HP 18:9 sampai 21:9, tablet 4:3): tidak ada bagian terpotong, sisanya jadi bidang polos.
+const DESIGN_SIZE := Vector2i(1920, 1080)
+const LETTERBOX_COLOR := Color("#101820")
+
+
+func _setup_display() -> void:
+	var w := get_window()
+	w.content_scale_size = DESIGN_SIZE
+	w.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	RenderingServer.set_default_clear_color(LETTERBOX_COLOR)
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_setup_display()
 	_layer = CanvasLayer.new()
 	_layer.layer = 100
 	add_child(_layer)

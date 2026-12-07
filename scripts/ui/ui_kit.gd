@@ -384,6 +384,8 @@ static func style_input(le: LineEdit) -> void:
 	le.add_theme_color_override("font_placeholder_color", Color("#6B7A99"))
 	le.add_theme_color_override("selection_color", Color(0.29, 0.48, 0.9, 0.35))
 	le.add_theme_constant_override("caret_width", 3)
+	# HP (web): spasi dari keyboard sentuh hilang di jalur bawaan Godot, pakai input HTML asli.
+	WebInput.attach(le)
 
 
 ## Latar bergerak pelan (zoom masuk-keluar). Pivot di tengah layar 1920x1080.
