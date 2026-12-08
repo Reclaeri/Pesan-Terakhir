@@ -346,79 +346,142 @@
 })();
 </script>
 
+<style>
+  #pt-kb, #pt-kb-pill, #pt-toast { position: fixed; z-index: 2147482000; display: none; font-family: system-ui, sans-serif; }
+  #pt-kb { left: 8px; right: 8px; padding: 8px; gap: 6px; background: #fff; border: 3px solid #2F6FB5; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+  #pt-kb input { flex: 1; min-width: 0; font-size: 18px; padding: 8px 10px; border: 1px solid #B8C6FF; border-radius: 9px; color: #111827; background: #fff; -webkit-user-select: text; user-select: text; touch-action: manipulation; }
+  #pt-kb button, #pt-kb-pill { border: 0; border-radius: 9px; padding: 8px 12px; font-size: 15px; font-weight: 700; color: #fff; background: #2F6FB5; touch-action: manipulation; }
+  #pt-kb button.x { background: #D64545; }
+  #pt-kb-pill { right: 10px; bottom: 10px; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+  #pt-toast { left: 50%; bottom: 16px; transform: translateX(-50%); width: min(90vw, 460px); padding: 12px 16px; border-radius: 12px; background: #1F3A5F; color: #fff; font-size: 15px; text-align: center; }
+</style>
 <script>
-/* Jembatan ketik untuk HP.
-   Keyboard HP (Gboard dll.) memakai komposisi IME; jalur input bawaan Godot web menjatuhkan spasi,
-   jadi kata-kata menyatu. Di sini sebuah <input> HTML asli (transparan) memegang fokus keyboard,
-   lalu isinya dikirim ke LineEdit di Godot lewat callback. Dipakai oleh scripts/ui/web_input.gd. */
+/* Kotak ketik untuk HP: terlihat di bagian ATAS layar (tidak tertutup keyboard),
+   dengan tombol OK, Kecilkan, dan Tutup. Dipakai oleh scripts/ui/web_input.gd. */
 (function () {
-  var el = null, cb = null;
+  var box = null, input = null, pill = null, cb = null;
 
+  function button(text, cls, fn) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = text; b.className = cls;
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+    b.addEventListener("click", fn);
+    box.appendChild(b);
+  }
+  function place() {
+    var v = window.visualViewport;
+    if (box) box.style.top = ((v ? v.offsetTop : 0) + 6) + "px";
+  }
+  function focus() {
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+  }
+  function show() {
+    pill.style.display = "none";
+    box.style.display = "flex";
+    place(); focus();
+  }
+  function minimize() {
+    input.blur();
+    box.style.display = "none";
+    pill.style.display = "block";
+  }
+  function dismiss() {
+    var c = cb;
+    close();
+    if (c) c.dismiss();
+  }
+  function submit() {
+    var c = cb, v = input.value;
+    close();
+    if (c) { c.change(v); c.submit(v); c.dismiss(); }
+  }
+  function close() {
+    cb = null;
+    if (!box) return;
+    input.blur();
+    box.style.display = "none";
+    pill.style.display = "none";
+  }
   function ensure() {
-    if (el) return el;
-    el = document.createElement("input");
-    el.type = "text";
-    el.setAttribute("autocomplete", "off");
-    el.setAttribute("autocorrect", "off");
-    el.setAttribute("autocapitalize", "off");
-    el.setAttribute("spellcheck", "false");
-    el.setAttribute("enterkeyhint", "done");
-    el.setAttribute("aria-hidden", "true");
-    el.tabIndex = -1;
-    var st = el.style;
-    st.position = "fixed"; st.display = "none"; st.zIndex = "2147482000";
-    st.margin = "0"; st.padding = "0"; st.border = "0"; st.outline = "0";
-    st.background = "transparent"; st.color = "transparent"; st.caretColor = "transparent";
-    st.fontSize = "16px"; /* >=16px: iOS tidak memperbesar halaman saat fokus */
-    st.opacity = "0.01"; st.pointerEvents = "none";
-    st.webkitUserSelect = "text"; st.userSelect = "text";
-    el.addEventListener("input", function () {
-      if (cb && cb.change) cb.change(el.value);
+    if (box) return;
+    box = document.createElement("div"); box.id = "pt-kb";
+    input = document.createElement("input");
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("autocapitalize", "off");
+    input.setAttribute("spellcheck", "false");
+    input.setAttribute("enterkeyhint", "done");
+    input.placeholder = "Ketik di sini...";
+    input.addEventListener("input", function () { if (cb) cb.change(input.value); });
+    input.addEventListener("keydown", function (e) {
+      e.stopPropagation();
+      if (e.key === "Enter") { e.preventDefault(); submit(); }
     });
-    el.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        if (cb && cb.submit) cb.submit(el.value);
-        el.blur();
-      }
-    });
-    el.addEventListener("blur", function () {
-      if (cb && cb.blur) cb.blur();
-    });
-    document.body.appendChild(el);
-    return el;
+    box.appendChild(input);
+    button("OK", "", submit);
+    button("\u2013 Kecilkan", "", minimize);
+    button("\u2715 Tutup", "x", dismiss);
+    pill = document.createElement("button");
+    pill.id = "pt-kb-pill"; pill.type = "button"; pill.textContent = "\u2328 Ketik";
+    pill.addEventListener("click", show);
+    document.body.appendChild(box);
+    document.body.appendChild(pill);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", place);
+      window.visualViewport.addEventListener("scroll", place);
+    }
   }
 
   window.ptInput = {
-    // Hanya layar sentuh yang memakai jalur ini. Laptop/PC tetap memakai input bawaan Godot.
     enabled: function () {
       return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
     },
-    // vw, vh: ukuran kanvas desain Godot. x, y, w, h: kotak LineEdit di kanvas desain.
-    open: function (vw, vh, x, y, w, h, value, maxLen, secret, onChange, onSubmit, onBlur) {
-      var input = ensure();
-      cb = { change: onChange, submit: onSubmit, blur: onBlur };
-      var canvas = document.querySelector("canvas");
-      var r = canvas ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
-      var s = Math.min(r.width / vw, r.height / vh);
-      var ox = r.left + (r.width - vw * s) / 2;
-      var oy = r.top + (r.height - vh * s) / 2;
-      var left = Math.max(0, Math.min(ox + x * s, innerWidth - 20));
-      var top = Math.max(0, Math.min(oy + y * s, innerHeight - 20));
-      input.style.left = left + "px";
-      input.style.top = top + "px";
-      input.style.width = Math.max(20, w * s) + "px";
-      input.style.height = Math.max(20, h * s) + "px";
+    open: function (value, maxLen, secret, onChange, onSubmit, onDismiss) {
+      ensure();
+      cb = { change: onChange, submit: onSubmit, dismiss: onDismiss };
       input.type = secret ? "password" : "text";
       input.maxLength = maxLen > 0 ? maxLen : 524288;
       input.value = value || "";
-      input.style.display = "block";
-      try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
-      try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+      show();
+      setTimeout(function () { if (cb && box.style.display !== "none") focus(); }, 80);
     },
-    close: function () {
-      cb = null;
-      if (el) { el.blur(); el.style.display = "none"; }
+    setValue: function (v) { if (input) input.value = v; },
+    close: close
+  };
+
+  /* ---------- Layar penuh ---------- */
+  var toastId = null;
+  function toast(msg) {
+    var t = document.getElementById("pt-toast");
+    if (!t) { t = document.createElement("div"); t.id = "pt-toast"; document.body.appendChild(t); }
+    t.textContent = msg; t.style.display = "block";
+    clearTimeout(toastId);
+    toastId = setTimeout(function () { t.style.display = "none"; }, 5000);
+  }
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function request(retry) {
+    var el = document.documentElement;
+    var fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!fn) {
+      toast("Browser ini tidak mendukung layar penuh. Di iPhone: tombol Bagikan > Tambah ke Layar Utama, lalu buka dari ikonnya.");
+      return;
+    }
+    function failed() {
+      if (!retry) return;
+      toast("Ketuk layar sekali lagi untuk layar penuh.");
+      document.addEventListener("pointerup", function () { request(false); }, { once: true, capture: true });
+    }
+    try {
+      Promise.resolve(fn.call(el)).then(function () {
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {});
+      }, failed);
+    } catch (e) { failed(); }
+  }
+  window.ptFull = {
+    isFull: isFull,
+    set: function (on) {
+      if (on) { if (!isFull()) request(true); return; }
+      var fn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (isFull() && fn) fn.call(document);
     }
   };
 })();

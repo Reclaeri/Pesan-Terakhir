@@ -5,7 +5,7 @@ extends RefCounted
 
 static func is_full() -> bool:
 	if OS.has_feature("web"):
-		return bool(JavaScriptBridge.eval("document.fullscreenElement != null", true))
+		return bool(JavaScriptBridge.eval("!!(window.ptFull && window.ptFull.isFull())", true))
 	var m: int = DisplayServer.window_get_mode()
 	return m == DisplayServer.WINDOW_MODE_FULLSCREEN or m == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 
@@ -16,11 +16,8 @@ static func toggle(tree: SceneTree) -> void:
 
 static func set_full(on: bool, tree: SceneTree = null) -> void:
 	if OS.has_feature("web"):
-		# Browser: harus dipanggil langsung dari klik pemain. Pakai API fullscreen browser.
-		if on:
-			JavaScriptBridge.eval("if (!document.fullscreenElement) { document.documentElement.requestFullscreen(); }")
-		else:
-			JavaScriptBridge.eval("if (document.fullscreenElement) { document.exitFullscreen(); }")
+		# Browser: ditangani window.ptFull di web/head_include.html.
+		JavaScriptBridge.eval("window.ptFull && window.ptFull.set(%s)" % ("true" if on else "false"), true)
 		return
 	if on:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
