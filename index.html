@@ -440,6 +440,27 @@ body {
 })();
 </script>
 
+<script>
+/* HP: hanya kotak ketik #pt-kb yang boleh memunculkan keyboard. Elemen ketik tersembunyi
+   bawaan Godot (IME/keyboard virtual) diblokir: itu yang membuat keyboard muncul terus
+   dan ketikan (termasuk spasi) masuk ke tempat yang salah. */
+(function () {
+  if (!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches)) return;
+  function foreign(n) {
+    if (!n || !n.tagName || (n.closest && n.closest("#pt-kb"))) return false;
+    if (n.isContentEditable || n.tagName === "TEXTAREA") return true;
+    return n.tagName === "INPUT" && /^(text|password|search|email|url|tel|number)$/.test(n.type);
+  }
+  var realFocus = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function (opt) {
+    if (foreign(this)) { this.setAttribute("inputmode", "none"); return; }
+    return realFocus.call(this, opt);
+  };
+  document.addEventListener("focusin", function (e) {
+    if (foreign(e.target)) { e.target.setAttribute("inputmode", "none"); e.target.blur(); }
+  }, true);
+})();
+</script>
 <style>
   #pt-kb, #pt-kb-pill, #pt-toast { position: fixed; z-index: 2147482000; display: none; font-family: system-ui, sans-serif; }
   #pt-kb { left: 8px; right: 8px; padding: 8px; gap: 6px; background: #fff; border: 3px solid #2F6FB5; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
