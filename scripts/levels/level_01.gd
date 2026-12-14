@@ -104,6 +104,8 @@ func run() -> void:
 			log_choice("Memilih situs resmi sekolah sebagai sumber tepercaya", true)
 			GameManager.add_note(1, "Situs resmi SD Ceria: tidak ada libur tambahan.", "Browser")
 			GameManager.set_flag("checked_fake_news", true)
+			# Hasil misi Browser otomatis dipakai Papan Bukti (tanpa dipindah manual oleh pemain).
+			GameManager.set_mission_result(1, "browser", {"examined": phone.browser_examined_ids.duplicate(), "picked": picked, "wrong_picks": pick_wrong})
 			AudioManager.play_sfx("correct")
 			break
 		pick_wrong += 1

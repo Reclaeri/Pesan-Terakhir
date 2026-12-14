@@ -248,6 +248,7 @@ func _show_results() -> void:
 			var cb := UIKit.button("Bandingkan sumber", "yellow", 32, Vector2(0, 80))
 			cb.pressed.connect(_show_compare)
 			v.add_child(cb)
+	var first_open: Control = null
 	for r in d.get("results", []):
 		var card := Panel.new()
 		card.custom_minimum_size = Vector2(685, 230)
@@ -257,9 +258,13 @@ func _show_results() -> void:
 		t.position = Vector2(22, 12)
 		t.size = Vector2(640, 90)
 		card.add_child(t)
+		# Ikon situs (netral, tidak membocorkan mana yang tepercaya) di depan alamat.
+		var fav := AssetLib.rect("hud/btn_search", Vector2(34, 34))
+		fav.position = Vector2(22, 100)
+		card.add_child(fav)
 		var u := UIKit.label(String(r["url"]), 24, Color("#2E8B57"))
-		u.position = Vector2(22, 100)
-		u.size = Vector2(640, 34)
+		u.position = Vector2(64, 100)
+		u.size = Vector2(598, 34)
 		u.clip_text = true
 		card.add_child(u)
 		var sn := UIKit.label(String(r["snippet"]), 26, Color("#55657A"), HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -277,9 +282,14 @@ func _show_results() -> void:
 				AudioManager.play_sfx("click")
 				_show_page(rid)
 		)
+		if first_open == null and _has_checks() and not phone.browser_examined_ids.has(rid):
+			first_open = card
 		card.mouse_entered.connect(func(): card.modulate = Color(1.03, 1.03, 1.08))
 		card.mouse_exited.connect(func(): card.modulate = Color.WHITE)
 		v.add_child(card)
+	# Petunjuk visual: tangan menunjuk kartu pertama yang belum diperiksa (hilang saat diklik).
+	if first_open != null and is_inside_tree():
+		TutorialHint.show_on(self, first_open, {"style": "hand"})
 
 
 func _show_page(id: String) -> void:

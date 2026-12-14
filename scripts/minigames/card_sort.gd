@@ -23,8 +23,14 @@ func _data_path() -> String:
 	return ""
 
 
+## Id voice-over instruksi minigame ini (subclass boleh mengganti).
+func _instruction_voice() -> String:
+	return "vo_24"
+
+
 func build() -> void:
 	cfg = UIKit.read_json(_data_path())
+	get_tree().create_timer(0.6).timeout.connect(func(): AudioManager.play_voice(_instruction_voice()))
 	set_header(String(cfg.get("title", "")), String(cfg.get("instruction", "")))
 	var cards: Array = cfg.get("cards", [])
 	cards = cards.duplicate()

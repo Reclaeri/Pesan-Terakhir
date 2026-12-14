@@ -53,7 +53,7 @@ func _snapshot() -> Dictionary:
 		"levels": LevelManager.to_dict(), "score": ScoreManager.to_dict(),
 		"badges": AchievementManager.to_dict(), "game": GameManager.to_dict(),
 		"relationships": RelationshipManager.to_dict(),
-		"settings": {"music": AudioManager.music_volume, "sfx": AudioManager.sfx_volume},
+		"settings": {"music": AudioManager.music_volume, "sfx": AudioManager.sfx_volume, "muted": AudioManager.muted},
 	}
 
 
@@ -97,6 +97,7 @@ func load_game() -> bool:
 	var settings := _dict_value(data, "settings")
 	AudioManager.set_music_volume(float(settings.get("music", 0.7)))
 	AudioManager.set_sfx_volume(float(settings.get("sfx", 0.8)))
+	AudioManager.set_muted(bool(settings.get("muted", false)), false)
 	return true
 
 
@@ -107,6 +108,7 @@ func load_settings() -> void:
 	var settings := _dict_value(data, "settings")
 	AudioManager.set_music_volume(float(settings.get("music", 0.7)))
 	AudioManager.set_sfx_volume(float(settings.get("sfx", 0.8)))
+	AudioManager.set_muted(bool(settings.get("muted", false)), false)
 
 
 func reset_progress() -> void:
@@ -116,7 +118,7 @@ func reset_progress() -> void:
 	AchievementManager.reset()
 	GameManager.reset_state()
 	RelationshipManager.reset()
-	_write({"version": SAVE_VERSION, "settings": {"music": AudioManager.music_volume, "sfx": AudioManager.sfx_volume}}, false)
+	_write({"version": SAVE_VERSION, "settings": {"music": AudioManager.music_volume, "sfx": AudioManager.sfx_volume, "muted": AudioManager.muted}}, false)
 
 
 func save_settings_only() -> void:
@@ -124,5 +126,5 @@ func save_settings_only() -> void:
 	if data.is_empty() and FileAccess.file_exists(SAVE_PATH):
 		_backup_existing()
 	data["version"] = SAVE_VERSION
-	data["settings"] = {"music": AudioManager.music_volume, "sfx": AudioManager.sfx_volume}
+	data["settings"] = {"music": AudioManager.music_volume, "sfx": AudioManager.sfx_volume, "muted": AudioManager.muted}
 	_write(data, false)

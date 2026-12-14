@@ -176,6 +176,7 @@ func show_feedback(text: String, good: bool = true, sound: bool = true) -> void:
 	feedback_panel.add_theme_stylebox_override("panel", UIKit.box(Color("#E6F6EC") if good else Color("#FFF1D6"), 22, UIKit.GREEN if good else UIKit.YELLOW_DARK, 3))
 	if sound:
 		AudioManager.play_sfx("correct" if good else "wrong")
+		AudioManager.play_feedback_voice(good)
 	UIKit.pop_in(feedback_panel, 0.18)
 
 

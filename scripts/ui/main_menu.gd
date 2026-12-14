@@ -27,6 +27,7 @@ var _sound_btn: TextureButton
 func _ready() -> void:
 	GameManager.boot_once()
 	AudioManager.play_music("menu")
+	AudioManager.play_voice_once("vo_01")
 	UIKit.full_rect(self)
 	var bg: TextureRect = UIKit.background("res://assets/backgrounds/bg_menu_utama.png")
 	add_child(bg)
@@ -59,6 +60,7 @@ func _ready() -> void:
 	_sound_btn.position = Vector2(1608, 31)
 	_sound_btn.pressed.connect(_toggle_sound)
 	add_child(_sound_btn)
+	_refresh_sound_btn()
 	var fs: TextureButton = UIKit.icon_button("ic_fullscreen", 84, "Layar penuh")
 	fs.position = Vector2(1712, 31)
 	fs.pressed.connect(_toggle_fullscreen)
@@ -404,9 +406,13 @@ class BubbleTail extends Control:
 
 
 func _toggle_sound() -> void:
-	var muted: bool = AudioServer.is_bus_mute(0)
-	AudioServer.set_bus_mute(0, not muted)
-	_sound_btn.modulate = Color(1, 1, 1, 1) if muted else Color(0.6, 0.6, 0.6, 0.9)
+	AudioManager.toggle_muted()
+	_refresh_sound_btn()
+
+
+func _refresh_sound_btn() -> void:
+	if _sound_btn != null:
+		_sound_btn.modulate = Color(0.6, 0.6, 0.6, 0.9) if AudioManager.muted else Color(1, 1, 1, 1)
 
 
 func _toggle_fullscreen() -> void:

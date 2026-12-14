@@ -206,11 +206,6 @@ func apply_effect(rid: String, tool: String) -> void:
 	reg.fx.set_fx(tool)
 
 
-func clear_effect(rid: String) -> void:
-	if _nodes.has(rid):
-		(_nodes[rid] as PhotoRegion).fx.set_fx("")
-
-
 ## Bingkai penanda: "" (tidak ada), "found" (hijau).
 func set_mark(rid: String, m: String) -> void:
 	if _nodes.has(rid):

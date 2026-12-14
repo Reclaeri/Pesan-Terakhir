@@ -16,6 +16,7 @@ var _dlg: DialogueBox
 
 func _ready() -> void:
 	AudioManager.play_music("ending")
+	AudioManager.play_voice("vo_12")
 	UIKit.full_rect(self)
 	var kind: String = _kind()
 	GameManager.game_completed = true

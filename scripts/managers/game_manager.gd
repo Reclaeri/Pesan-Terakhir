@@ -30,6 +30,9 @@ var final_evaluation: Dictionary = {}
 var doc_state: Dictionary = {}
 ## Kontak yang diblokir pemain: id -> true.
 var blocked: Dictionary = {}
+## Hasil tiap misi agar misi berikutnya memakainya otomatis: {level: {mission_id: Dictionary}}.
+## Satu id misi = satu entri (ditimpa, tidak pernah dobel). Dihapus saat level dimulai/diulang.
+var mission_results: Dictionary = {}
 var _booted: bool = false
 
 
@@ -63,6 +66,7 @@ func reset_state() -> void:
 	responsibility_points = 0
 	doc_state = {}
 	blocked = {}
+	mission_results = {}
 	final_evaluation = {}
 
 
@@ -100,6 +104,22 @@ func complete_side(id: String, score: int, level: int, note: String) -> bool:
 	return true
 
 
+## Simpan hasil sebuah misi (mis. level 1, "browser"). Menimpa hasil lama dengan id yang sama.
+func set_mission_result(level: int, mission: String, data: Dictionary) -> void:
+	var per_level: Dictionary = mission_results.get(level, {})
+	per_level[mission] = data.duplicate(true)
+	mission_results[level] = per_level
+
+
+## Ambil hasil misi sebelumnya; {} bila belum ada (misi berikutnya tetap jalan normal).
+func get_mission_result(level: int, mission: String) -> Dictionary:
+	var per_level: Variant = mission_results.get(level, {})
+	if typeof(per_level) != TYPE_DICTIONARY:
+		return {}
+	var r: Variant = (per_level as Dictionary).get(mission, {})
+	return (r as Dictionary).duplicate(true) if typeof(r) == TYPE_DICTIONARY else {}
+
+
 func add_note(level: int, text: String, source: String) -> void:
 	for nt in notes:
 		if String(nt.get("text", "")) == text:
@@ -117,6 +137,7 @@ func get_flag(name: String) -> bool:
 
 ## Reset flag milik satu level (dipanggil saat level dimulai / diulang).
 func reset_level_flags(level: int) -> void:
+	mission_results.erase(level)
 	var fl: String = String(LEVEL_FLAG.get(level, ""))
 	if fl != "":
 		flags[fl] = false
@@ -221,7 +242,15 @@ func ending_kind() -> String:
 
 
 func to_dict() -> Dictionary:
-	return {"flags": flags, "history": ChoiceManager.history, "prologue_done": prologue_done, "game_completed": game_completed, "photo_privacy": photo_privacy, "notes": notes, "side_done": side_done, "digital_footprint": DigitalFootprintManager.entries, "points": responsibility_points, "final_evaluation": final_evaluation, "doc_state": doc_state, "blocked": blocked}
+	return {"flags": flags, "history": ChoiceManager.history, "prologue_done": prologue_done, "game_completed": game_completed, "photo_privacy": photo_privacy, "notes": notes, "side_done": side_done, "digital_footprint": DigitalFootprintManager.entries, "points": responsibility_points, "final_evaluation": final_evaluation, "doc_state": doc_state, "blocked": blocked, "mission_results": _mission_results_for_save()}
+
+
+## JSON hanya mengenal kunci string; kunci level diubah ke String saat simpan dan kembali ke int saat muat.
+func _mission_results_for_save() -> Dictionary:
+	var out: Dictionary = {}
+	for k in mission_results:
+		out[str(k)] = mission_results[k]
+	return out
 
 
 func from_dict(d: Dictionary) -> void:
@@ -240,6 +269,12 @@ func from_dict(d: Dictionary) -> void:
 	final_evaluation = d.get("final_evaluation", {}) if typeof(d.get("final_evaluation", {})) == TYPE_DICTIONARY else {}
 	doc_state = d.get("doc_state", {}) if typeof(d.get("doc_state", {})) == TYPE_DICTIONARY else {}
 	blocked = d.get("blocked", {}) if typeof(d.get("blocked", {})) == TYPE_DICTIONARY else {}
+	mission_results = {}
+	var mr: Variant = d.get("mission_results", {})
+	if typeof(mr) == TYPE_DICTIONARY:
+		for k in (mr as Dictionary):
+			if typeof(mr[k]) == TYPE_DICTIONARY:
+				mission_results[int(String(k))] = mr[k]
 
 
 func set_final_evaluation(result: Dictionary) -> void:

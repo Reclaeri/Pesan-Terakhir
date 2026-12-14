@@ -33,56 +33,65 @@
    "cat": "resmi",
    "text": "Papan pengumuman sekolah, ditandatangani Kepala Sekolah, terbit hari ini: sekolah tetap masuk seperti biasa.",
    "short": "Pengumuman resmi sekolah (hari ini)",
-   "why": "Ada penulis resmi dan tanggal terbaru."
+   "why": "Ada penulis resmi dan tanggal terbaru.",
+   "source": "r1"
   },
   {
    "id": "c2",
    "cat": "resmi",
    "text": "Situs resmi SD Ceria, diunggah kemarin: jadwal belajar minggu ini tidak berubah.",
    "short": "Situs resmi sekolah (kemarin)",
-   "why": "Situs resmi sekolah dengan tanggal yang baru."
+   "why": "Situs resmi sekolah dengan tanggal yang baru.",
+   "source": "r1"
   },
   {
    "id": "c3",
    "cat": "tidak_jelas",
    "text": "Pesan berantai: \"SEKOLAH LIBUR 5 HARI!! Sebarkan ke semua temanmu!\" (tanpa nama pengirim)",
    "short": "Pesan berantai tanpa pengirim",
-   "why": "Tidak ada nama atau asal pesan, jadi tidak bisa dipercaya."
+   "why": "Tidak ada nama atau asal pesan, jadi tidak bisa dipercaya.",
+   "source": "r2"
   },
   {
    "id": "c4",
    "cat": "tidak_jelas",
    "text": "Tulisan di blog tanpa nama penulis: \"Katanya semua sekolah di kota ini libur minggu depan.\"",
    "short": "Blog tanpa nama penulis",
-   "why": "Penulisnya tidak diketahui."
+   "why": "Penulisnya tidak diketahui.",
+   "source": "r2"
   },
   {
    "id": "c5",
    "cat": "kedaluwarsa",
    "text": "Pengumuman libur akhir tahun ajaran, terbit 14 bulan yang lalu.",
    "short": "Pengumuman libur 14 bulan lalu",
-   "why": "Kabar lama tidak berlaku untuk hari ini."
+   "why": "Kabar lama tidak berlaku untuk hari ini.",
+   "source": "r3"
   },
   {
    "id": "c6",
    "cat": "kedaluwarsa",
    "text": "Jadwal ujian tahun ajaran lalu di situs sekolah (tahun ajaran sebelumnya).",
    "short": "Jadwal ujian tahun lalu",
-   "why": "Isinya sudah lewat masa berlakunya."
+   "why": "Isinya sudah lewat masa berlakunya.",
+   "source": "r3"
   },
   {
    "id": "c7",
    "cat": "belum",
    "text": "Rudi bilang kakaknya dengar dari tetangga: \"besok kayaknya libur\". Belum ada pengumuman guru.",
    "short": "Kata Rudi, katanya besok libur",
-   "why": "Ada orang yang bercerita, tetapi belum dicek ke sekolah."
+   "why": "Ada orang yang bercerita, tetapi belum dicek ke sekolah.",
+   "source": "r4"
   },
   {
    "id": "c8",
    "cat": "belum",
    "text": "Screenshot status teman: \"Kayaknya libur deh\". Belum ada konfirmasi dari guru.",
    "short": "Screenshot status \"kayaknya libur\"",
-   "why": "Masih dugaan dan belum dikonfirmasi sumber resmi."
+   "why": "Masih dugaan dan belum dikonfirmasi sumber resmi.",
+   "source": "r4"
   }
- ]
+ ],
+ "instruction_short": "Seret setiap bukti ke kategori yang tepat."
 }

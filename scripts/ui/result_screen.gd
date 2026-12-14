@@ -8,13 +8,26 @@ const BADGE_ICON := {
 	"detektif_fakta": "badge_tanggung", "sahabat_digital": "badge_empati", "penjaga_privasi": "badge_keamanan",
 	"komunikator_hebat": "badge_komunikasi", "teman_peduli": "badge_empati", "warga_digital_bijak": "badge_tanggung",
 }
+## Aset reward v2 (hasil potongan sprite sheet). Bila belum ada, dipakai gambar lama di BADGE_ICON.
+const BADGE_V2 := {
+	"detektif_fakta": "rewards/badge_green", "sahabat_digital": "rewards/heart", "penjaga_privasi": "rewards/shield_lock",
+	"komunikator_hebat": "rewards/badge_blue", "teman_peduli": "rewards/badge_purple", "warga_digital_bijak": "rewards/trophy",
+}
+## Kemampuan yang dipelajari: nama singkat + ikon. Tiap level menampilkan ikon yang relevan.
+const SKILLS := {
+	"empati": {"name": "Empati", "icon": "rewards/heart"},
+	"aman": {"name": "Keamanan digital", "icon": "rewards/shield_lock"},
+	"kritis": {"name": "Berpikir kritis", "icon": "hints/hint_magnifier"},
+	"peduli": {"name": "Kepedulian", "icon": "notif/ic_teman"},
+}
+const LEVEL_SKILLS := {1: ["kritis"], 2: ["empati", "peduli"], 3: ["aman", "peduli"], 4: ["empati", "kritis"], 5: ["peduli", "empati"], 6: ["kritis", "empati", "aman", "peduli"]}
 const NAVY := Color("#1B2F6B")
 const BLUE_EDGE := Color("#2F6FE0")
 ## Layout panel (koordinat relatif panel). Kolom kiri & kanan selesai di SECTION_BOTTOM.
 const PANEL_W := 1500.0
 const PANEL_H := 970.0
-const SECTION_TOP := 470.0
-const SECTION_BOTTOM := 840.0
+const SECTION_TOP := 480.0
+const SECTION_BOTTOM := 846.0
 const BTN_TOP := 864.0
 const BTN_H := 80.0
 
@@ -94,17 +107,18 @@ func _ready() -> void:
 	p.add_child(tl)
 	# ---- pesan hasil (teks simetris: margin kiri = kanan = 86, ikon di margin kiri)
 	var good_msg: bool = sc >= 60
-	var mp := _pill(p, Vector2(150, 168), Vector2(1200, 76), Color("#E3F0FF") if good_msg else Color("#FFF1D6"), Color("#9CC4F5") if good_msg else UIKit.YELLOW_DARK, 38)
-	mp.add_child(_tex("check", Vector2(58, 58), Vector2(18, 9)))
+	var mp := _pill(p, Vector2(150, 162), Vector2(1200, 96), Color("#E3F0FF") if good_msg else Color("#FFF1D6"), Color("#9CC4F5") if good_msg else UIKit.YELLOW_DARK, 38)
+	mp.add_child(_tex("check", Vector2(58, 58), Vector2(18, 19)))
 	var msg_text: String = String(r.get("message", ""))
-	var msg_font: int = 32 if msg_text.length() <= 52 else (28 if msg_text.length() <= 64 else 24)
+	var msg_font: int = 34 if msg_text.length() <= 52 else 28
 	var msg := UIKit.label(msg_text, msg_font, NAVY, HORIZONTAL_ALIGNMENT_CENTER, true)
 	msg.position = Vector2(86, 0)
-	msg.size = Vector2(1200 - 86 * 2, 76)
+	msg.size = Vector2(1200 - 86 * 2, 96)
+	msg.max_lines_visible = 2
 	msg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	mp.add_child(msg)
 	# ---- bintang + skor (3 bintang di tengah pil: margin kiri = kanan)
-	var sp := _pill(p, Vector2(540, 256), Vector2(420, 116), Color("#FFEFC0"), Color("#F2B84B"), 36)
+	var sp := _pill(p, Vector2(540, 266), Vector2(420, 116), Color("#FFEFC0"), Color("#F2B84B"), 36)
 	var star_w: float = 96.0
 	var star_gap: float = 28.0
 	var star_x0: float = (420.0 - (3.0 * star_w + 2.0 * star_gap)) / 2.0
@@ -117,11 +131,28 @@ func _ready() -> void:
 		fill.visible = false
 		sp.add_child(fill)
 		stars.append(fill)
-	var scp := _pill(p, Vector2(540, 380), Vector2(420, 76), Color("#FFF8E6"), Color("#9CC4F5"), 30)
+	var scp := _pill(p, Vector2(540, 390), Vector2(420, 76), Color("#FFF8E6"), Color("#9CC4F5"), 30)
 	var score_label := UIKit.label("Skor: 0", 58, NAVY, HORIZONTAL_ALIGNMENT_CENTER)
 	score_label.size = Vector2(420, 76)
 	score_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	scp.add_child(score_label)
+	# Raka bereaksi sesuai skor; piala menandai pencapaian (redup bila kurang dari 2 bintang).
+	var face_key: String = "jempol" if sc >= 85 else ("senang" if sc >= 60 else ("khawatir" if sc >= 40 else "sedih"))
+	var face := AssetLib.rect(String(AssetLib.RAKA[face_key]), Vector2(200, 200))
+	face.position = Vector2(250, 262)
+	p.add_child(face)
+	RewardFX.pop_in(face, 0.2)
+	var cup := AssetLib.rect("rewards/trophy", Vector2(190, 190))
+	cup.position = Vector2(1060, 266)
+	if st < 2:
+		cup.modulate = Color(0.75, 0.75, 0.8, 0.8)
+	p.add_child(cup)
+	RewardFX.pop_in(cup, 0.35)
+	if st >= 3:
+		get_tree().create_timer(1.2).timeout.connect(func():
+			if is_instance_valid(cup):
+				RewardFX.pulse(cup, 0.05, 0.8)
+		)
 	var tw := create_tween()
 	tw.tween_method(func(v: float): score_label.text = "Skor: %d" % int(v), 0.0, float(sc), 1.0)
 	for i in st:
@@ -149,6 +180,11 @@ func _ready() -> void:
 	var decisions: Array = r.get("decisions", [])
 	var changes: Array = r.get("relationships", [])
 	if not decisions.is_empty():
+		var n_good: int = 0
+		for d0 in decisions:
+			if bool(d0.get("good", false)):
+				n_good += 1
+		lv.add_child(_decision_chips(n_good, decisions.size() - n_good))
 		lv.add_child(UIKit.label("Keputusanmu:", 30, NAVY))
 		for decision in decisions:
 			var good: bool = bool(decision.get("good", false))
@@ -160,7 +196,10 @@ func _ready() -> void:
 		for change in changes:
 			lv.add_child(_relation_row(change))
 	for ln in r.get("lines", []):
-		lv.add_child(UIKit.label("• " + String(ln), 26, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
+		# Ringkasan jumlah keputusan sudah tampil sebagai chip di atas, jadi baris itu dilewati.
+		if not decisions.is_empty() and String(ln).begins_with("Keputusanmu:"):
+			continue
+		lv.add_child(UIKit.label("• " + String(ln), 28, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
 	# Chip digambar setelah kotak supaya tidak terpotong tepi kotak.
 	var chip := _pill(p, Vector2(50, SECTION_TOP), Vector2(430, 56), BLUE_EDGE, Color("#143C8C"), 28)
 	chip.add_child(_tex("trophy", Vector2(44, 44), Vector2(14, 6)))
@@ -173,18 +212,18 @@ func _ready() -> void:
 	# ---- badge (kolom kanan: x 950..1450, y 470..760)
 	var badges: Array = r.get("badges", [])
 	var earned: bool = not badges.is_empty()
-	var bp := _pill(p, Vector2(950, SECTION_TOP), Vector2(500, 290), Color("#FFF3D2"), Color("#F2D18A"), 34)
+	var bp := _pill(p, Vector2(950, SECTION_TOP), Vector2(500, 226), Color("#FFF3D2"), Color("#F2D18A"), 34)
 	bp.clip_contents = true
 	var bid: String = String(badges[0]) if earned else String(LevelManager.info(n).get("badge", ""))
 	var icon_name: String = String(BADGE_ICON.get(bid, "badge_empati"))
-	var shield := _tex(icon_name, Vector2(160, 160), Vector2(170, 14))
+	var shield: TextureRect = _badge_rect(bid, icon_name, Vector2(110, 110), Vector2(195, 6))
 	if not earned:
 		shield.modulate = Color(0.78, 0.78, 0.8, 0.85)
 	bp.add_child(shield)
 	if earned:
 		var bi: Dictionary = AchievementManager.BADGES[bid]
 		var tv := VBoxContainer.new()
-		tv.position = Vector2(30, 178)
+		tv.position = Vector2(30, 120)
 		tv.size = Vector2(440, 100)
 		tv.add_theme_constant_override("separation", 4)
 		bp.add_child(tv)
@@ -192,39 +231,47 @@ func _ready() -> void:
 		tv.add_child(UIKit.label(String(bi["desc"]), 22, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER, true))
 		# Kilau dicerminkan kiri/kanan di sekitar perisai (pusat x = 250).
 		for k in 2:
-			var gy: float = 30.0 + float(k) * 100.0
+			var gy: float = 18.0 + float(k) * 56.0
 			bp.add_child(_tex("star_glow", Vector2(40, 40), Vector2(70.0 + float(k) * 10.0, gy)))
 			bp.add_child(_tex("star_glow", Vector2(40, 40), Vector2(500.0 - 70.0 - float(k) * 10.0 - 40.0, gy)))
 		UIKit.pop_in(bp, 0.5)
+		RewardFX.pop_in(shield, 0.55, 1.3)
+		get_tree().create_timer(0.7).timeout.connect(func():
+			if is_instance_valid(bp):
+				RewardFX.star_burst(self, bp.get_global_rect().get_center() - Vector2(0, 40))
+		)
 		AudioManager.play_sfx("reward")
 	else:
-		var nb := UIKit.label("Raih skor 60+ untuk mendapatkan badge level ini!", 28, NAVY, HORIZONTAL_ALIGNMENT_CENTER, true)
-		nb.position = Vector2(30, 186)
+		var nb := UIKit.label("Raih skor 60+ untuk badge level ini!", 28, NAVY, HORIZONTAL_ALIGNMENT_CENTER, true)
+		nb.position = Vector2(30, 124)
 		nb.size = Vector2(440, 90)
 		bp.add_child(nb)
-	# ---- kemampuan utama: ikon + 2 baris teks, satu grup di tengah pil
-	var pp := _pill(p, Vector2(950, SECTION_BOTTOM - 68), Vector2(500, 68), Color("#EAF3FF"), Color("#9CC4F5"), 28)
-	var pillars := "Literasi" if n == 1 else ("Empati" if n == 2 or n == 5 else "Tanggung jawab")
-	if n == 6:
-		pillars = "Literasi • Empati • Tanggung jawab"
+	# ---- kemampuan yang dipelajari: ikon + nama singkat (kolom sama lebar, teks dibungkus)
+	var skill_ids: Array = LEVEL_SKILLS.get(n, ["empati"])
+	var pp := _pill(p, Vector2(950, SECTION_TOP + 238), Vector2(500, SECTION_BOTTOM - SECTION_TOP - 238), Color("#EAF3FF"), Color("#9CC4F5"), 28)
 	var grp := HBoxContainer.new()
 	grp.alignment = BoxContainer.ALIGNMENT_CENTER
-	grp.add_theme_constant_override("separation", 14)
-	grp.position = Vector2(0, 0)
-	grp.size = Vector2(500, 68)
+	grp.add_theme_constant_override("separation", 6)
+	grp.position = Vector2(10, 8)
+	grp.size = Vector2(480, pp.size.y - 16)
 	grp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pp.add_child(grp)
-	var heart := _tex("heart", Vector2(40, 40))
-	heart.custom_minimum_size = Vector2(40, 40)
-	heart.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	grp.add_child(heart)
-	var sk := VBoxContainer.new()
-	sk.add_theme_constant_override("separation", 0)
-	sk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	grp.add_child(sk)
-	sk.add_child(UIKit.label("Kemampuan utama", 20, Color("#55657A")))
-	sk.add_child(UIKit.label(pillars, 24, BLUE_EDGE))
+	var si: int = 0
+	for sid in skill_ids:
+		var sk_def: Dictionary = SKILLS[String(sid)]
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 2)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ic := AssetLib.rect(String(sk_def["icon"]), Vector2(56, 56))
+		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(ic)
+		var nm := UIKit.label(String(sk_def["name"]), 28, BLUE_EDGE, HORIZONTAL_ALIGNMENT_CENTER, true)
+		nm.custom_minimum_size = Vector2(110, 0)
+		col.add_child(nm)
+		grp.add_child(col)
+		RewardFX.pop_in(ic, 0.9 + 0.12 * float(si))
+		si += 1
 	# ---- tombol: 4 lebar sama, mengisi x 50..1450
 	var row := HBoxContainer.new()
 	row.position = Vector2(50, BTN_TOP)
@@ -246,6 +293,47 @@ func _ready() -> void:
 		b.pressed.connect(d[3])
 		row.add_child(b)
 	UIKit.pop_in(p, 0.35)
+	AudioManager.play_sfx("level_complete")
+	# Suara hasil: selesai, lalu badge (bila dapat) atau bintang (bila 3 bintang).
+	var vq: Array = ["vo_11"]
+	if earned:
+		vq.append("vo_20")
+	elif st >= 3:
+		vq.append("vo_19")
+	AudioManager.queue_voice(vq)
+	if st >= 2:
+		get_tree().create_timer(0.35).timeout.connect(func(): RewardFX.confetti(self))
+
+
+## Gambar badge: aset v2 bila ada, jika tidak jatuh ke aset lama (BADGE_ICON).
+func _badge_rect(bid: String, old_icon: String, size: Vector2, pos: Vector2) -> TextureRect:
+	var v2: String = String(BADGE_V2.get(bid, ""))
+	if v2 != "" and AssetLib.tex(v2) != null:
+		var t := AssetLib.rect(v2, size)
+		t.position = pos
+		return t
+	return _tex(old_icon, size, pos)
+
+
+## Dua chip ringkas: jumlah keputusan tepat dan yang masih bisa diperbaiki.
+func _decision_chips(n_good: int, n_improve: int) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	var defs := [[n_good, "tepat", Color("#E3F6EA"), UIKit.GREEN, false], [n_improve, "perlu diperbaiki", Color("#FFF1D6"), UIKit.YELLOW_DARK, true]]
+	for d in defs:
+		var chip := PanelContainer.new()
+		chip.add_theme_stylebox_override("panel", UIKit.box(d[2], 22, d[3], 3))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		chip.add_child(row)
+		var ic: TextureRect = AssetLib.rect("notif/ic_peringatan" if d[4] else "hud/btn_check", Vector2(36, 36))
+		if ic.texture == null:
+			ic = _tex("check", Vector2(36, 36))
+		ic.custom_minimum_size = Vector2(36, 36)
+		row.add_child(ic)
+		row.add_child(UIKit.label("%d %s" % [d[0], d[1]], 28, UIKit.INK))
+		h.add_child(chip)
+	return h
 
 
 ## Tombol lebar seragam; ikon + teks satu grup, selalu di tengah.

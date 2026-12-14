@@ -168,8 +168,17 @@ func refresh_badges(unread: int, pending: bool) -> void:
 		n["label"].text = txt
 
 
+var _hint: TutorialHint = null
+
+
 func highlight_app(id: String) -> void:
 	clear_highlight()
+	# Petunjuk visual v2: outline bercahaya + tangan menunjuk ikon aplikasi (tidak menghalangi klik).
+	if _icon_buttons.has(id) and is_inside_tree():
+		_hint = TutorialHint.show_on(self, _icon_buttons[id], {"style": "hand", "pad": 8.0})
+		var vid: String = String({"chat": "vo_21", "browser": "vo_13", "docs": "vo_22", "gallery": "vo_23", "settings": "vo_15"}.get(id, ""))
+		if vid != "":
+			AudioManager.play_voice(vid)
 	if _rings.has(id):
 		var ring: Panel = _rings[id]
 		ring.visible = true
@@ -189,6 +198,9 @@ func highlight_app(id: String) -> void:
 
 
 func clear_highlight() -> void:
+	if _hint != null and is_instance_valid(_hint):
+		_hint.clear()
+	_hint = null
 	for id in _rings:
 		var ring: Panel = _rings[id]
 		if ring.has_meta("tw"):

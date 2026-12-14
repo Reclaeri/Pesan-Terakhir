@@ -1,7 +1,6 @@
 extends Node
 ## Perpindahan scene: transisi fade, layar loading, dan daftar scene utama.
 
-const SCENE_SPLASH := "res://scenes/core/splash_screen.tscn"
 const SCENE_LOADING := "res://scenes/core/loading_screen.tscn"
 const SCENE_MENU := "res://scenes/menu/main_menu.tscn"
 const SCENE_SELECT := "res://scenes/menu/level_select.tscn"

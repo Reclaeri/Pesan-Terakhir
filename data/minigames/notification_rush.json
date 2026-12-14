@@ -2,28 +2,86 @@
  "title": "Notification Rush",
  "instruction": "Notifikasi masuk bertubi-tubi! Seret tiap notifikasi ke kategori yang tepat.",
  "categories": [
-  {"id": "penting", "name": "Penting", "desc": "Perlu dibaca sekarang: dari guru, tugas, atau teman yang menunggu.", "color": "#2FB67C"},
-  {"id": "nanti", "name": "Bisa nanti", "desc": "Tidak mendesak, aman dibaca setelah urusan penting.", "color": "#4A90D9"},
-  {"id": "curiga", "name": "Mencurigakan", "desc": "Dari orang asing atau meminta data pribadi. Jangan dibuka.", "color": "#E5534B"}
+  {
+   "id": "penting",
+   "name": "Penting",
+   "desc": "Perlu dibaca sekarang: dari guru, tugas, atau teman yang menunggu.",
+   "color": "#2FB67C",
+   "short": "Baca sekarang",
+   "icon": "pesan"
+  },
+  {
+   "id": "nanti",
+   "name": "Bisa nanti",
+   "desc": "Tidak mendesak, aman dibaca setelah urusan penting.",
+   "color": "#4A90D9",
+   "short": "Aman, nanti saja",
+   "icon": "kalender"
+  },
+  {
+   "id": "curiga",
+   "name": "Mencurigakan",
+   "desc": "Dari orang asing atau meminta data pribadi. Jangan dibuka.",
+   "color": "#E5534B",
+   "short": "Jangan dibuka!",
+   "icon": "peringatan"
+  }
  ],
  "cards": [
-  {"id": "n1", "cat": "penting", "text": "Bu Rani: Besok bawa buku IPS dan alat tulis ya, anak-anak.", "short": "Pesan dari Bu Rani",
+  {
+   "id": "n1",
+   "cat": "penting",
+   "text": "Bu Rani: Besok bawa buku IPS dan alat tulis ya, anak-anak.",
+   "short": "Pesan dari Bu Rani",
    "why": "Pesan dari guru tentang sekolah penting dan harus dibaca lebih dulu.",
-   "wrong": "Pesan dari guru adalah informasi sekolah. Itu penting dan harus dibaca lebih dulu."},
-  {"id": "n2", "cat": "penting", "text": "Undangan tugas kelas: Raka diundang ke dokumen kelompok IPS.", "short": "Undangan tugas kelas",
+   "wrong": "Pesan dari guru adalah informasi sekolah. Itu penting dan harus dibaca lebih dulu.",
+   "icon": "pengumuman"
+  },
+  {
+   "id": "n2",
+   "cat": "penting",
+   "text": "Undangan tugas kelas: Raka diundang ke dokumen kelompok IPS.",
+   "short": "Undangan tugas kelas",
    "why": "Undangan tugas berkaitan dengan kewajiban sekolah, jadi perlu dilihat segera.",
-   "wrong": "Undangan tugas kelas berkaitan dengan pekerjaan sekolah. Jangan ditunda atau diabaikan."},
-  {"id": "n3", "cat": "nanti", "text": "Dito: Lihat meme lucu ini wkwk!", "short": "Meme dari Dito",
+   "wrong": "Undangan tugas kelas berkaitan dengan pekerjaan sekolah. Jangan ditunda atau diabaikan.",
+   "icon": "teman"
+  },
+  {
+   "id": "n3",
+   "cat": "nanti",
+   "text": "Dito: Lihat meme lucu ini wkwk!",
+   "short": "Meme dari Dito",
    "why": "Meme dari teman boleh dibaca nanti, setelah urusan penting selesai.",
-   "wrong": "Meme dari teman tidak berbahaya dan tidak mendesak. Cukup dibaca nanti."},
-  {"id": "n4", "cat": "curiga", "text": "Akun tidak dikenal: SELAMAT! Kamu menang hadiah gratis. Klik tautan ini sekarang!", "short": "Hadiah gratis orang asing",
+   "wrong": "Meme dari teman tidak berbahaya dan tidak mendesak. Cukup dibaca nanti.",
+   "icon": "chat"
+  },
+  {
+   "id": "n4",
+   "cat": "curiga",
+   "text": "Akun tidak dikenal: SELAMAT! Kamu menang hadiah gratis. Klik tautan ini sekarang!",
+   "short": "Hadiah gratis orang asing",
    "why": "Hadiah gratis dari orang asing biasanya penipuan. Jangan dibuka.",
-   "wrong": "Hadiah gratis dari orang asing itu berbahaya, bukan kabar baik. Tandai sebagai mencurigakan."},
-  {"id": "n5", "cat": "curiga", "text": "Promo Game Online: Top up diamond diskon 90 persen! Masukkan kata sandimu.", "short": "Permintaan kata sandi",
+   "wrong": "Hadiah gratis dari orang asing itu berbahaya, bukan kabar baik. Tandai sebagai mencurigakan.",
+   "icon": "bintang"
+  },
+  {
+   "id": "n5",
+   "cat": "curiga",
+   "text": "Promo Game Online: Top up diamond diskon 90 persen! Masukkan kata sandimu.",
+   "short": "Permintaan kata sandi",
    "why": "Jangan pernah memasukkan kata sandi lewat tautan dari pesan.",
-   "wrong": "Permintaan kata sandi lewat pesan adalah tanda bahaya. Tandai sebagai mencurigakan."},
-  {"id": "n6", "cat": "nanti", "text": "Caca: Aku punya stiker baru, nanti kukirim ya!", "short": "Stiker dari Caca",
+   "wrong": "Permintaan kata sandi lewat pesan adalah tanda bahaya. Tandai sebagai mencurigakan.",
+   "icon": "pesan"
+  },
+  {
+   "id": "n6",
+   "cat": "nanti",
+   "text": "Caca: Aku punya stiker baru, nanti kukirim ya!",
+   "short": "Stiker dari Caca",
    "why": "Stiker bukan hal mendesak, bisa dibalas nanti.",
-   "wrong": "Stiker dari teman bukan urusan darurat dan bukan bahaya. Cukup dibaca nanti."}
- ]
+   "wrong": "Stiker dari teman bukan urusan darurat dan bukan bahaya. Cukup dibaca nanti.",
+   "icon": "suka"
+  }
+ ],
+ "instruction_short": "Geser notifikasi ke kotak yang tepat."
 }

@@ -367,7 +367,10 @@ func show_intro() -> void:
 	go.size = Vector2(340, 100)
 	p.add_child(go)
 	UIKit.pop_in(p, 0.3)
+	# Voice-over pembukaan: Prolog = vo_02, Level 1-6 = vo_03..vo_08.
+	AudioManager.play_voice("vo_%02d" % (level_id + 2) if level_id > 0 else "vo_02")
 	await go.pressed
+	AudioManager.stop_voice()
 	ov.queue_free()
 
 

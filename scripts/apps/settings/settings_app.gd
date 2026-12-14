@@ -93,8 +93,16 @@ func build() -> void:
 		AudioManager.play_sfx("correct" if key == "saya" else ("click" if key == "teman" else "wrong"))
 		refresh.call()
 		UIKit.pop_in(banner, 0.2)
+		var picked: Control = tiles[key]
+		picked.pivot_offset = picked.size / 2.0
+		var ptw := picked.create_tween()
+		ptw.tween_property(picked, "scale", Vector2(1.08, 1.08), 0.1)
+		ptw.tween_property(picked, "scale", Vector2.ONE, 0.16)
+		if key == "saya":
+			# Pengaturan yang benar: bintang memancar + gembok membesar sebentar.
+			RewardFX.star_burst(self, picked.get_global_rect().get_center(), 6, 90.0)
 		phone.setting_changed.emit("photo_privacy", key)
-	for m in [["semua", "Publik", "megaphone"], ["teman", "Teman dekat", "app_contacts"], ["saya", "Hanya saya", "lock"]]:
+	for m in [["semua", "Publik", "globe"], ["teman", "Teman", "users"], ["saya", "Hanya saya", "lock"]]:
 		var key: String = String(m[0])
 		var tile := PanelContainer.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -105,7 +113,7 @@ func build() -> void:
 		tile.add_child(tv)
 		var cc := CenterContainer.new()
 		cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cc.add_child(PhoneUI.icon_rect(String(m[2]), 56))
+		cc.add_child(_privacy_icon(String(m[2])))
 		tv.add_child(cc)
 		tv.add_child(UIKit.label(String(m[1]), 22, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER))
 		tile.gui_input.connect(func(ev: InputEvent):
@@ -116,6 +124,19 @@ func build() -> void:
 		tiles[key] = tile
 	refresh.call()
 	v.add_child(card)
+
+
+## Ikon pilihan privasi: Publik = globe, Teman = users, Hanya saya = lock (gembok perisai).
+func _privacy_icon(kind: String) -> Control:
+	match kind:
+		"globe":
+			var g := GlobeIcon.new()
+			g.custom_minimum_size = Vector2(84, 84)
+			return g
+		"users":
+			return AssetLib.rect("notif/ic_teman", Vector2(84, 84))
+		_:
+			return AssetLib.rect("rewards/shield_lock", Vector2(84, 84))
 
 
 func _slider_card(title: String, value: float, on_change: Callable) -> Control:

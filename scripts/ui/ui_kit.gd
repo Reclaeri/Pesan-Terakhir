@@ -15,7 +15,6 @@ const GRAY := Color("#B8C2CC")
 const WHITE := Color("#FFFFFF")
 const PURPLE := Color("#7A6BF0")
 const PURPLE_DARK := Color("#5646C9")
-const LAVENDER := Color("#E7E4FF")
 const NAVY := Color("#24336F")
 
 ## Ukuran font minimum (px desain 1920x1080). Di HP landscape skala layar sekitar 0,36-0,45,
@@ -82,11 +81,6 @@ static func gradient_bg(top: Color = Color("#BFD3FF"), bottom: Color = Color("#E
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	full_rect(t)
 	return t
-
-
-## Panel bergaya kartu "ponsel": isi lembut, tepi ungu-biru tebal.
-static func phone_card(fill: Color = Color("#F3F1FF"), edge: Color = Color("#6E78E8"), radius: int = 34) -> StyleBoxFlat:
-	return box(fill, radius, edge, 6, true)
 
 
 ## Pil judul dengan ikon rumah bulat di kiri (seperti header di contoh).
@@ -372,7 +366,6 @@ static func shimmer(c: CanvasItem, delay: float = 0.0, dur: float = 0.9) -> void
 	t.tween_interval(delay)
 	t.tween_property(c, "modulate", Color(1.14, 1.1, 0.96), dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.tween_property(c, "modulate", Color.WHITE, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
 
 
 ## Kursor ketik hitam yang berkedip, supaya jelas pemain sedang mengetik di kolom mana.
