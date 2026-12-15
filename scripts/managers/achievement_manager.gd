@@ -33,6 +33,10 @@ func award(id: String) -> bool:
 	return true
 
 
+func badge_name(id: String) -> String:
+	return String(BADGES[id]["name"]) if BADGES.has(id) else id
+
+
 ## Badge akhir: semua level selesai dengan minimal 2 bintang.
 func check_final() -> bool:
 	for n in range(1, 7):

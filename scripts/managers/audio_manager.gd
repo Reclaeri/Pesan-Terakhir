@@ -138,6 +138,14 @@ func play_music(id: String) -> void:
 	_music_tween.tween_property(_music, "volume_db", _music_db(), 0.35)
 
 
+func stop_music() -> void:
+	_current_music = ""
+	if _music_tween and _music_tween.is_valid():
+		_music_tween.kill()
+	if _music:
+		_music.stop()
+
+
 func play_sfx(id: String) -> void:
 	if muted or sfx_volume <= 0.001:
 		return

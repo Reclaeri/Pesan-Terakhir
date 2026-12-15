@@ -17,15 +17,15 @@ Ini suara sintetis sementara; ganti dengan rekaman manusia cukup dengan menimpa 
 | vo_10.ogg | Belum tepat, yuk coba perhatikan kembali petunjuknya! | Feedback salah (acak) |
 | vo_11.ogg | Selamat! Kamu berhasil menyelesaikan tantangan ini. Terus belajar menjadi pengguna digital yang bijak! | Result Screen |
 | vo_12.ogg | Petualangan selesai! Sekarang kamu tahu cara menjaga privasi, menghargai teman, dan mengenali informasi yang benar. Sampai jumpa di petualangan berikutnya! | Layar ending |
-| vo_13.ogg | Ayo buka Browser! | Petunjuk ikon Browser |
+| vo_13.ogg | Ayo buka brauser! (dieja "brauser" agar terbaca benar oleh TTS) | Petunjuk ikon Browser |
 | vo_14.ogg | Seret notifikasi ke kotak yang tepat! | Notification Rush |
 | vo_15.ogg | Pilih siapa yang boleh lihat fotomu! | Petunjuk ikon Settings (privasi) |
 | vo_16.ogg | Tepat sekali! | Feedback benar (acak) |
 | vo_17.ogg | Pintar! | Feedback benar (acak) |
 | vo_18.ogg | Hampir! Coba lagi ya. | Feedback salah (acak) |
 | vo_19.ogg | Kamu dapat bintang! | Result Screen (3 bintang tanpa badge) |
-| vo_20.ogg | Badge baru untukmu! | Result Screen (dapat badge) |
-| vo_21.ogg | Ayo buka Chat! | Petunjuk ikon Chat |
+| vo_20.ogg | Lencana baru untukmu! | Result Screen (dapat badge) |
+| vo_21.ogg | Ayo buka aplikasi pesan! | Petunjuk ikon Chat |
 | vo_22.ogg | Ayo buka Dokumen! | Petunjuk ikon Dokumen |
 | vo_23.ogg | Ayo buka Galeri! | Petunjuk ikon Galeri |
 | vo_24.ogg | Seret kartu ke kotak yang tepat! | Minigame seret kartu (umum) |
@@ -39,3 +39,5 @@ Ini suara sintetis sementara; ganti dengan rekaman manusia cukup dengan menimpa 
 | vo_32.ogg | Buat kata sandi yang kuat! | Tersedia, belum dipasang di game |
 | vo_33.ogg | Tekan tanda bahaya sebelum terlambat! | Tersedia, belum dipasang di game |
 | vo_34.ogg | Yuk, kita bandingkan sumbernya! | Papan Bukti |
+
+Catatan TTS: kata asing dieja ulang agar terbaca benar (Chat diganti 'pesan', Browser 'brauser', Badge 'lencana', Investakidz 'Investakids').

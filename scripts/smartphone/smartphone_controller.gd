@@ -120,6 +120,10 @@ func _exit_tree() -> void:
 		NotificationManager.notification_requested.disconnect(_show_toast)
 
 
+func is_app_unlocked(id: String) -> bool:
+	return AppManager.is_unlocked(id)
+
+
 func refresh_badges() -> void:
 	if home == null:
 		return

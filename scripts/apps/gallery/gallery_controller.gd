@@ -16,6 +16,11 @@ var _fb_label: Label = null
 var _save_btn: Button = null
 
 
+## Status awal aktivitas Privacy Editor di Gallery (disimpan di Smartphone.pending_activity["state"]).
+static func make_privacy_state() -> Dictionary:
+	return {"tool": "", "applied": {}, "mistakes": 0, "done": false, "feedback": {}}
+
+
 const TOOL_NAMES := {"blur": "Blur", "pixel": "Pixelate", "sensor": "Sensor", "hapus": "Hapus info"}
 
 var _canvas: PhotoCanvas = null

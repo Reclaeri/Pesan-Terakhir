@@ -47,6 +47,10 @@ static func has_raka(expression: String) -> bool:
 	return RAKA.has(expression)
 
 
+static func notif_icon(kind: String) -> Texture2D:
+	return tex(String(NOTIF_ICON.get(kind, "notif/ic_pesan")))
+
+
 ## TextureRect siap pakai (tidak menangkap klik). Mengembalikan node kosong bila aset tidak ada.
 static func rect(rel: String, size: Vector2 = Vector2.ZERO) -> TextureRect:
 	var r := TextureRect.new()

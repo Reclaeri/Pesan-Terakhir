@@ -23,6 +23,15 @@ const CRITERIA := [
 	["url", "Alamat situs"],
 	["content", "Isi informasi"],
 ]
+## Ikon tiap kriteria (kunci -> aset v2). Alamat situs memakai GlobeIcon.
+const CRITERIA_ICON := {
+	"source": "hud/btn_home", "author": "notif/ic_teman_polos", "date": "notif/ic_kalender",
+	"url": "", "content": "notif/ic_pesan_polos",
+}
+## Warna logo situs: dipilih dari urutan hasil, bukan dari tingkat kepercayaan (tidak membocorkan jawaban).
+const LOGO_COLORS := [Color("#4B7BE5"), Color("#7A6BF0"), Color("#1FA89B"), Color("#F08A3C"), Color("#E5648B")]
+var _dots: Array = []
+var _dot_row: HBoxContainer
 ## Banyak kriteria yang harus dibuka agar sebuah sumber dianggap sudah diperiksa.
 const EXAMINE_MIN := 3
 
@@ -292,6 +301,40 @@ func _show_results() -> void:
 		TutorialHint.show_on(self, first_open, {"style": "hand"})
 
 
+## Header halaman: logo bulat berhuruf awal + nama situs + judul (seperti kartu situs sungguhan).
+func _site_header(r: Dictionary, idx: int) -> Control:
+	var card := PanelContainer.new()
+	var col: Color = LOGO_COLORS[idx % LOGO_COLORS.size()]
+	card.add_theme_stylebox_override("panel", UIKit.box(col.lightened(0.88), 26, col, 4, true))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	card.add_child(row)
+	var logo := Panel.new()
+	logo.custom_minimum_size = Vector2(92, 92)
+	logo.add_theme_stylebox_override("panel", UIKit.box(col, 46, Color.WHITE, 5, true))
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var initial := UIKit.label(String(r["source"]).substr(0, 1).to_upper(), 52, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	initial.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	logo.add_child(initial)
+	row.add_child(logo)
+	var col_v := VBoxContainer.new()
+	col_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col_v.add_theme_constant_override("separation", 0)
+	row.add_child(col_v)
+	col_v.add_child(UIKit.label(String(r["source"]), 28, col.darkened(0.35), HORIZONTAL_ALIGNMENT_LEFT, true))
+	col_v.add_child(UIKit.label(String(r["title"]), 34, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
+	return card
+
+
+func _criterion_icon(key: String, sz: float) -> Control:
+	if key == "url":
+		var g := GlobeIcon.new()
+		g.custom_minimum_size = Vector2(sz, sz)
+		return g
+	return AssetLib.rect(String(CRITERIA_ICON.get(key, "notif/ic_pesan")), Vector2(sz, sz))
+
+
 func _show_page(id: String) -> void:
 	var r: Dictionary = {}
 	for x in _data().get("results", []):
@@ -302,17 +345,37 @@ func _show_page(id: String) -> void:
 	_mode = "page"
 	_current_id = id
 	var v := _reset(String(r["url"]))
-	v.add_child(UIKit.label(String(r["title"]), 38, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var ridx: int = 0
+	var all_r: Array = _data().get("results", [])
+	for i in all_r.size():
+		if String(all_r[i]["id"]) == id:
+			ridx = i
+	v.add_child(_site_header(r, ridx))
 	if r.has("checks"):
-		v.add_child(UIKit.label("Ketuk tiap baris untuk memeriksanya. Periksa minimal %d hal." % EXAMINE_MIN, 24, Color("#55657A"), HORIZONTAL_ALIGNMENT_LEFT, true))
+		var tip := HBoxContainer.new()
+		tip.add_theme_constant_override("separation", 10)
+		tip.add_child(AssetLib.rect("hints/hint_magnifier", Vector2(48, 48)))
+		var tl := UIKit.label("Ketuk kartu untuk memeriksa (minimal %d)" % EXAMINE_MIN, 26, Color("#4A5A78"), HORIZONTAL_ALIGNMENT_LEFT, true)
+		tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tip.add_child(tl)
+		v.add_child(tip)
+		_dot_row = HBoxContainer.new()
+		_dot_row.add_theme_constant_override("separation", 10)
+		_dots = []
+		for i in CRITERIA.size():
+			var dot := Panel.new()
+			dot.custom_minimum_size = Vector2(34, 34)
+			_dot_row.add_child(dot)
+			_dots.append(dot)
 		var prog := UIKit.label("", 26, UIKit.PURPLE_DARK, HORIZONTAL_ALIGNMENT_LEFT, true)
-		v.add_child(prog)
+		_dot_row.add_child(prog)
+		v.add_child(_dot_row)
 		_update_progress(r, prog)
 		for c in CRITERIA:
 			var row := PanelContainer.new()
 			v.add_child(row)
 			_fill_row(row, r, String(c[0]), String(c[1]), prog)
-		v.add_child(UIKit.label(String(r["body"]), 30, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
+		v.add_child(_article_card(String(r["body"])))
 	else:
 		var info := PanelContainer.new()
 		info.add_theme_stylebox_override("panel", UIKit.box(Color("#EAF3FD"), 20, UIKit.BLUE_LIGHT, 2))
@@ -325,7 +388,7 @@ func _show_page(id: String) -> void:
 			var dom_ok: bool = bool(r["domain_ok"])
 			iv.add_child(PhoneUI.bullet("%s (%s)" % [String(r["url"]), "alamat resmi" if dom_ok else "mencurigakan"], "check" if dom_ok else "cross", 25))
 		v.add_child(info)
-		v.add_child(UIKit.label(String(r["body"]), 30, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
+		v.add_child(_article_card(String(r["body"])))
 	if not phone.browser_viewed_ids.has(id):
 		phone.browser_viewed_ids.append(id)
 		phone.browser_viewed.emit(id)
@@ -342,6 +405,15 @@ func _show_page(id: String) -> void:
 	v.add_child(back)
 
 
+## Isi artikel di atas "kertas" dengan garis biru di kiri.
+func _article_card(text: String) -> Control:
+	var c := PanelContainer.new()
+	c.add_theme_stylebox_override("panel", UIKit.box(Color.WHITE, 22, Color("#C9D6FF"), 3))
+	var l := UIKit.label(text, 28, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	c.add_child(l)
+	return c
+
+
 ## True bila level mewajibkan perbandingan sumber dan belum cukup perbandingan yang benar.
 func _compare_pending() -> bool:
 	var need: int = int(_data().get("compare_need", 0))
@@ -351,10 +423,17 @@ func _compare_pending() -> bool:
 func _update_progress(r: Dictionary, prog: Label) -> void:
 	var id: String = String(r["id"])
 	var n: int = (phone.browser_revealed.get(id, []) as Array).size()
-	if phone.browser_examined_ids.has(id):
-		prog.text = "Sumber ini sudah diperiksa (%d/%d hal). Buka sumber lain atau kembali." % [n, CRITERIA.size()]
+	var done: bool = phone.browser_examined_ids.has(id)
+	if done:
+		prog.text = "Sudah diperiksa!"
 	else:
-		prog.text = "Diperiksa: %d / %d hal (butuh %d)" % [n, CRITERIA.size(), EXAMINE_MIN]
+		prog.text = "%d/%d (butuh %d)" % [n, CRITERIA.size(), EXAMINE_MIN]
+	for i in _dots.size():
+		var dot: Panel = _dots[i]
+		if not is_instance_valid(dot):
+			continue
+		var on: bool = i < n
+		dot.add_theme_stylebox_override("panel", UIKit.box(UIKit.GREEN if on else Color("#E3E8F5"), 17, Color.WHITE if on else Color("#B8C3E0"), 3))
 
 
 ## Isi satu baris kriteria: tombol "ketuk untuk memeriksa" atau hasil pemeriksaannya.
@@ -364,18 +443,51 @@ func _fill_row(row: PanelContainer, r: Dictionary, key: String, label: String, p
 	var opened: bool = (phone.browser_revealed.get(id, []) as Array).has(key)
 	var ok: bool = bool((r.get("checks", {}) as Dictionary).get(key, false))
 	if not opened:
+		# Kartu tertutup: ikon kriteria + nama + ajakan ketuk, dengan kaca pembesar di kanan.
 		row.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		var b := UIKit.button("%s: ketuk untuk memeriksa" % label, "white", 26, Vector2(0, 76))
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(0, 96)
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		for st in ["normal", "hover", "pressed", "focus"]:
+			var fill := Color("#FFFFFF") if st == "normal" else Color("#F2F6FF")
+			b.add_theme_stylebox_override(st, UIKit.box(fill, 22, Color("#9CB4F5"), 3, st == "normal"))
 		b.pressed.connect(func(): _reveal(r, key, label, row, prog))
+		var h := HBoxContainer.new()
+		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+		h.add_theme_constant_override("separation", 14)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ic := _criterion_icon(key, 64)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(ic)
+		var tl := UIKit.label(label, 30, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT)
+		tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		h.add_child(tl)
+		h.add_child(AssetLib.rect("hud/btn_search", Vector2(56, 56)))
+		b.add_child(h)
 		row.add_child(b)
 		return
-	row.add_theme_stylebox_override("panel", UIKit.box(Color("#E6F8EE") if ok else Color("#FDECEA"), 20, UIKit.GREEN if ok else UIKit.RED, 3))
+	# Kartu terbuka: hijau (jelas) atau merah muda (meragukan), dengan ikon hasil di kanan.
+	row.add_theme_stylebox_override("panel", UIKit.box(Color("#E6F8EE") if ok else Color("#FDECEA"), 22, UIKit.GREEN if ok else UIKit.RED, 4))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	row.add_child(box)
-	box.add_child(UIKit.label("%s: %s" % [label, _value_of(r, key)], 26, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	box.add_child(top)
+	top.add_child(_criterion_icon(key, 56))
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 0)
+	top.add_child(col)
+	col.add_child(UIKit.label(label, 26, Color("#5B6B8C"), HORIZONTAL_ALIGNMENT_LEFT, true))
+	col.add_child(UIKit.label(_value_of(r, key), 30, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var verdict := AssetLib.rect("hud/btn_check" if ok else "notif/ic_peringatan", Vector2(60, 60))
+	top.add_child(verdict)
+	RewardFX.pop_in(verdict, 0.0, 1.3)
 	var why: String = String((r.get("why", {}) as Dictionary).get(key, ""))
-	box.add_child(UIKit.label(("Jelas. " if ok else "Meragukan. ") + why, 24, Color("#1F7A4D") if ok else Color("#A8402A"), HORIZONTAL_ALIGNMENT_LEFT, true))
+	box.add_child(UIKit.label(("Jelas. " if ok else "Meragukan. ") + why, 26, Color("#1F7A4D") if ok else Color("#A8402A"), HORIZONTAL_ALIGNMENT_LEFT, true))
 
 
 func _reveal(r: Dictionary, key: String, label: String, row: PanelContainer, prog: Label) -> void:

@@ -42,3 +42,9 @@ func clear_level(level: int) -> void:
 	history = keep
 
 
+func count_for_level(level: int, good: bool) -> int:
+	var c := 0
+	for h in history:
+		if int(h.get("level", -1)) == level and bool(h.get("good", false)) == good:
+			c += 1
+	return c

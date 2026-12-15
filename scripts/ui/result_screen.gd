@@ -212,26 +212,33 @@ func _ready() -> void:
 	# ---- badge (kolom kanan: x 950..1450, y 470..760)
 	var badges: Array = r.get("badges", [])
 	var earned: bool = not badges.is_empty()
-	var bp := _pill(p, Vector2(950, SECTION_TOP), Vector2(500, 226), Color("#FFF3D2"), Color("#F2D18A"), 34)
+	var bp := _pill(p, Vector2(950, SECTION_TOP), Vector2(500, 262), Color("#FFF3D2"), Color("#F2D18A"), 34)
 	bp.clip_contents = true
 	var bid: String = String(badges[0]) if earned else String(LevelManager.info(n).get("badge", ""))
 	var icon_name: String = String(BADGE_ICON.get(bid, "badge_empati"))
-	var shield: TextureRect = _badge_rect(bid, icon_name, Vector2(110, 110), Vector2(195, 6))
+	var shield: TextureRect = _badge_rect(bid, icon_name, Vector2(88, 88), Vector2(206, 4))
 	if not earned:
 		shield.modulate = Color(0.78, 0.78, 0.8, 0.85)
 	bp.add_child(shield)
 	if earned:
 		var bi: Dictionary = AchievementManager.BADGES[bid]
 		var tv := VBoxContainer.new()
-		tv.position = Vector2(30, 120)
-		tv.size = Vector2(440, 100)
-		tv.add_theme_constant_override("separation", 4)
+		tv.position = Vector2(24, 94)
+		tv.size = Vector2(452, 160)
+		tv.add_theme_constant_override("separation", 2)
 		bp.add_child(tv)
-		tv.add_child(UIKit.label("Badge baru: " + String(bi["name"]), 26, NAVY, HORIZONTAL_ALIGNMENT_CENTER, true))
-		tv.add_child(UIKit.label(String(bi["desc"]), 22, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER, true))
+		var bt := UIKit.label("Badge baru: " + String(bi["name"]), 28, NAVY, HORIZONTAL_ALIGNMENT_CENTER, true)
+		var bdesc := UIKit.label(String(bi["desc"]), 28, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER, true)
+		# Teks panjang diperkecil sedikit agar tetap muat di dalam kartu (tidak terpotong).
+		if String(bi["name"]).length() > 20:
+			bt.add_theme_font_size_override("font_size", 26)
+		if String(bi["desc"]).length() > 30:
+			bdesc.add_theme_font_size_override("font_size", 25)
+		tv.add_child(bt)
+		tv.add_child(bdesc)
 		# Kilau dicerminkan kiri/kanan di sekitar perisai (pusat x = 250).
 		for k in 2:
-			var gy: float = 18.0 + float(k) * 56.0
+			var gy: float = 10.0 + float(k) * 44.0
 			bp.add_child(_tex("star_glow", Vector2(40, 40), Vector2(70.0 + float(k) * 10.0, gy)))
 			bp.add_child(_tex("star_glow", Vector2(40, 40), Vector2(500.0 - 70.0 - float(k) * 10.0 - 40.0, gy)))
 		UIKit.pop_in(bp, 0.5)
@@ -243,16 +250,16 @@ func _ready() -> void:
 		AudioManager.play_sfx("reward")
 	else:
 		var nb := UIKit.label("Raih skor 60+ untuk badge level ini!", 28, NAVY, HORIZONTAL_ALIGNMENT_CENTER, true)
-		nb.position = Vector2(30, 124)
+		nb.position = Vector2(30, 100)
 		nb.size = Vector2(440, 90)
 		bp.add_child(nb)
 	# ---- kemampuan yang dipelajari: ikon + nama singkat (kolom sama lebar, teks dibungkus)
 	var skill_ids: Array = LEVEL_SKILLS.get(n, ["empati"])
-	var pp := _pill(p, Vector2(950, SECTION_TOP + 238), Vector2(500, SECTION_BOTTOM - SECTION_TOP - 238), Color("#EAF3FF"), Color("#9CC4F5"), 28)
+	var pp := _pill(p, Vector2(950, SECTION_TOP + 272), Vector2(500, SECTION_BOTTOM - SECTION_TOP - 272), Color("#EAF3FF"), Color("#9CC4F5"), 28)
 	var grp := HBoxContainer.new()
 	grp.alignment = BoxContainer.ALIGNMENT_CENTER
 	grp.add_theme_constant_override("separation", 6)
-	grp.position = Vector2(10, 8)
+	grp.position = Vector2(10, 4)
 	grp.size = Vector2(480, pp.size.y - 16)
 	grp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pp.add_child(grp)
@@ -263,7 +270,7 @@ func _ready() -> void:
 		col.add_theme_constant_override("separation", 2)
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var ic := AssetLib.rect(String(sk_def["icon"]), Vector2(56, 56))
+		var ic := AssetLib.rect(String(sk_def["icon"]), Vector2(40, 40))
 		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(ic)
 		var nm := UIKit.label(String(sk_def["name"]), 28, BLUE_EDGE, HORIZONTAL_ALIGNMENT_CENTER, true)

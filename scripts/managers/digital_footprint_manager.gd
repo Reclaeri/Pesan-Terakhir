@@ -28,3 +28,9 @@ func clear_level(level: int) -> void:
 	entries = keep
 
 
+func risky_count() -> int:
+	var c := 0
+	for e in entries:
+		if int(e.get("risk", 0)) >= 1:
+			c += 1
+	return c

@@ -52,7 +52,7 @@ class SideStar extends Control:
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_stylebox_override("panel", UIKit.box(Color("#F5F3FF"), 30, Color("#8F9BF2"), 5, true))
-	custom_minimum_size = Vector2(1100, 0)
+	custom_minimum_size = Vector2(980, 0)
 	visible = false
 	var vb := VBoxContainer.new()
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -72,14 +72,17 @@ func _init() -> void:
 	_hint_btn.pressed.connect(_on_hint)
 	head.add_child(_hint_btn)
 	_done_label = UIKit.label("", 22, Color("#6B7785"))
-	_done_label.clip_text = true
+	# Kalimat "Selesai: ..." panjang: dibungkus maksimal 2 baris (bukan dipotong).
+	_done_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_done_label.custom_minimum_size = Vector2(900, 0)
+	_done_label.max_lines_visible = 2
 	_done_label.visible = false
 	vb.add_child(_done_label)
 	_cur_label = UIKit.label("", 32, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
-	_cur_label.custom_minimum_size = Vector2(1030, 0)
+	_cur_label.custom_minimum_size = Vector2(900, 0)
 	vb.add_child(_cur_label)
 	_hint_label = UIKit.label("", 26, UIKit.BLUE_DARK, HORIZONTAL_ALIGNMENT_LEFT, true)
-	_hint_label.custom_minimum_size = Vector2(1030, 0)
+	_hint_label.custom_minimum_size = Vector2(900, 0)
 	_hint_label.visible = false
 	vb.add_child(_hint_label)
 	_side_row = HBoxContainer.new()
@@ -92,7 +95,7 @@ func _init() -> void:
 	sl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_side_row.add_child(sl)
 	_side_label = UIKit.label("", 26, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
-	_side_label.custom_minimum_size = Vector2(700, 0)
+	_side_label.custom_minimum_size = Vector2(560, 0)
 	_side_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_side_row.add_child(_side_label)
 

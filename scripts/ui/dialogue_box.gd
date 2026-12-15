@@ -23,10 +23,9 @@ const MODE_FEEDBACK := "feedback"
 ## Batas aman: panel Hubungan di level mulai x=1046, jadi dialog berhenti sebelum itu.
 const SAFE_LEFT := 40.0
 const SAFE_RIGHT := 1030.0
+const SCREEN := Vector2(1920, 1080)
 const FONT_SIZE := 34
 const MAX_LINE_CHARS := 70
-const HINT_SIZE := 48.0
-const NARR_ICON := 68.0
 
 var mode: String = MODE_NORMAL
 var _avoid: Array = []
@@ -34,8 +33,7 @@ var _panel: Panel
 var _name_tag: Panel
 var _name_label: Label
 var _text: Label
-var _hint: TextureRect
-var _hint_tween: Tween
+var _hint: Label
 var _avatar_holder: Control
 var _typing: bool = false
 var _tween: Tween
@@ -64,15 +62,8 @@ func _ready() -> void:
 	_name_tag.add_child(_name_label)
 	_text = UIKit.label("", FONT_SIZE, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
 	_panel.add_child(_text)
-	# Petunjuk lanjut: panah kecil di dalam bubble (tanpa teks), berkedip pelan.
-	_hint = UIKit.tex_rect(UIKit.kit("arrow_right"))
-	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint.size = Vector2(HINT_SIZE, HINT_SIZE)
-	_hint.modulate = Color.WHITE  # ikon panah sudah berwarna biru; jangan dikalikan lagi (jadi kusam)
+	_hint = UIKit.label("Klik untuk lanjut", 28, UIKit.BLUE_DARK, HORIZONTAL_ALIGNMENT_RIGHT)
 	_panel.add_child(_hint)
-	_hint_tween = create_tween().set_loops()
-	_hint_tween.tween_property(_hint, "modulate:a", 0.35, 0.6)
-	_hint_tween.tween_property(_hint, "modulate:a", 1.0, 0.6)
 	_panel.visible = false
 
 
@@ -84,6 +75,10 @@ func set_mode(m: String) -> void:
 ## Daftarkan area layar (Rect2, koordinat desain 1920x1080) yang tidak boleh tertutup dialog.
 func avoid(rects: Array) -> void:
 	_avoid = rects.duplicate()
+
+
+func clear_avoid() -> void:
+	_avoid.clear()
 
 
 func _on_panel_input(ev: InputEvent) -> void:
@@ -168,7 +163,7 @@ func _box_for(who: String) -> StyleBox:
 	var map := {"raka": "bubbles/bubble_raka", "kamu": "bubbles/bubble_raka", "naya": "bubbles/bubble_naya",
 		"caca": "bubbles/bubble_naya", "sistem": "bubbles/bubble_robot"}
 	if who == "narator":
-		map["narator"] = "bubbles/panel_subtitle_bersih"
+		return UIKit.box(Color("#F1ECFF"), 30, Color("#9B8CF0"), 5, true)
 	var rel: String = String(map.get(who, ""))
 	var tex: Texture2D = AssetLib.tex(rel) if rel != "" else null
 	if tex == null:
@@ -240,22 +235,16 @@ func _show_line(who: String, text: String, emo: String = "", voice: String = "")
 			av_size = 150 if mode == MODE_NORMAL else 112
 			var face := AssetLib.rect(AssetLib.RAKA[expression], Vector2(av_size, av_size))
 			_avatar_holder.add_child(face)
+		elif who == "narator" and AssetLib.tex("notif/ic_pengumuman") != null:
+			av_size = 72
+			_avatar_holder.add_child(AssetLib.rect("notif/ic_pengumuman", Vector2(72, 72)))
 		elif DialogueManager.avatar_texture(who) != null:
 			av_size = 112 if mode == MODE_NORMAL else 92
 			_avatar_holder.add_child(UIKit.avatar(who, av_size))
-	# Ikon megafon narator digambar terpisah (tidak ikut melar bersama tekstur panel).
-	if who == "narator" and mode != MODE_FEEDBACK:
-		var mega: TextureRect = UIKit.tex_rect(UIKit.kit("megaphone"))
-		mega.custom_minimum_size = Vector2(NARR_ICON, NARR_ICON)
-		mega.size = Vector2(NARR_ICON, NARR_ICON)
-		mega.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		_avatar_holder.add_child(mega)
 	# --- ukuran adaptif ---
 	var fs: int = FONT_SIZE if mode == MODE_NORMAL else 30
 	var pad_l: float = 36.0 + (float(av_size) + 14.0 if av_size > 0 else 0.0)
-	if who == "narator":
-		pad_l = 104.0  # ruang untuk ikon megafon pada panel subtitle
-	var pad_r: float = 36.0 if mode == MODE_FEEDBACK else 112.0  # ruang panah lanjut di dalam bubble
+	var pad_r: float = 36.0
 	var max_w: float = SAFE_RIGHT - SAFE_LEFT
 	var text_max: float = max_w - pad_l - pad_r
 	var one_line: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if _font != null else 600.0
@@ -263,25 +252,20 @@ func _show_line(who: String, text: String, emo: String = "", voice: String = "")
 	var n_lines: int = _wrapped_lines(text, text_w, fs)
 	var line_h: float = _font.get_height(fs) if _font != null else 44.0
 	var text_h: float = float(n_lines) * line_h
-	var hint_h: float = 0.0
+	var hint_h: float = 0.0 if mode == MODE_FEEDBACK else 34.0
 	var w: float = pad_l + text_w + pad_r
-	var h: float = maxf(text_h + 62.0 + hint_h, float(av_size) + 40.0)
+	var h: float = maxf(text_h + 66.0 + hint_h, float(av_size) + 56.0)
 	_panel.size = Vector2(w, h)
 	_place(w, h)
-	if av_size > 0:
-		_avatar_holder.position = Vector2(26, h - float(av_size) - 22.0)
-	elif who == "narator":
-		_avatar_holder.position = Vector2(28, (h - NARR_ICON) * 0.5)
-	else:
-		_avatar_holder.position = Vector2.ZERO
+	_avatar_holder.position = (Vector2(24, (h - hint_h - float(av_size)) / 2.0 + 4.0) if who == "narator" else Vector2(26, h - float(av_size) - 22.0)) if av_size > 0 else Vector2.ZERO
 	_name_tag.size = Vector2(maxf(160.0, _name_label_width(nm)), 52)
 	_name_tag.position = Vector2(pad_l - 6.0, -30)
 	_text.add_theme_font_size_override("font_size", fs)
 	_text.position = Vector2(pad_l, 26)
 	_text.size = Vector2(text_w, text_h)
 	_hint.visible = false
-	_hint.size = Vector2(HINT_SIZE, HINT_SIZE)
-	_hint.position = Vector2(w - 54.0 - HINT_SIZE, (h - HINT_SIZE) * 0.5)
+	_hint.position = Vector2(w - 270.0 - pad_r * 0.5, h - 50.0)
+	_hint.size = Vector2(270, 34)
 	_text.text = text
 	_text.visible_ratio = 0.0
 	UIKit.pop_in(_panel, 0.18)

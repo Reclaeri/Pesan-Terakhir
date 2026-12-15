@@ -49,7 +49,7 @@ func _test_workspace() -> void:
 	DocsWorkspace.invite(st, cfg, "bima")
 	_check(st["members"].has("bima") and int(st["access"]["bima"]) == 1, "Bima diundang dengan akses Hanya lihat")
 	_check(not DocsWorkspace.send_info(st, cfg), "kirim ditolak jika akses Bima belum Bisa edit")
-	DocsWorkspace.cycle_access(st, "bima")
+	DocsWorkspace.set_access(st, "bima", 2)
 	_check(int(st["access"]["bima"]) == 2, "akses Bima menjadi Bisa edit")
 	var plan := {"t1": "caca", "t2": "naya", "t3": "dito", "t4": "raka", "t5": "bima", "t6": "bima"}
 	for tid in plan:
