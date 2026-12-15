@@ -254,17 +254,25 @@ func _show_line(who: String, text: String, emo: String = "", voice: String = "")
 	var text_h: float = float(n_lines) * line_h
 	var hint_h: float = 0.0 if mode == MODE_FEEDBACK else 34.0
 	var w: float = pad_l + text_w + pad_r
-	var h: float = maxf(text_h + 66.0 + hint_h, float(av_size) + 56.0)
+	# Bingkai bubble bergambar tebalnya 46 px; petunjuk "Klik untuk lanjut" harus berada DI DALAM bingkai itu.
+	var textured: bool = _panel.get_theme_stylebox("panel") is StyleBoxTexture
+	var bottom_pad: float = 46.0 if textured else 24.0
+	var hint_right_pad: float = 58.0 if textured else 40.0
+	var hint_block: float = (hint_h + 4.0) if hint_h > 0.0 else 0.0
+	var h: float = 26.0 + text_h + hint_block + bottom_pad
+	if hint_h == 0.0:
+		h = maxf(h, text_h + 66.0)
+	h = maxf(h, float(av_size) + 56.0)
 	_panel.size = Vector2(w, h)
 	_place(w, h)
-	_avatar_holder.position = (Vector2(24, (h - hint_h - float(av_size)) / 2.0 + 4.0) if who == "narator" else Vector2(26, h - float(av_size) - 22.0)) if av_size > 0 else Vector2.ZERO
+	_avatar_holder.position = (Vector2(24, maxf(14.0, 26.0 + (text_h - float(av_size)) / 2.0)) if who == "narator" else Vector2(26, h - float(av_size) - 22.0)) if av_size > 0 else Vector2.ZERO
 	_name_tag.size = Vector2(maxf(160.0, _name_label_width(nm)), 52)
 	_name_tag.position = Vector2(pad_l - 6.0, -30)
 	_text.add_theme_font_size_override("font_size", fs)
 	_text.position = Vector2(pad_l, 26)
 	_text.size = Vector2(text_w, text_h)
 	_hint.visible = false
-	_hint.position = Vector2(w - 270.0 - pad_r * 0.5, h - 50.0)
+	_hint.position = Vector2(w - 270.0 - hint_right_pad, h - bottom_pad - hint_h)
 	_hint.size = Vector2(270, 34)
 	_text.text = text
 	_text.visible_ratio = 0.0
